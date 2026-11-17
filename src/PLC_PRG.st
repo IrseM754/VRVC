@@ -5,9 +5,12 @@ VAR
     fbFaults      : FB_Faults;
     fbSeq         : FB_Sequence;
     fbOut         : FB_Outputs;
+    fbHand        : FB_HandControl;  // HMI buttons: VIS_Hand writes fbHand.bHmi* directly
     eMode         : E_Mode;
     eState        : E_State;
-    cmd           : ST_Commands;
+    cmdSeq        : ST_Commands;   // from fbSeq (Auto)
+    cmdHand       : ST_Commands;   // from fbHand (Hand)
+    cmd           : ST_Commands;   // what fbOut receives
     wAlarms       : WORD;
     bFault        : BOOL;   // FB_Faults.bFaultActive (class A or B)
     bImmediateStop : BOOL;  // FB_Faults class A
@@ -16,11 +19,7 @@ VAR
     bRunning      : BOOL;   // from fbModes (Start/Stop logic) - do not force
     bStopRequest  : BOOL;   // from fbModes
     bHomePosition : BOOL;   // from fbModes
-    // TEST HOOK: manual commands for interlock tests. Used only when bManual
-    // AND NOT bRunning. Becomes the Hand mode entry point in a later session.
-    bManual       : BOOL;
-    cmdManual     : ST_Commands;
-    cmdOut        : ST_Commands;   // what fbOut actually receives
+    bHmiTipp      : BOOL;   // HMI: on Manual, FALSE = Hand, TRUE = Tipp
 END_VAR
 
 // ===== IMPLEMENTATION =====
@@ -35,6 +34,7 @@ fbModes(
     bAtFront      := FIO.iAtFront,
     bAtTurnEntry  := FIO.iAtTurnEntry,
     eStatePrev    := eState,              // previous scan's state
+    bHmiTipp      := bHmiTipp,
     eMode         => eMode,
     bRunning      => bRunning,
     bStopRequest  => bStopRequest,
@@ -45,6 +45,7 @@ fbFaults(
     bRunning       := bRunning,
     bReset         := FIO.iReset,           // TRUE = pressed
     bEStop         := FIO.iEmergencyStop,   // NC: TRUE = released
+    eMode          := eMode,
     wAlarms        => wAlarms,
     bFaultActive   => bFault,
     bImmediateStop => bImmediateStop,
@@ -58,19 +59,25 @@ fbSeq(
     bHomePosition := bHomePosition,
     bStopRequest  := bStopRequest,
     eState        => eState,
-    cmd           => cmd);
+    cmd           => cmdSeq);
 
-// Test hook (later: Hand mode): manual commands replace the sequence only
-// when the automatic cycle is not running.
-IF bManual AND NOT bRunning THEN
-    cmdOut := cmdManual;
+fbHand(
+    eMode          := eMode,
+    bEStop         := FIO.iEmergencyStop,   // NC: TRUE = released
+    bImmediateStop := bImmediateStop,
+    cmdHand        => cmdHand);
+
+// Command source: Hand -> HMI, otherwise the sequence (all FALSE when not running).
+// Both go through the same interlocks in fbOut.
+IF eMode = E_Mode.Hand THEN
+    cmd := cmdHand;
 ELSE
-    cmdOut := cmd;
+    cmd := cmdSeq;
 END_IF
 
 fbOut(
     eMode        := eMode,
-    cmd          := cmdOut,
+    cmd          := cmd,
     bFaultActive := bFault,
     wAlarms      := wAlarms,
     bRunning     := bRunning,

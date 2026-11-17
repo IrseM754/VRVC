@@ -5,6 +5,7 @@ VAR_INPUT
     bRunning       : BOOL;      // FB_ModeManager.bRunning
     bReset         : BOOL;      // FIO.iReset: TRUE = pressed
     bEStop         : BOOL;      // FIO.iEmergencyStop: NC, TRUE = released
+    eMode          : E_Mode;    // FB_ModeManager.eMode (this scan)
 END_VAR
 VAR_OUTPUT
     wAlarms        : WORD;      // latched, bit n-1 = Fn
@@ -40,8 +41,11 @@ VAR
     rtLeftEntry    : R_TRIG;
     rtRightEntry   : R_TRIG;
 
+    bLowSeen       : BOOL;      // F12: iLowBox seen since the sequence entered Release (cleared in Idle)
+    rtTurnEntry    : R_TRIG;
+
     // Present conditions (for "Reset only if condition FALSE now")
-    bCondF07, bCondF08, bCondF09, bCondF10, bCondF11 : BOOL;
+    bCondF07, bCondF08, bCondF09, bCondF10, bCondF11, bCondF12 : BOOL;
 END_VAR
 VAR CONSTANT
     // ---- All timeouts in one place --------------------------------------
@@ -57,14 +61,14 @@ VAR CONSTANT
 
     // ---- Class masks (bit n-1 = Fn) -------------------------------------
     MASK_A         : WORD := 16#0600;  // F10, F11: immediate stop
-    MASK_B         : WORD := 16#00FF;  // F01..F08: sequence frozen
+    MASK_B         : WORD := 16#08FF;  // F01..F08, F12: sequence frozen
     MASK_C         : WORD := 16#0100;  // F09: warning
     MASK_RETRY     : WORD := 16#003F;  // F01..F06: Reset always clears
 END_VAR
 
 // ===== IMPLEMENTATION =====
 // Classes:  A immediate (F10, F11) -> bImmediateStop -> FB_Outputs gates all actuators
-//           B sequence stop (F01..F08) -> fbSeq.bFreeze (state kept, commands off)
+//           B sequence stop (F01..F08, F12) -> fbSeq.bFreeze (state kept, commands off)
 //           C warning (F09) -> nothing stops
 // Every fault latches. Each scan: reset first, set second.
 // Watchdogs (F01..F05) do not run while frozen, so a Reset gives a fresh timer (retry).
@@ -77,7 +81,8 @@ bCondF07 := FIO.iHighBox AND NOT FIO.iLowBox;
 bCondF08 := FIO.iAtFront AND (eState = E_State.Release OR eState = E_State.FeedToTurntable);
 bCondF09 := FIO.iAtLeftExit OR FIO.iAtRightExit;
 bCondF10 := FIO.iAtLoad AND FIO.iAtUnload;
-bCondF11 := NOT FIO.iFioRunning AND bRunning;
+bCondF11 := NOT FIO.iFioRunning AND (bRunning OR eMode = E_Mode.Hand);
+bCondF12 := FIO.iAtTurnEntry;    // F12 may be reset only when the box has been removed
 
 // ---- 1) Reset ---------------------------------------------------------------
 rtReset(CLK := bReset);
@@ -89,6 +94,7 @@ IF bResetOk THEN
     IF NOT bCondF09 THEN wAlarms.8  := FALSE; END_IF
     IF NOT bCondF10 THEN wAlarms.9  := FALSE; END_IF
     IF NOT bCondF11 THEN wAlarms.10 := FALSE; END_IF
+    IF NOT bCondF12 THEN wAlarms.11 := FALSE; END_IF
 END_IF
 
 // ---- 2) Detection -----------------------------------------------------------
@@ -165,8 +171,22 @@ END_IF
 // F10 position conflict (always checked)
 IF bCondF10 THEN wNew.9 := TRUE; END_IF
 
-// F11 simulation lost
+// F11 simulation lost (automatic cycle running, or Hand mode)
 IF bCondF11 THEN wNew.10 := TRUE; END_IF
+
+// F12 unmeasured box: a box arrives at the turntable entry during Release /
+// FeedToTurntable although no box has passed the height curtain in this cycle
+// (e.g. a box left on the entry conveyor in Hand). Its height is unknown.
+IF eState = E_State.Idle THEN
+    bLowSeen := FALSE;
+ELSIF (eState = E_State.Release OR eState = E_State.FeedToTurntable) AND FIO.iLowBox THEN
+    bLowSeen := TRUE;
+END_IF
+rtTurnEntry(CLK := FIO.iAtTurnEntry);
+IF rtTurnEntry.Q AND (eState = E_State.Release OR eState = E_State.FeedToTurntable)
+   AND NOT bLowSeen THEN
+    wNew.11 := TRUE;
+END_IF
 
 // ---- 3) Set -----------------------------------------------------------------
 IF wAlarms = 0 THEN

@@ -1,0 +1,206 @@
+# Lab notebook – VR Virtual Commissioning, Stage 1
+
+## ~2026-10-28  Session 1 – toolchain (TwinCAT 3 + Factory I/O)
+- TwinCAT 3.1 Build 4024 XAE, TF6250 Modbus TCP as standalone installer
+  (4024 has no Package Manager). TC1200 + TF6250 on renewable 7-day trials.
+- Run mode blocked by Hyper-V / Memory Integrity; fixed by turning off
+  Core isolation and hypervisorlaunchtype.
+- Factory I/O would not connect: TF6250 maps the GVL arrays at Modbus
+  address 32768 (0x8000), not 0. Found by reading the exported server
+  config XML. Fix: all Factory I/O offsets 32768.
+- Milestone: a coil set in TwinCAT moved the conveyor in Factory I/O.
+
+## ~2026-10-30  Session 2 – observation and functional specification
+- Scene: Sorting by Height (Advanced). 17 sensors, 13 actuators, 1 counter.
+- Stop and E-stop are normally closed (TRUE at rest).
+- Unassigned emitter emits continuously -> boxes collide.
+- Functional spec sections 1-10 and I/O list with fail-safe states written.
+
+## 2026-11-08  Switch from TwinCAT to CODESYS
+- Why: no Factory I/O or TIA licences available at HSRW (Mechatronics lab
+  in Kleve has TIA only, logistics none); laptop NIC is Realtek, so no
+  EtherCAT real time with TwinCAT; CODESYS Structured Text is closer to
+  TIA Portal, the likely Stage 2 platform.
+- CODESYS V3.5 SP22 Patch 3, soft-PLC Control Win V3 x64 (demo mode,
+  stops after about 2 h).
+- Network: VirtualBox host-only adapter 192.168.56.1 (fixed address,
+  works offline, unaffected by the VPN).
+- ModbusTCP Server Device (SP22 says server/client, not slave/master):
+  17 coils = sensors, 14 discrete inputs = actuators, 1 input register;
+  offsets 0, Slave ID 0. "Always update variables": Enabled 1.
+- Manual test: at the unload position Turn + Load sends a box LEFT,
+  Turn + Unload sends it RIGHT. Design decision: tall left, short right.
+- After the 30-day trial, Factory I/O needs a paid licence.
+
+## ~2026-11-12  Sessions 3-4 – architecture and first sequence
+- Four FBs called in fixed order: FB_ModeManager, FB_Faults, FB_Sequence,
+  FB_Outputs. FB_Outputs is the only block writing FIO.o*.
+- SFC drawn before code. Review findings: bTall needs set AND reset;
+  "table empty" must be a real signal (NOT iAtFront); exit belts belong
+  outside the chain; the Turn interlock must limit STARTING a rotation,
+  not holding it.
+- First run: table turned back with a box half on it. Fix: an unload step
+  ends only when the lane entry sensor has gone TRUE and then FALSE.
+- Jams and random sorting: no singulation. Fix: new Release step, next
+  box held at At entry, feeder runs on T_ENGAGE = 1 s (time-based, no
+  sensor between At entry and the height curtain), Load stops at
+  iAtFront, Turn starts only when iAtTurnEntry is clear. The height
+  curtain is downstream of the hold point, so bTall belongs to the
+  released box. SFC Rev. 4.
+
+## 2026-11-14  Session 5 – Start / Stop
+- bHomePosition computed once, in FB_ModeManager.
+- Start edge-detected (Auto, Stop released, home). Stop sets
+  bStopRequest; the box finishes, bRunning clears only in Idle.
+  E-stop clears immediately. 7/7 tests passed.
+- Follow-ups: exit belts run on 13 s after a stop (E-stop cuts them and
+  they do not restart); no staging while a stop is pending. 6/6 passed.
+- Finding: an E-stop mid-turn drops oTurn and the table swings back with
+  the box on it. No recovery yet. SFC Rev. 6.
+
+## 2026-11-15  Session 6 – interlocks
+- All interlocks in FB_Outputs, built from sensors and outputs only,
+  never from eState. Blocked flag per actuator plus bTurnHeld.
+- Manual command path (bManual / cmdManual) through the same interlocks;
+  future Hand mode entry point.
+- iAtFront confirmed as "box on table" at every table position.
+- Load at the load position stops at iAtFront.
+- Finding: a box on a lane entry sensor overhangs the table edge and gets
+  knocked off when the table turns -> Turn may not start or release while
+  a lane entry is covered.
+
+## 2026-11-17  Session 7 – fault detection
+- FB_Faults: F01-F11, latching, classes A (all off: F10, F11),
+  B (sequence frozen: F01-F08), C (warning: F09). nFirstFault recorded.
+- A fault freezes the sequence in its step instead of resetting it.
+- Reset retries F01-F06; F07-F11 clear only when the cause is gone.
+- Measured at 1x, timeout about 2 x max:
+    F01 FeedToTurntable 13.32 s -> 25 s
+    F02 Load             3.38 s ->  7 s
+    F03 Turn             2.38 s ->  5 s
+    F04 TurnBack         2.38 s ->  5 s
+    F05 whole unload     3.62 s ->  7 s
+    F09 exit occupied    1.96 s ->  4 s
+  F07: Low/High skew 0 ms; High pulse 0.73-1.8 s (not 0.2 s); T_F07 200 ms.
+- F06 retry deadlock fixed (lane "owned" latch); a box stopped
+  mid-transfer jams skewed and needs clearing by hand.
+- F05 now covers the whole unload, so a box stuck on a lane entry is caught.
+- Limit: pausing Factory I/O does not drop "Running"; shows as F01/F09.
+- Project moved to Documents\VRVC\, git repository created.
+
+## Open issues
+- Spec sections 6 and 7 still need this round's corrections.
+- No recovery after E-stop or a jammed box: needs Hand mode.
+- After a resume, the sequence can believe the table is somewhere it is
+  not: recovery must check the position before resuming.
+- T_ENGAGE and all timeouts are valid only at time scale 1x.
+
+## 2026-11-17/18  Session 8 – Hand mode
+Built
+- FB_HandControl (new): HMI buttons bHmiFeeder/Entry/Load/Unload/LeftConv/
+  RightConv (hold-to-run) and bHmiTurn (tap = toggle request) -> cmdHand.
+  The HMI writes PLC_PRG.fbHand.bHmi* directly; the block clears them.
+- PLC_PRG: Session 6 test hook (bManual, cmdManual, cmdOut) removed.
+  cmdSeq (from fbSeq), cmdHand (from fbHand); cmd := cmdHand in Hand,
+  else cmdSeq; fbOut unchanged (only a comment line). Exit belts take
+  cmd.bLeftConv / bRightConv in Hand - confirmed in the scene.
+- FB_ModeManager: input bHmiTipp (PLC_PRG.bHmiTipp); mode computed after
+  Start/Stop/E-stop so it uses this scan's bRunning.
+- FB_Faults: F11 extended to Hand, new F12, input eMode.
+- VIS_Hand + Visualization Manager (TargetVisu, WebVisu, start visu
+  VIS_Hand, VISU_TASK). Lamps: output, blocked flag; Turn row also
+  bTurnHeld, Turn request, Turn rejected. Hand/Tipp toggle, eMode,
+  eState, nFirstFault, bFaultActive, legend for the enum numbers.
+  Generated from a hand-placed template (native export) by script;
+  src\VIS_Hand.export holds the page.
+
+Mode rules
+- E-stop -> Off. bRunning -> Auto (also while finishing a box after the
+  selector left Auto; Session 5 stop request unchanged).
+- Not running: selector Auto -> Auto; Manual -> Hand, or Tipp if bHmiTipp.
+- Selector Manual while frozen by a fault (bFaultActive AND bRunning):
+  bRunning and bStopRequest cleared at once -> sequence Idle, Hand now.
+- Tipp: mode only, cmd = cmdSeq (all FALSE when not running): nothing moves.
+- Return to Auto unchanged (Auto, Stop released, home, no fault).
+
+Turn toggle rule
+- Rising edge of bHmiTurn: request ON -> OFF always accepted; OFF -> ON
+  only if the Turn start permit is TRUE at that moment, else the request
+  stays OFF and bTurnRejected lights (until the next press).
+- Start permit in FB_HandControl = same rule as FB_Outputs.bPermitTurn
+  (no roller, iAtTurnEntry and both lane entries clear, or table already
+  turned; plus iFioRunning, E-stop released, no class A). Slightly
+  stricter: a held Load/Unload button counts even if that roller is blocked.
+- Mode <> Hand or E-stop: all cmdHand, the request and all bHmi* cleared.
+- Added beyond the spec: a class A fault, or a request whose oTurn has
+  dropped, withdraws the request, so the table can never start later
+  by itself after a Reset.
+
+Faults
+- F11 now trips on iFioRunning FALSE while bRunning OR eMode = Hand.
+  Consequence: a Factory I/O scene reset/stop in Hand trips F11 (Reset).
+- F12 "unmeasured box", class B, bit 11 (MASK_B 16#08FF): bLowSeen set by
+  iLowBox in Release/FeedToTurntable, cleared in Idle; trip on the rising
+  edge of iAtTurnEntry in Release/FeedToTurntable without bLowSeen.
+  Reset only when iAtTurnEntry is FALSE. nFirstFault and wAlarmsEver
+  pick it up through the existing generic code.
+
+Tests (Factory I/O, 1x)
+- Tools: IDE online visualization (TargetVisu window not available to
+  the assistant). It holds one button at a time, so the second hand of a
+  two-button move (Feeder+Entry hand-over, Load while Entry) was written
+  from the watch list. Selector: turned to Auto once by the user, then
+  FIO.iAuto forced TRUE/FALSE from CODESYS (force released at the end).
+   1 PASS  Box 1 (tall bin): Feeder stops at At entry (blocked), Entry,
+           Load stops at iAtFront (blocked), Turn, Load -> left lane,
+           left belt. Box 2 (low) -> right lane. Table returned by itself.
+   2 PASS  Load+Unload: both off, both blocked. Turn while Load runs:
+           press rejected (Rejected lamp; bBlkTurn cannot rise because the
+           request is never set). Unload during rotation: off, blocked.
+           Turn OFF at unload with box on table / box on lane entry:
+           oTurn held, bTurnHeld lit.
+      NOT RUN  Unload into an occupied lane: cannot be set up - the Turn
+           start permit refuses to turn while a lane entry is covered,
+           boxes cannot be dragged over the cell fence, pallets cannot be
+           picked up.
+   3 PASS  Turn pressed with pallet on iAtTurnEntry -> rejected; cause
+           removed -> table did not start; next press accepted.
+   4 PASS  Manual during UnloadLeft: eMode stayed Auto, 5 -> 7 -> 0, then
+           Hand. Auto + Start runs.
+   5 PASS  F01 injected by forcing iAtTurnEntry FALSE for 25 s (a pallet
+           cannot be held back by hand). Manual -> Hand at once, eState 0.
+           Start refused before clearing. Box loaded onto the table in
+           Hand, Reset accepted, Auto + Start runs (after a scene reset,
+           see jam below). Same behaviour seen with F12.
+   6 PASS  Box left past the curtain in Hand, Auto, Start: F12 after ~1 s,
+           frozen in Release, oLoad off, iAtFront FALSE. Reset refused while
+           the pallet was on iAtTurnEntry, accepted after clearing.
+   7 PASS  Left belt held (bHmiLeftConv TRUE), selector to Auto: belt off,
+           button cleared. Back to Manual: no restart.
+   8 PASS  E-stop with Turn ON + left belt held: all off, eMode Off, request
+           cleared. Released: nothing restarts. (Empty table swung back -
+           known E-stop behaviour.)
+   9 LIMIT Right belt held, VIS_Hand editor closed (Ctrl+F4): oRightConveyor
+           stayed TRUE until logout. Known limit for the spec.
+  10 PASS  >= 10 boxes, both lanes, no jam, wAlarmsEver 0. Stop mid-cycle:
+           box finished, Idle, exit-belt run-on. E-stop mid-cycle: all off
+           incl. exit belts, Idle. *Seen flags read in an extra ~5-box Auto
+           run + Stop: all FALSE, wAlarmsEver 0.
+
+Other observations
+- CODESYS demo runtime stopped after ~2 h and restarted from the boot
+  application; re-downloaded (boot application now updated).
+- WebVisu not checked: port 8080 answered 404 (process ApplicationWebServer).
+
+## Open issues (after Session 8)
+- Hand unload of a pallet jammed it skewed across the table edge / lane
+  entry twice (Unload + exit belt did not free it; scene reset needed).
+  Not seen in Auto. Needs a look at how long Unload must run in Hand.
+- Unload-into-occupied-lane interlock (foreign box on lane entry while
+  the table waits at unload) still untested in the scene.
+- Hold-to-run survives closing the visualization (test 9): needs a
+  watchdog/heartbeat from the HMI before Hand is used for real.
+- IDE online visu holds one button only: test TargetVisu/WebVisu with
+  multi-touch, or keep two-button moves out of the spec.
+- Spec sections 6 and 7, position check before resume, timeouts valid
+  only at 1x: still open from Session 7.

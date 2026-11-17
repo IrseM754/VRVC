@@ -2,7 +2,7 @@
 FUNCTION_BLOCK FB_Outputs
 VAR_INPUT
     eMode        : E_Mode;
-    cmd          : ST_Commands;   // sequence commands, or cmdManual (test hook) from PLC_PRG
+    cmd          : ST_Commands;   // PLC_PRG.cmd: cmdHand in Hand, else cmdSeq
     bFaultActive : BOOL;
     wAlarms      : WORD;
     bRunning     : BOOL;
