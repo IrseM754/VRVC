@@ -33,6 +33,8 @@ VAR
     bPermitGlobal : BOOL;
     bAtLoadPos    : BOOL;
     bAtUnloadPos  : BOOL;
+    bLeftOwned    : BOOL;         // box on iAtLeftEntry was pushed there by our own oLoad (unload left)
+    bRightOwned   : BOOL;         // box on iAtRightEntry was pushed there by our own oUnload
     bPermitLoad, bPermitUnload, bPermitTurn, bPermitEntry, bPermitFeeder : BOOL;
     bOutLoad, bOutUnload, bOutTurn, bOutEntry : BOOL;
 END_VAR
@@ -58,13 +60,29 @@ bPermitGlobal := FIO.iFioRunning AND bEStop AND NOT bImmediateStop;
 bAtLoadPos   := FIO.iAtLoad AND NOT bPrevTurn;
 bAtUnloadPos := FIO.iAtUnload AND bPrevTurn;
 
+// Lane entry "owned" by the box this roller is unloading: set when the lane entry
+// sensor is on while the roller runs, cleared when the sensor goes off or the table
+// leaves the unload position. Lets the roller restart after a freeze / E-stop with
+// its own box still covering the sensor (F06 retry); a foreign box already on the
+// lane when the table arrives never sets it, so the roller stays blocked.
+IF NOT bAtUnloadPos OR NOT FIO.iAtLeftEntry THEN
+    bLeftOwned := FALSE;
+ELSIF bPrevLoad THEN
+    bLeftOwned := TRUE;
+END_IF
+IF NOT bAtUnloadPos OR NOT FIO.iAtRightEntry THEN
+    bRightOwned := FALSE;
+ELSIF bPrevUnload THEN
+    bRightOwned := TRUE;
+END_IF
+
 // At the load position Load only while the box has not reached the far edge
 // (iAtFront): a box fully on the table must not be pushed off.
 bPermitLoad := NOT (cmd.bLoad AND cmd.bUnload)
                AND ((bAtLoadPos AND NOT FIO.iAtFront)
-                    OR (bAtUnloadPos AND (bPrevLoad OR NOT FIO.iAtLeftEntry)));
+                    OR (bAtUnloadPos AND (bPrevLoad OR bLeftOwned OR NOT FIO.iAtLeftEntry)));
 bPermitUnload := NOT (cmd.bLoad AND cmd.bUnload)
-               AND bAtUnloadPos AND (bPrevUnload OR NOT FIO.iAtRightEntry);
+               AND bAtUnloadPos AND (bPrevUnload OR bRightOwned OR NOT FIO.iAtRightEntry);
 
 bOutLoad   := cmd.bLoad   AND bPermitLoad   AND bPermitGlobal;
 bOutUnload := cmd.bUnload AND bPermitUnload AND bPermitGlobal;

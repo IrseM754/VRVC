@@ -36,8 +36,6 @@ VAR
     tonHigh        : TON;       // measures the iHighBox pulse length
     ftHigh         : F_TRIG;
 
-    bLeftReached   : BOOL;      // F05: lane entry reached in the current unload step
-    bRightReached  : BOOL;
     bTallF06       : BOOL;      // F06: own height record (independent of fbSeq.bTall)
     rtLeftEntry    : R_TRIG;
     rtRightEntry   : R_TRIG;
@@ -52,7 +50,7 @@ VAR CONSTANT
     T_F02          : TIME := T#7S;     // box doesn't load                  (max 3.38 s)
     T_F03          : TIME := T#5S;     // table doesn't turn                (max 2.38 s)
     T_F04          : TIME := T#5S;     // table doesn't return              (max 2.38 s)
-    T_F05          : TIME := T#3S;     // box doesn't unload                (max 1.35 s)
+    T_F05          : TIME := T#7S;     // box doesn't unload, whole step roller on (max 3.62 s, 17.11.2026)
     T_F07          : TIME := T#200MS;  // height sensors implausible (skew 0 ms, High pulse >= 0.775 s)
     T_F09          : TIME := T#4S;     // exit blocked                      (max 1.96 s)
     T_MEAS         : TIME := T#1H;     // PT for pure measuring timers
@@ -116,19 +114,11 @@ tonF04(IN := eState = E_State.TurnBack AND NOT FIO.oTurn AND NOT FIO.iAtLoad AND
        PT := T_F04);
 IF tonF04.Q THEN wNew.3 := TRUE; ELSIF tonF04.IN THEN tMaxF04 := MAX(tMaxF04, tonF04.ET); END_IF
 
-// F05 box doesn't unload: matching roller ON and lane entry not reached yet
-IF eState = E_State.UnloadLeft THEN
-    bLeftReached := bLeftReached OR FIO.iAtLeftEntry;
-ELSE
-    bLeftReached := FALSE;
-END_IF
-IF eState = E_State.UnloadRight THEN
-    bRightReached := bRightReached OR FIO.iAtRightEntry;
-ELSE
-    bRightReached := FALSE;
-END_IF
-tonF05(IN := ((eState = E_State.UnloadLeft  AND FIO.oLoad   AND NOT bLeftReached)
-           OR (eState = E_State.UnloadRight AND FIO.oUnload AND NOT bRightReached))
+// F05 box doesn't unload: the whole unload step while the matching roller is ON
+// (also catches a box stuck on the lane entry). Never timed while the roller is off:
+// waiting for a blocked lane is not F05.
+tonF05(IN := ((eState = E_State.UnloadLeft  AND FIO.oLoad)
+           OR (eState = E_State.UnloadRight AND FIO.oUnload))
            AND NOT bFrozen,
        PT := T_F05);
 IF tonF05.Q THEN wNew.4 := TRUE; ELSIF tonF05.IN THEN tMaxF05 := MAX(tMaxF05, tonF05.ET); END_IF
