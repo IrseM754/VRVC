@@ -1,0 +1,13 @@
+# CODESYS artefacts
+*.~u
+*.opt
+*.bak
+compiled-files/
+_CODESYS*
+*.core
+*.project~*
+# Compile/boot caches (regenerated on build/download)
+*.compileinfo
+*.bootinfo
+*.bootinfo_guids
+*.precompilecache
