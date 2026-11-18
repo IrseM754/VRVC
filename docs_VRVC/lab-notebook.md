@@ -204,3 +204,50 @@ Other observations
   multi-touch, or keep two-button moves out of the spec.
 - Spec sections 6 and 7, position check before resume, timeouts valid
   only at 1x: still open from Session 7.
+
+## 2026-11-18  Session 8b – Hand mode practicality
+Problem: in Auto adjacent belts always run together at a hand-over; in Hand
+each button drove one actuator, so every hand-over needed two buttons held
+at once - impossible with a mouse HMI. Also holding Feeder fed box after box.
+
+Changes (FB_HandControl only; FB_Outputs interlocks unchanged)
+- Hand-over couplings, active only while the button is held:
+    Feeder with a box at At entry        -> also entry belt
+    Load at the load position, NOT iAtFront -> also entry belt
+    Load at the unload position          -> also left exit belt
+    Unload at the unload position        -> also right exit belt
+- Singulation: one box per Feeder press. When a box leaves At entry while
+  the feeder runs, the feeder stays off until the button is released
+  (bFeedDone). No blocked lamp in that case.
+- bLastTall / bLastMeasured: height of the last box through the curtain
+  (display only; Hand does not enforce the sorting side).
+- sHint: one-line operator hint (first match wins): E-stop, class A fault,
+  Tipp selected, Auto running / finishing, why Start is refused (fault,
+  table not at load, box on table, box at turntable entry), Auto ready,
+  Hand: one box fed, Turn refused, wrong-side note (TALL->LEFT,
+  LOW->RIGHT), Load stopped at far edge, roller/Turn/Entry/Feeder blocked,
+  table held, table at unload.
+- PLC_PRG: fbHand gets bFaultActive, bRunning, bStopRequest and fbOut's
+  blocked flags / bTurnHeld (hint only, previous scan).
+- VIS_Hand: hint text field, "last box TALL" lamp, note on the couplings.
+
+Tests (Factory I/O 1x, mouse only, no watch-list writes this time)
+- PASS  Feeder held 12 s: feeder+entry ran together, box passed At entry,
+        feeder stopped by itself, next box stayed on the feeder.
+        (Before the singulation fix, the same hold fed two boxes and the
+        second one ended up on the turntable entry behind the first.)
+- PASS  Entry to turntable entry, then Load alone: entry+Load ran, box
+        fully on the table, iAtTurnEntry clear, Load stopped at iAtFront.
+- PASS  Low box: Turn, Unload alone -> right belt ran too, pallet fully on
+        the right lane, no jam. Turn OFF -> table returned.
+- PASS  Tall bin: TALL lamp on; brief Unload press showed the TALL->LEFT
+        note; Load alone -> left belt ran too, bin fully on the left lane.
+- PASS  Auto regression (~5 boxes): wAlarmsEver 0, all *Seen flags FALSE,
+        Stop finishes the box. iAuto was forced for this run, released after.
+- The skewed-pallet jam from Session 8 did not occur with the couplings;
+  it was caused by running roller and exit belt one after the other.
+
+Open issues (update)
+- Closed: Hand unload jam; two-button hand-overs.
+- Still open: hold-to-run survives closing the HMI; unload-into-occupied-
+  lane untested in the scene; Session 7 items.

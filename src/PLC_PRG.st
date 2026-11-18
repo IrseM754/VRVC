@@ -65,6 +65,15 @@ fbHand(
     eMode          := eMode,
     bEStop         := FIO.iEmergencyStop,   // NC: TRUE = released
     bImmediateStop := bImmediateStop,
+    bFaultActive   := bFault,               // hint only
+    bRunning       := bRunning,             // hint only
+    bStopRequest   := bStopRequest,         // hint only
+    bBlkLoad       := fbOut.bBlkLoad,       // hint only, previous scan
+    bBlkUnload     := fbOut.bBlkUnload,
+    bBlkTurn       := fbOut.bBlkTurn,
+    bBlkEntry      := fbOut.bBlkEntry,
+    bBlkFeeder     := fbOut.bBlkFeeder,
+    bTurnHeld      := fbOut.bTurnHeld,
     cmdHand        => cmdHand);
 
 // Command source: Hand -> HMI, otherwise the sequence (all FALSE when not running).
