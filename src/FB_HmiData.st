@@ -20,6 +20,7 @@ VAR_INPUT
     bRedSteady   : BOOL;         // FB_Faults
     bWarning     : BOOL;         // FB_Faults (F09)
     wAlarmsEver  : WORD;         // FB_Faults
+    bRecoveryNeeded : BOOL;      // FB_ModeManager
 END_VAR
 VAR_OUTPUT
     sMode        : STRING(10);   // Off / Hand / Auto / Tipp
@@ -38,6 +39,7 @@ VAR_OUTPUT
     bBannerRed   : BOOL;         // header: class A/B fault or E-stop (blinking when not acknowledged)
     bBannerYellow : BOOL;        // header: warning F09 only
     sEverList    : STRING(80);   // faults in wAlarmsEver as text, e.g. 'F01 F09'
+    sRecovery    : STRING(60);   // 'recovery needed: ...' while bRecoveryNeeded, else ''
 END_VAR
 VAR
     i, n         : INT;
@@ -81,12 +83,16 @@ ELSIF eMode = E_Mode.Auto AND bRunning AND bStopRequest THEN
     sCellState := 'Stopping - finishing the box';
 ELSIF eMode = E_Mode.Auto AND bRunning THEN
     sCellState := 'Running';
+ELSIF eMode = E_Mode.Auto AND bRecoveryNeeded THEN
+    sCellState := 'Stopped - recovery needed';
 ELSIF eMode = E_Mode.Auto AND bHoldMid THEN
     sCellState := 'Held mid-cycle - Start continues';
 ELSIF eMode = E_Mode.Auto AND bStartAllowed THEN
     sCellState := 'Stopped - ready, press Start';
 ELSIF eMode = E_Mode.Auto THEN
     sCellState := 'Stopped - not ready';
+ELSIF eMode = E_Mode.Tipp AND bRecoveryNeeded THEN
+    sCellState := 'Tipp - recovery needed';
 ELSIF eMode = E_Mode.Tipp AND bTippReady THEN
     sCellState := 'Tipp - step done, press Start';
 ELSIF eMode = E_Mode.Tipp AND bStepActive THEN
@@ -116,6 +122,12 @@ ELSE
 END_IF
 IF FIO.iAtFront THEN
     sTable := CONCAT(sTable, ', box on table');
+END_IF
+
+IF bRecoveryNeeded THEN
+    sRecovery := 'recovery needed: clear the cell, then Start from home';
+ELSE
+    sRecovery := '';
 END_IF
 
 // Alarm list

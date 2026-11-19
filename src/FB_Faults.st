@@ -8,10 +8,12 @@ VAR_INPUT
     eMode          : E_Mode;    // FB_ModeManager.eMode (this scan)
     bStepActive    : BOOL;      // FB_Sequence.bStepActive (previous scan): F01..F05 time only while TRUE
     bClearEver     : BOOL;      // HMI/watch: TRUE clears wAlarmsEver and the max values (self-resets)
+    bCycleCleared  : BOOL;      // FB_Sequence.bCycleCleared (previous scan): cycle data cleared (ClearCycle)
 END_VAR
 VAR_OUTPUT
     wAlarms        : WORD;      // latched, bit n-1 = Fn
-    bFaultActive   : BOOL;      // class A or B
+    bFaultActive   : BOOL;      // class A or B, or E-stop alarm
+    bStopFault     : BOOL;      // class A or B latched (E-stop alarm not included): ends the cycle
     bImmediateStop : BOOL;      // class A: all actuator outputs off
     bWarning       : BOOL;      // class C
     nFirstFault    : INT;       // number of the first fault that latched, 0 = none (E-stop not counted)
@@ -47,11 +49,11 @@ VAR
     tonHigh        : TON;       // measures the iHighBox pulse length
     ftHigh         : F_TRIG;
 
-    bTallF06       : BOOL;      // F06: own height record (independent of fbSeq.bTall)
+    bTallF06       : BOOL;      // F06: own height record (independent of fbSeq.bTall), cleared in Idle / ClearCycle
     rtLeftEntry    : R_TRIG;
     rtRightEntry   : R_TRIG;
 
-    bLowSeen       : BOOL;      // F12: iLowBox seen since the sequence entered Release (cleared in Idle)
+    bLowSeen       : BOOL;      // F12: iLowBox seen since the sequence entered Release (cleared in Idle / ClearCycle)
     rtTurnEntry    : R_TRIG;
 
     // Present conditions (for "Reset only if condition FALSE now")
@@ -73,7 +75,7 @@ VAR CONSTANT
     MASK_A         : WORD := 16#0600;  // F10, F11: immediate stop
     MASK_B         : WORD := 16#08FF;  // F01..F08, F12: sequence frozen
     MASK_C         : WORD := 16#0100;  // F09: warning
-    MASK_RETRY     : WORD := 16#003F;  // F01..F06: Reset always clears
+    MASK_RETRY     : WORD := 16#003F;  // F01..F06: Reset always clears (the cycle does not continue)
     MASK_ACK       : WORD := 16#0FC0;  // F07..F12: acknowledge / clear when the cause is gone
 END_VAR
 
@@ -82,14 +84,16 @@ END_VAR
 //           B sequence stop (F01..F08, F12) -> fbSeq.bFreeze (state kept, commands off)
 //           C warning (F09) -> nothing stops
 // Every fault latches. Each scan: reset first, set second.
-// Reset press (rising edge, E-stop released):
-//   F01..F06  cleared, the step retries (unchanged)
+// Reset press (rising edge, E-stop released) only clears or acknowledges alarms;
+// it never moves anything (Session 11: no retry, the sequence stays in HOLD and
+// needs a fresh start from home, see FB_ModeManager bRecoveryNeeded):
+//   F01..F06  cleared
 //   F07..F12  cause gone -> cleared (acknowledged or not); cause present and not
 //             acknowledged -> acknowledged (wAck), the fault stays and still stops.
 //             An acknowledged fault whose cause disappears later needs another press.
 //   E-stop alarm cleared (it is set again at once while the E-stop is pressed).
 // Watchdogs (F01..F05) run only while the sequence step is really active (bStepActive):
-// not while frozen, paused in Tipp or held in Auto. A Reset gives a fresh timer (retry).
+// not while frozen, paused in Tipp or held in Auto.
 // FIO.o* are read here as the values FB_Outputs wrote in the previous scan.
 
 bFrozen := bFaultActive;
@@ -166,7 +170,7 @@ tonF05(IN := ((eState = E_State.UnloadLeft  AND FIO.oLoad)
 IF tonF05.Q THEN wNew.4 := TRUE; ELSIF tonF05.IN THEN tMaxF05 := MAX(tMaxF05, tonF05.ET); END_IF
 
 // F06 wrong side: own height record, compared on the lane entry rising edge
-IF eState = E_State.Idle THEN
+IF eState = E_State.Idle OR bCycleCleared THEN
     bTallF06 := FALSE;
 ELSIF (eState = E_State.Release OR eState = E_State.FeedToTurntable) AND FIO.iHighBox THEN
     bTallF06 := TRUE;
@@ -213,7 +217,7 @@ IF bCondF11 THEN wNew.10 := TRUE; END_IF
 // F12 unmeasured box: a box arrives at the turntable entry during Release /
 // FeedToTurntable although no box has passed the height curtain in this cycle
 // (e.g. a box left on the entry conveyor in Hand). Its height is unknown.
-IF eState = E_State.Idle THEN
+IF eState = E_State.Idle OR bCycleCleared THEN
     bLowSeen := FALSE;
 ELSIF (eState = E_State.Release OR eState = E_State.FeedToTurntable) AND FIO.iLowBox THEN
     bLowSeen := TRUE;
@@ -242,7 +246,8 @@ wAck    := wAck AND wAlarms;
 
 // ---- 4) Class outputs -------------------------------------------------------
 bImmediateStop := (wAlarms AND MASK_A) <> 0;
-bFaultActive   := (wAlarms AND (MASK_A OR MASK_B)) <> 0 OR bEStopAlarm;   // E-stop alarm: Start refused until Reset
+bStopFault     := (wAlarms AND (MASK_A OR MASK_B)) <> 0;
+bFaultActive   := bStopFault OR bEStopAlarm;   // E-stop alarm: Start refused until Reset
 bWarning       := (wAlarms AND MASK_C) <> 0;
 bRedBlink      := (wAlarms AND (MASK_A OR MASK_B) AND NOT wAck) <> 0 OR bEStopAlarm;
 bRedSteady     := NOT bRedBlink AND (wAlarms AND (MASK_A OR MASK_B)) <> 0;

@@ -457,3 +457,151 @@ Session 7 maxima is already ~25 s, FeedToTurntable alone ~12 s). The
 "~13 s" in the Session 9 notes ("~175 s, ~13 boxes") was an estimate and
 cannot be reached at 1x with this sequence (it would fit a 2x time scale).
 No code changed; timeouts and interlocks untouched.
+
+## 2026-11-19  Session 11 – reset and recovery
+
+Part A (cycle time) is in the entry above: no regression, 24.8 s/box at 1x,
+committed separately (44f15b4).
+
+Recovery rules (B1)
+- A class A or B fault (FB_Faults.bStopFault) clears bRunning at once and
+  latches FB_ModeManager.bRecoveryNeeded. The E-stop alarm and F09 do not.
+- Reset only clears / acknowledges alarms (F01-F06 cleared, F07-F12 by the
+  Session 10 acknowledge rule). It never continues a step: the sequence
+  stays in its step in HOLD (conveyors and rollers off, Turn as the step
+  commands it). The Session 7 rule "Reset retries F01-F06" is gone.
+- While frozen (fault active) the sequence also keeps Turn as the step
+  commands it (before: all commands off, so a table at unload swung back
+  as soon as the box was taken away).
+- Start in Auto with bRecoveryNeeded: at home -> bFreshStart: sequence to
+  Idle, ClearCycle, fresh cycle; not at home -> refused. Without
+  bRecoveryNeeded the old rules stay (fresh from Idle at home, or continue a
+  cycle held after Tipp).
+- Tipp: a Step press with bRecoveryNeeded does the same (home -> fresh from
+  Idle, the same press takes the first step; not home -> refused). With
+  bRecoveryNeeded the Tipp step actions do not run (HOLD).
+- Hand and Off (E-stop) reset the sequence to Idle and clear bRecoveryNeeded.
+- FB_ModeManager d) (selector to Manual while frozen) removed: obsolete.
+
+Hand (B2, B4)
+- Entering Hand: bTurnReq := FIO.oTurn (edge of bHandActive), so a table at
+  unload stays there; the operator returns it with Turn or Home.
+- Home button (Grundstellungsfahrt, fbHand.bHmiHome): in Hand, table not at
+  load AND no box on the table, both lane entries clear, nothing at the
+  turntable entry -> Turn request off, table returns. Otherwise refused;
+  the reason is shown (sHomeMsg): not in Hand / already at load / box on
+  table / box on a lane entry / box at turntable entry.
+- Manual page: sRollerInfo shows "Rollers blocked: table position unknown
+  (between positions)" or "... both positions (F10)" in Hand.
+- Overview: "recovery needed: clear the cell, then Start from home" while
+  bRecoveryNeeded (yellow field). Cell state text and hints name the
+  recovery too.
+
+Latch inventory (B3) - from the code. Paths into Idle: N = normal end
+(TurnBack -> Idle), F = fresh start after a fault, H = entering Hand
+(also Tipp -> Hand), E = E-stop (mode Off).
+
+  variable              block            set                         cleared                          N F H E
+  bTall                 FB_Sequence      iHighBox in Release/Feed    ClearCycle                       y y y y
+  bLaneSeen             FB_Sequence      lane entry in Unload        every jump + ClearCycle          y y y y
+  bEngaged, tonEngage   FB_Sequence      Release, At entry + 1 s     every jump + ClearCycle          y y y y
+  bReadyPrev, bTippReady,
+  bTransReady, bStepActive FB_Sequence   each scan                   ClearCycle                       y y y y
+  bTallF06 (F06 height) FB_Faults        iHighBox in Release/Feed    eState=Idle OR bCycleCleared     y y* y y
+  bLowSeen (F12)        FB_Faults        iLowBox in Release/Feed     eState=Idle OR bCycleCleared     y y* y y
+  bLeftOwned/RightOwned FB_Outputs       roller on + lane sensor     table leaves unload / sensor off  - (always FALSE at home)
+  bTurnReq              FB_HandControl   Turn tap / Hand entry=oTurn  outside Hand, Turn tap, Home     n/a (Hand only)
+  tonHold* (20 s)       FB_HandControl   button held                 button released / not Hand       n/a
+  bFeedDone             FB_HandControl   box left At entry           Feeder released / not Hand       n/a
+  bLastTall/Measured    FB_HandControl   curtain                     never (display only)             -
+  wAlarms, wAck         FB_Faults        detection / Reset           Reset rules                      not cycle data
+  nFirstFault           FB_Faults        first new alarm             wAlarms = 0                      not cycle data
+  bEStopAlarm           FB_Faults        E-stop pressed              Reset after release              not cycle data
+  bStopRequest          FB_ModeManager   Stop / selector off Auto    Idle, fault, E-stop, Start       y y y y
+  bRunning              FB_ModeManager   Start                       Idle+stop, fault, E-stop         -
+  bRecoveryNeeded       FB_ModeManager   class A/B fault             fresh start, Hand, Off           -
+  bRunOnAllowed, tofExit FB_Outputs      cycle running / Tipp        E-stop (run-on is intended)      not cycle data
+  nTotal/nTall/nShort   FB_Sequence      unload step completes       HMI Reset counters only          by design
+  wAlarmsEver, tMax*    FB_Faults        diagnostics                 bClearEver                       by design
+  *Seen (blocked)       FB_Outputs       diagnostics                 bClearDiag                       by design
+  (*) fixed in this session: a fresh start goes Idle -> Release in the same
+  scan, so FB_Faults never saw eState = Idle and kept the old F06 height and
+  F12 "low seen" -> new output FB_Sequence.bCycleCleared clears them.
+- ClearCycle (new METHOD of FB_Sequence) is the one place that clears the
+  cycle data; called on normal end, fresh start and RESET (Hand/Off).
+- Other survivors found and fixed: Hand Turn request reset to FALSE on
+  entering Hand (table swung back, B2); FREEZE dropped Turn (table swung
+  back when the box was removed); FREEZE kept bEngaged across a freeze
+  (harmless with retry, now cleared by ClearCycle on the fresh start).
+
+Tests (B5) - run by CODESYS scripts (force / unforce / write / read through
+the online API, logged with timestamps); Hand clearing through the HMI
+variables (hold-to-run buttons written TRUE/FALSE). After each recovery 5
+clean cycles with wAlarmsEver = 0, no PLC restart, no scene reload except
+where noted. Panel buttons forced as before.
+   1 PASS  F01-F12, each provoked and recovered (remove cause, Reset ->
+           HOLD and nothing moves, Start refused while not home, clear the
+           cell in Hand, Home, Auto + Start = fresh start), 5 clean cycles:
+           F01 iAtTurnEntry forced FALSE in Feed (25.0 s)
+           F02 iAtTurnEntry forced TRUE in Load (test 4)
+           F03 iAtUnload forced FALSE in Turn (5.0 s)
+           F04 iAtLoad forced FALSE in TurnBack: table at load, empty ->
+               home at once -> Start = fresh start
+           F05 both lane entries forced FALSE in Unload (7.0 s, test 3)
+           F06 opposite lane entry pulsed in Unload. First try: the box was
+               frozen half on the lane, no sensor saw it, Home was accepted,
+               the table came back with it and the next cycle got F02 (scene
+               reset needed). Repeated with the clearing routine running the
+               roller >= 3 s at unload: PASS.
+           F07 iHighBox TRUE / iLowBox FALSE in Feed (test 2)
+           F08 iAtFront forced TRUE in Release, Reset with cause = acknowledged
+           F09 iAtLeftExit TRUE: warning, cycle kept running, no recovery
+               latch, cleared by Reset after the cause, 5 cycles without restart
+           F10 iAtUnload TRUE at load: all outputs off, recovered
+           F11 FIO.iFioRunning forced FALSE 1 s (signal forced, simulation not
+               really stopped), recovered
+           F12 curtain forced FALSE while the box passed: F12 when it reached
+               the turntable entry, Reset with cause = acknowledged, cleared
+               after Load in Hand
+   2 PASS  F07 Reset with cause: wAck set, entry/feeder off, nothing moved 4 s;
+           cause gone + Reset: cleared, still HOLD, nothing moved.
+   3 PASS  F05 at unload, box gone into the lane: Reset -> HOLD, table stayed
+           at unload 5 s (Turn kept); Start refused (not home); Hand, Home ->
+           table returned; Auto + Start = fresh cycle.
+   4 PASS  Tall box frozen in Load (F02, bTall/bTallF06/bLowSeen TRUE), cleared
+           in Hand, fresh start: bTall, bTallF06, bLowSeen FALSE. Next boxes:
+           tall -> left, tall -> left, short -> right, no F06.
+   5 PASS  Entering Hand with the empty table at unload: bTurnReq = TRUE from
+           oTurn, nothing moved 5 s, hint "Table at unload - tap Turn again".
+   6 PASS  E-stop in Feed: Off, outputs off; after release nothing moved,
+           Start refused (E-stop alarm); Reset, clear, Start: 2 clean cycles.
+   7 PASS  Tipp: F02 in Load -> Reset: HOLD (Tipp actions off), Step refused
+           while not home, nothing moved; Hand cleared it. F04 in Tipp ->
+           home with recovery -> Step = fresh start (Idle -> Release in the
+           same press). Hand: F10 blocks the right belt, Reset, belt runs.
+           (A first Tipp run was invalid: the script forced iAtTurnEntry in
+           FeedToTurntable instead of Load, the step jumped early and gave an
+           F01 later. Not a program fault.)
+   8 PASS  F07 then F08 1 s later: nFirstFault = 7, wAlarms = 16#C0.
+   9 PASS  Tipp paused in Turn -> Auto: HOLD, no recovery; Start continued to
+           UnloadLeft (tall box), 3 clean cycles.
+  10 PASS  10 boxes in 248 s (24.8 s/box, = Part A), wAlarmsEver 0, lanes
+           correct; Stop during TurnBack: box finished, Idle.
+  HMI: Manual page Home button shows "Home: table is already at the load
+  position" (yellow) when pressed at home. Overview recovery text checked as
+  variable value only (fbHmi.sRecovery), not looked at on the page.
+  All forces released ("Program loaded", get_forced_expressions empty).
+- Build: clean all + build, 0 errors, 0 warnings. Downloaded, boot
+  application created. After the download Factory I/O lost the Modbus
+  connection; reconnecting only worked after a PLC Stop/Start.
+
+Open issues (after Session 11)
+- A box frozen half on a lane entry is seen by no sensor: Home accepts and
+  the table returns with it (F06 test). The operator must look before Home.
+- A box left on the entry conveyor after a fault is not part of the home
+  check (no sensor along the conveyor). If the operator does not flush it,
+  the fresh start can give it the height of the next box. Clear the entry
+  conveyor (Load in Hand) before Start.
+- Spec section 7 ("Cleared by") is not in the repo; recoveries followed the
+  rule above.
+- F11 tested by forcing iFioRunning, not by stopping the simulation.

@@ -14,7 +14,9 @@ VAR_INPUT
     eState         : E_State;   // FB_Sequence (hint only)
     bTippReady     : BOOL;      // FB_Sequence (hint only)
     bStepActive    : BOOL;      // FB_Sequence (hint only)
-    // HMI buttons - written by VIS_Hand directly (PLC_PRG.fbHand.bHmi*), not
+    bRecoveryNeeded : BOOL;     // FB_ModeManager (hint only)
+    bHomePosition  : BOOL;      // FB_ModeManager (hint only)
+    // HMI buttons - written by VIS_Manual directly (PLC_PRG.fbHand.bHmi*), not
     // connected in the call. Cleared here whenever Hand is not active.
     bHmiFeeder     : BOOL;      // hold-to-run
     bHmiEntry      : BOOL;      // hold-to-run
@@ -23,6 +25,7 @@ VAR_INPUT
     bHmiLeftConv   : BOOL;      // hold-to-run, left exit belt
     bHmiRightConv  : BOOL;      // hold-to-run, right exit belt
     bHmiTurn       : BOOL;      // tap: rising edge toggles the Turn request
+    bHmiHome       : BOOL;      // tap: Home (Grundstellungsfahrt) - table back to load if empty
 END_VAR
 VAR_OUTPUT
     cmdHand        : ST_Commands;
@@ -30,7 +33,11 @@ VAR_OUTPUT
     bTurnRejected  : BOOL;      // last switch-ON press was rejected (no Turn start permit)
     bLastTall      : BOOL;      // last box through the height curtain was tall (-> LEFT)
     bLastMeasured  : BOOL;      // a box has passed the curtain since power-up
-    sHint          : STRING(100);  // one-line operator hint for VIS_Hand
+    sHint          : STRING(100);  // one-line operator hint for VIS_Manual
+    sHomeMsg       : STRING(100);  // result of the last Home press (accepted / reason refused)
+    bHomeRejected  : BOOL;         // last Home press was refused
+    sRollerInfo    : STRING(100);  // Hand: why the rollers are blocked by the table position, '' = known
+    bRollerPosUnknown : BOOL;      // Hand: table position unknown (between positions or F10)
 END_VAR
 VAR
     rtTurn         : R_TRIG;
@@ -41,6 +48,8 @@ VAR
     bAtUnloadPos   : BOOL;      // table turned and at unload
     ftAtEntry      : F_TRIG;
     bFeedDone      : BOOL;      // one box handed over in this Feeder press
+    bHandActivePrev : BOOL;     // bHandActive of the previous scan (entry edge)
+    rtHome         : R_TRIG;
     // Hold limit: each hold-to-run button drops after T_HAND_MAX of continuous holding
     tonHoldFeeder, tonHoldEntry, tonHoldLoad, tonHoldUnload, tonHoldLeft, tonHoldRight : TON;
     bFeeder, bEntry, bLoad, bUnload, bLeftConv, bRightConv : BOOL;   // button AND limit not reached
@@ -67,6 +76,21 @@ bAtUnloadPos := FIO.iAtUnload AND FIO.oTurn;
 // FB_Outputs then blocks the Turn and the withdrawal below drops the request
 // one scan later, so the table never starts by itself.
 
+// Home button edge (before the HMI buttons are cleared outside Hand)
+rtHome(CLK := bHmiHome);
+
+// Entering Hand never moves anything: the Turn request starts from the actual
+// Turn output, so an empty table at unload does not swing back by itself. The
+// operator returns it with Turn or Home.
+IF bHandActive AND NOT bHandActivePrev THEN
+    bTurnReq      := FIO.oTurn;
+    bTurnReqPrev  := bTurnReq;
+    bTurnRejected := FALSE;
+    sHomeMsg      := '';
+    bHomeRejected := FALSE;
+END_IF
+bHandActivePrev := bHandActive;
+
 IF NOT bHandActive THEN
     // Leave nothing behind: commands, Turn request and every HMI button
     bHmiFeeder    := FALSE;
@@ -76,6 +100,7 @@ IF NOT bHandActive THEN
     bHmiLeftConv  := FALSE;
     bHmiRightConv := FALSE;
     bHmiTurn      := FALSE;
+    bHmiHome      := FALSE;
     bTurnReq      := FALSE;
     bTurnRejected := FALSE;
     rtTurn(CLK := FALSE);
@@ -99,6 +124,29 @@ ELSE
     // is off (dropped by a class A fault / lost permit) is withdrawn.
     IF bImmediateStop OR (bTurnReqPrev AND bTurnReq AND NOT FIO.oTurn) THEN
         bTurnReq := FALSE;
+    END_IF
+END_IF
+
+// Home (Grundstellungsfahrt): in Hand, table not at the load position AND empty
+// (no box on the table, both lane entries clear, nothing at the turntable entry):
+// switch the Turn request off so the table returns. Otherwise refused with a reason.
+IF rtHome.Q THEN
+    bHomeRejected := TRUE;
+    IF NOT bHandActive THEN
+        sHomeMsg := 'Home refused: only in Hand (selector Manual, Hand/Tipp off, E-stop released)';
+    ELSIF FIO.iAtLoad AND NOT FIO.oTurn THEN
+        sHomeMsg := 'Home: table is already at the load position';
+    ELSIF FIO.iAtFront THEN
+        sHomeMsg := 'Home refused: box on the table - unload it first (Load / Unload)';
+    ELSIF FIO.iAtLeftEntry OR FIO.iAtRightEntry THEN
+        sHomeMsg := 'Home refused: box on a lane entry - run the exit belt to clear it';
+    ELSIF FIO.iAtTurnEntry THEN
+        sHomeMsg := 'Home refused: box at the turntable entry - remove it';
+    ELSE
+        bTurnReq      := FALSE;
+        bTurnRejected := FALSE;
+        bHomeRejected := FALSE;
+        sHomeMsg      := 'Home: table returning to the load position';
     END_IF
 END_IF
 bTurnReqPrev := bTurnReq;
@@ -150,6 +198,16 @@ cmdHand.bLeftConv  := (bLeftConv  OR (bLoad   AND bAtUnloadPos)) AND bHandActive
 cmdHand.bRightConv := (bRightConv OR (bUnload AND bAtUnloadPos)) AND bHandActive;
 cmdHand.bTurn      := bTurnReq AND bHandActive;
 
+// Rollers need a known table position (FB_Outputs: at load, or at unload with Turn on)
+IF eMode = E_Mode.Hand AND FIO.iAtLoad AND FIO.iAtUnload THEN
+    sRollerInfo := 'Rollers blocked: table reports both positions (F10) - check the position sensors';
+ELSIF eMode = E_Mode.Hand AND NOT bAtLoadPos AND NOT bAtUnloadPos THEN
+    sRollerInfo := 'Rollers blocked: table position unknown (between positions) - use Turn or Home';
+ELSE
+    sRollerInfo := '';
+END_IF
+bRollerPosUnknown := sRollerInfo <> '';
+
 // Height of the last box through the curtain (display / hint only; Hand does
 // not enforce the sorting side). Low and High switch together (skew 0 ms).
 rtLow(CLK := FIO.iLowBox);
@@ -167,7 +225,11 @@ IF NOT bEStop THEN
 ELSIF bImmediateStop THEN
     sHint := 'Class A fault (see nFirstFault) - remove cause, press Reset';
 ELSIF eMode = E_Mode.Tipp AND bFaultActive THEN
-    sHint := 'Tipp: fault active - remove cause, press Reset';
+    sHint := 'Tipp: fault active - remove cause, press Reset (nothing moves)';
+ELSIF eMode = E_Mode.Tipp AND bRecoveryNeeded AND NOT bHomePosition THEN
+    sHint := 'Tipp: recovery needed - clear the cell in Hand (Home), then Step';
+ELSIF eMode = E_Mode.Tipp AND bRecoveryNeeded THEN
+    sHint := 'Tipp: recovery needed - cell at home, press Step for a fresh cycle';
 ELSIF eMode = E_Mode.Tipp AND eState = E_State.Idle AND NOT bTippReady THEN
     sHint := 'Tipp: cell not at home - clear it in Hand first';
 ELSIF eMode = E_Mode.Tipp AND bTippReady THEN
@@ -176,6 +238,12 @@ ELSIF eMode = E_Mode.Tipp AND bStepActive THEN
     sHint := 'Tipp: step running - wait for the pause';
 ELSIF eMode = E_Mode.Tipp THEN
     sHint := 'Tipp';
+ELSIF eMode = E_Mode.Auto AND bFaultActive AND NOT bRunning AND bRecoveryNeeded THEN
+    sHint := 'Fault: remove the cause, press Reset (nothing moves)';
+ELSIF eMode = E_Mode.Auto AND bRecoveryNeeded AND NOT bHomePosition THEN
+    sHint := 'Recovery needed: clear the cell in Hand (Home button), then Start from home';
+ELSIF eMode = E_Mode.Auto AND bRecoveryNeeded THEN
+    sHint := 'Recovery needed: cell at home - press Start for a fresh cycle';
 ELSIF eMode = E_Mode.Auto AND NOT bRunning AND eState <> E_State.Idle AND bFaultActive THEN
     sHint := 'Auto held mid-cycle, fault active - remove cause, press Reset';
 ELSIF eMode = E_Mode.Auto AND NOT bRunning AND eState <> E_State.Idle THEN

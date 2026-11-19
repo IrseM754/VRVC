@@ -26,6 +26,8 @@ VAR
     bHmiResetCounters : BOOL;   // HMI button: clear the box counters
     bHmiReset     : BOOL;   // HMI Reset button (alarm page): same as the panel Reset
     bResetIn      : BOOL;   // panel Reset OR HMI Reset
+    bRecoveryNeeded : BOOL; // from fbModes: a stopping fault ended the cycle, fresh start from home only
+    bFreshStart   : BOOL;   // from fbModes: one-scan pulse, sequence restarts from Idle
 END_VAR
 
 // ===== IMPLEMENTATION =====
@@ -44,11 +46,14 @@ fbModes(
     eStatePrev    := eState,              // previous scan's state
     bHmiTipp      := bHmiTipp,
     bHmiStep      := bHmiStep,
+    bStopFault    := fbFaults.bStopFault,  // previous scan (fbFaults runs later)
     eMode         => eMode,
     bRunning      => bRunning,
     bStopRequest  => bStopRequest,
     bHomePosition => bHomePosition,
-    bTippStep     => bTippStep);
+    bTippStep     => bTippStep,
+    bRecoveryNeeded => bRecoveryNeeded,
+    bFreshStart   => bFreshStart);
 
 fbFaults(
     eState         := eState,               // previous scan's state
@@ -57,6 +62,7 @@ fbFaults(
     bEStop         := FIO.iEmergencyStop,   // NC: TRUE = released
     eMode          := eMode,
     bStepActive    := fbSeq.bStepActive,    // previous scan (fbSeq runs later)
+    bCycleCleared  := fbSeq.bCycleCleared,  // previous scan
     wAlarms        => wAlarms,
     bFaultActive   => bFault,
     bImmediateStop => bImmediateStop,
@@ -71,6 +77,8 @@ fbSeq(
     bHomePosition := bHomePosition,
     bStopRequest  := bStopRequest,
     bResetCounters := bHmiResetCounters,
+    bRecoveryNeeded := bRecoveryNeeded,
+    bFreshStart   := bFreshStart,
     eState        => eState,
     cmd           => cmdSeq);
 
@@ -91,6 +99,8 @@ fbHand(
     eState         := eState,               // hint only
     bTippReady     := fbSeq.bTippReady,
     bStepActive    := fbSeq.bStepActive,
+    bRecoveryNeeded := bRecoveryNeeded,     // hint only
+    bHomePosition  := bHomePosition,        // hint only
     cmdHand        => cmdHand);
 
 // Command source: Hand -> HMI, otherwise the sequence (Auto, Tipp; all FALSE when idle).
@@ -139,4 +149,5 @@ fbHmi(
     bRedBlink     := fbFaults.bRedBlink,
     bRedSteady    := fbFaults.bRedSteady,
     bWarning      := bWarning,
-    wAlarmsEver   := fbFaults.wAlarmsEver);
+    wAlarmsEver   := fbFaults.wAlarmsEver,
+    bRecoveryNeeded := bRecoveryNeeded);

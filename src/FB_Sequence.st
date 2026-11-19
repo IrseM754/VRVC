@@ -8,6 +8,8 @@ VAR_INPUT
     bFreeze       : BOOL;    // FB_Faults.bFaultActive: commands off, state and data kept
     bTippStep     : BOOL;    // FB_ModeManager: one-scan pulse, Start/Step pressed in Tipp
     bResetCounters : BOOL;   // HMI: clear nTotal / nTall / nShort
+    bRecoveryNeeded : BOOL;  // FB_ModeManager: a stopping fault ended the cycle -> HOLD, no Tipp actions
+    bFreshStart   : BOOL;    // FB_ModeManager: one-scan pulse, reset to Idle (ClearCycle) and start fresh
 END_VAR
 VAR_OUTPUT
     eState      : E_State;
@@ -21,6 +23,7 @@ VAR_OUTPUT
     nTotal      : UINT;      // boxes sorted (counted when an unload step completes)
     nTall       : UINT;      // ... to the left lane
     nShort      : UINT;      // ... to the right lane
+    bCycleCleared : BOOL;    // TRUE in the scan ClearCycle ran (FB_Faults clears its own cycle records)
 END_VAR
 VAR
     eNext       : E_State;   // target of the current step's transition
@@ -28,8 +31,8 @@ VAR
     tonEngage   : TON;       // Release: feeder over-run after At entry so the entry belt grips the box
     bEngaged    : BOOL;      // Release: tonEngage.Q latched (kept until the step changes)
     bModeRun    : BOOL;      // Auto AND bRunning
-    bModeTipp   : BOOL;      // Tipp
-    bModeHold   : BOOL;      // Auto, not running, left mid-cycle
+    bModeTipp   : BOOL;      // Tipp, no recovery pending
+    bModeHold   : BOOL;      // left mid-cycle: Auto not running, or recovery pending (Auto / Tipp)
     bPause      : BOOL;      // conveyors/rollers off, Turn kept
     bReadyPrev  : BOOL;      // bTippReady of the previous scan in this step
     bJump       : BOOL;
@@ -55,11 +58,18 @@ END_VAR
 //   RUN    Auto AND bRunning: jump as soon as bTransReady.
 //   TIPP   Tipp: actions run until bTransReady, then PAUSE; jump only on a
 //          bTippStep while already paused (a press while not ready is ignored).
-//   HOLD   Auto, not running, eState <> Idle (left mid-cycle by Tipp): PAUSE, no jumps.
+//   HOLD   eState <> Idle and either Auto not running (left mid-cycle by Tipp) or
+//          bRecoveryNeeded (a stopping fault ended the cycle; after Reset the
+//          sequence waits here): PAUSE, no jumps.
 //   IDLE   Auto, not running, in Idle: nothing to do.
-//   RESET  Hand or Off: eState := Idle, step data cleared.
-//   FREEZE bFreeze (class A/B fault): commands off, no jumps, data kept.
-// PAUSE = all conveyors and rollers off, cmd.bTurn as the step commands it.
+//   RESET  Hand or Off: eState := Idle, ClearCycle.
+//   FREEZE bFreeze (class A/B fault active): PAUSE, no jumps.
+// PAUSE = all conveyors and rollers off, cmd.bTurn as the step commands it (the
+// table never moves because of a fault, a Reset or a mode change).
+// Fresh start (bFreshStart, Auto Start or Tipp Step with bRecoveryNeeded at home):
+// eState := Idle, ClearCycle, then the normal Idle -> Release transition.
+// ClearCycle is the ONE place that clears cycle data; it runs on every path into
+// Idle (normal end of cycle, fresh start, RESET in Hand / Off).
 
 // Clear all commands every scan so nothing latches across state changes
 cmd.bFeeder    := FALSE;
@@ -70,47 +80,35 @@ cmd.bUnload    := FALSE;
 cmd.bLeftConv  := FALSE;
 cmd.bRightConv := FALSE;
 
+bCycleCleared := FALSE;
 bModeRun  := eMode = E_Mode.Auto AND bRunning;
-bModeTipp := eMode = E_Mode.Tipp;
-bModeHold := eMode = E_Mode.Auto AND NOT bRunning AND eState <> E_State.Idle;
+bModeTipp := eMode = E_Mode.Tipp AND NOT bRecoveryNeeded;
+bModeHold := eState <> E_State.Idle
+             AND ((eMode = E_Mode.Auto AND NOT bRunning)
+                  OR (eMode = E_Mode.Tipp AND bRecoveryNeeded));
 
 IF eMode = E_Mode.Hand OR eMode = E_Mode.Off THEN
     // ---- RESET -------------------------------------------------------------
-    eState      := E_State.Idle;
-    bTall       := FALSE;
-    bLaneSeen   := FALSE;
-    bEngaged    := FALSE;
-    tonEngage(IN := FALSE);
-    bTransReady := FALSE;
-    bStepActive := FALSE;
-    bTippReady  := FALSE;
-    bReadyPrev  := FALSE;
-    sRunMode    := 'RESET';
-
-ELSIF bFreeze THEN
-    // ---- FREEZE (unchanged) ------------------------------------------------
-    // Commands stay cleared, no transitions, bTall and bLaneSeen kept. The engage
-    // timer is reset so that a box frozen in Release gets a full T_ENGAGE again on
-    // resume - unless the engagement was already latched (Tipp pause in Release).
-    IF NOT bEngaged THEN
-        tonEngage(IN := FALSE);
-    END_IF
-    bStepActive := FALSE;
-    bTippReady  := FALSE;
-    bReadyPrev  := FALSE;
-    sRunMode    := 'FREEZE';
+    eState   := E_State.Idle;
+    ClearCycle();
+    sRunMode := 'RESET';
 
 ELSE
+    // ---- Fresh start after a stopping fault ---------------------------------
+    IF bFreshStart THEN
+        eState := E_State.Idle;
+        ClearCycle();
+        // Tipp: the same Step press takes the first step (Idle -> Release)
+        bReadyPrev := bModeTipp;
+    END_IF
+
     // ---- Step actions, transition condition and target ---------------------
     bTransReady := FALSE;
     eNext       := eState;
 
     CASE eState OF
         E_State.Idle:
-            bTall     := FALSE;
-            bLaneSeen := FALSE;
-            bEngaged  := FALSE;
-            tonEngage(IN := FALSE);
+            // Cycle data was cleared on the way into Idle (ClearCycle).
             // Home-position rule lives only in FB_ModeManager.
             // RUN adds bRunning, TIPP adds a bTippStep (see jump block).
             bTransReady := bHomePosition;
@@ -121,7 +119,7 @@ ELSE
             // entry the feeder runs on for T_ENGAGE so the entry belt grips it.
             // The timer runs only while the step is really running (not in HOLD),
             // so a held box is not counted as engaged while nothing moves.
-            tonEngage(IN := FIO.iAtEntry AND (bModeRun OR bModeTipp), PT := T_ENGAGE);
+            tonEngage(IN := FIO.iAtEntry AND (bModeRun OR bModeTipp) AND NOT bFreeze, PT := T_ENGAGE);
             IF tonEngage.Q THEN
                 bEngaged := TRUE;   // latched: survives the Tipp pause
             END_IF
@@ -188,8 +186,8 @@ ELSE
     END_CASE
 
     // ---- Run mode: pause or jump -------------------------------------------
-    bTippReady := bModeTipp AND bTransReady;
-    bPause     := bTippReady OR bModeHold OR NOT (bModeRun OR bModeTipp);
+    bTippReady := bModeTipp AND bTransReady AND NOT bFreeze;
+    bPause     := bTippReady OR bModeHold OR bFreeze OR NOT (bModeRun OR bModeTipp);
     IF bPause THEN
         bTurnKeep      := cmd.bTurn;   // the table stays where the step keeps it
         cmd.bFeeder    := FALSE;
@@ -204,8 +202,9 @@ ELSE
 
     // Tipp: the press counts only if the cell was already paused in this step
     // in the previous scan, so a press while the step is still moving is ignored.
-    bJump := (bModeRun AND bTransReady)
-             OR (bModeTipp AND bTransReady AND bReadyPrev AND bTippStep);
+    bJump := NOT bFreeze
+             AND ((bModeRun AND bTransReady)
+                  OR (bModeTipp AND bTransReady AND bReadyPrev AND bTippStep));
 
     IF bJump THEN
         // Count a box when an unload step completes (-> TurnBack)
@@ -222,11 +221,16 @@ ELSE
         bEngaged   := FALSE;
         tonEngage(IN := FALSE);
         bReadyPrev := FALSE;
+        IF eState = E_State.Idle THEN
+            ClearCycle();      // normal end of cycle
+        END_IF
     ELSE
         bReadyPrev := bTippReady;
     END_IF
 
-    IF bModeRun THEN
+    IF bFreeze THEN
+        sRunMode := 'FREEZE';
+    ELSIF bModeRun THEN
         sRunMode := 'RUN';
     ELSIF bModeTipp THEN
         sRunMode := 'TIPP';
@@ -253,3 +257,21 @@ CASE eState OF
     E_State.UnloadRight:     sStep := 'UnloadRight';
     E_State.TurnBack:        sStep := 'TurnBack';
 END_CASE
+
+// ===== METHOD ClearCycle =====
+METHOD ClearCycle
+// ===== METHOD IMPLEMENTATION =====
+// The ONE place that clears the cycle data of FB_Sequence. Called on every path
+// into Idle: normal end of cycle (TurnBack -> Idle), fresh start after a stopping
+// fault (bFreshStart), RESET (Hand, Off = E-stop). FB_Faults clears its own cycle
+// records (F06 height, F12 low-seen) from bCycleCleared or eState = Idle.
+bTall         := FALSE;
+bLaneSeen     := FALSE;
+bEngaged      := FALSE;
+tonEngage(IN := FALSE);
+bTransReady   := FALSE;
+bStepActive   := FALSE;
+bTippReady    := FALSE;
+bReadyPrev    := FALSE;
+eNext         := E_State.Idle;
+bCycleCleared := TRUE;
