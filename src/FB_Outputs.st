@@ -8,7 +8,17 @@ VAR_INPUT
     bRunning     : BOOL;
     bEStop       : BOOL;          // NC: TRUE = released, FALSE = pressed
     bImmediateStop : BOOL;        // FB_Faults class A: gates all actuators like the E-stop
-    bWarning     : BOOL;          // FB_Faults class C
+    bWarning     : BOOL;          // FB_Faults class C (F09)
+    // Lamps (section g only)
+    bStartAllowed : BOOL;         // FB_ModeManager: Auto, a Start would be accepted
+    bTippReady   : BOOL;          // FB_Sequence: Tipp step done, waiting for Start/Step
+    bStepActive  : BOOL;          // FB_Sequence: step actions running
+    bStopRequest : BOOL;          // FB_ModeManager
+    bRedBlink    : BOOL;          // FB_Faults
+    bRedSteady   : BOOL;          // FB_Faults
+    bResetUseful : BOOL;          // FB_Faults
+    nCounter     : UINT;          // FB_Sequence.nTotal -> Factory I/O counter
+    bClearDiag   : BOOL;          // HMI/watch: TRUE clears the *Seen flags (self-resets)
 END_VAR
 VAR_OUTPUT
     // Diagnostics: command requested this scan but output not on
@@ -20,9 +30,13 @@ VAR_OUTPUT
     // Turn permit for FB_HandControl (read there one scan later): a Turn command
     // would be honoured now = bPermitTurn (start rule, or table already turned) AND global
     bPermitTurnStart : BOOL;
+    // Permits (outputs for the diagnostics page; written only here)
+    bPermitGlobal : BOOL;
+    bPermitLoad, bPermitUnload, bPermitTurn, bPermitEntry, bPermitFeeder : BOOL;
+    bBlink        : BOOL;         // 1 Hz blink, the only blink generator (lamps and HMI)
+    bLampTest     : BOOL;         // TRUE for 2 s after PLC start
 END_VAR
 VAR
-    bClearDiag    : BOOL;         // write TRUE from the watch window: clears the *Seen flags (self-resets)
 
     // Exit belts (unchanged behaviour)
     tofExit       : TOF;
@@ -34,13 +48,16 @@ VAR
     bPrevLoad, bPrevUnload, bPrevTurn : BOOL;
 
     // Permits
-    bPermitGlobal : BOOL;
     bAtLoadPos    : BOOL;
     bAtUnloadPos  : BOOL;
     bLeftOwned    : BOOL;         // box on iAtLeftEntry was pushed there by our own oLoad (unload left)
     bRightOwned   : BOOL;         // box on iAtRightEntry was pushed there by our own oUnload
-    bPermitLoad, bPermitUnload, bPermitTurn, bPermitEntry, bPermitFeeder : BOOL;
     bOutLoad, bOutUnload, bOutTurn, bOutEntry : BOOL;
+
+    // Lamps
+    tonBlink      : TON;
+    tonLampTest   : TON;
+    bGreen, bYellow, bRed, bStartL, bStopL, bResetL : BOOL;
 END_VAR
 VAR CONSTANT
     // Measured: lane entry sensor -> lane exit cleared = 10.5..10.7 s (both lanes), + ~20 %
@@ -137,12 +154,43 @@ FIO.oFeederConveyor := cmd.bFeeder AND bPermitFeeder AND bPermitGlobal;
 FIO.oLeftConveyor   := (bExitBelts OR cmd.bLeftConv)  AND bPermitGlobal;
 FIO.oRightConveyor  := (bExitBelts OR cmd.bRightConv) AND bPermitGlobal;
 
-FIO.oGreenLight     := FALSE;
-FIO.oYellowLight    := bWarning;       // steady, class C
-FIO.oRedLight       := bFaultActive;   // steady, class A or B
-FIO.oStartLight     := FALSE;
-FIO.oResetLight     := FALSE;
-FIO.oStopLight      := FALSE;
+// ---- g) Lamps and counter (indication only, no interlocks) ---------------
+// One 1 Hz blink generator; all blinking lamps use bBlink and are in phase.
+tonBlink(IN := TRUE, PT := T#500MS);
+IF tonBlink.Q THEN
+    bBlink := NOT bBlink;
+    tonBlink(IN := FALSE);
+END_IF
+tonLampTest(IN := TRUE, PT := T#2S);
+bLampTest := NOT tonLampTest.Q;
+
+// Green: steady = Auto running; blinking = Auto, not running, Start would be accepted
+bGreen  := bRunning OR (bStartAllowed AND bBlink);
+// Yellow steady: Hand or Tipp active, or F09
+bYellow := eMode = E_Mode.Hand OR eMode = E_Mode.Tipp OR bWarning;
+// Red: blinking = class A/B not acknowledged or E-stop alarm; steady = all acknowledged
+bRed    := bRedSteady OR (bRedBlink AND bBlink);
+// Start light: a Start press would do something
+bStartL := bStartAllowed OR (eMode = E_Mode.Tipp AND bTippReady);
+// Stop light: blinking while a stop is pending; off while Auto runs or a Tipp step
+// moves; steady when stopped (Auto not running, Hand, Tipp paused, Off)
+IF bStopRequest THEN
+    bStopL := bBlink;
+ELSIF (eMode = E_Mode.Auto AND bRunning) OR (eMode = E_Mode.Tipp AND bStepActive) THEN
+    bStopL := FALSE;
+ELSE
+    bStopL := TRUE;
+END_IF
+// Reset light: blinking when a Reset press would change something
+bResetL := bResetUseful AND bBlink;
+
+FIO.oGreenLight     := bGreen  OR bLampTest;
+FIO.oYellowLight    := bYellow OR bLampTest;
+FIO.oRedLight       := bRed    OR bLampTest;
+FIO.oStartLight     := bStartL OR bLampTest;
+FIO.oStopLight      := bStopL  OR bLampTest;
+FIO.oResetLight     := bResetL OR bLampTest;
+FIO.oCounter        := UINT_TO_WORD(nCounter);
 
 // ---- Diagnostics -------------------------------------------------------
 bBlkLoad   := cmd.bLoad   AND NOT FIO.oLoad;

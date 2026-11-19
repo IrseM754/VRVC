@@ -5,7 +5,8 @@ VAR
     fbFaults      : FB_Faults;
     fbSeq         : FB_Sequence;
     fbOut         : FB_Outputs;
-    fbHand        : FB_HandControl;  // HMI buttons: VIS_Hand writes fbHand.bHmi* directly
+    fbHand        : FB_HandControl;  // HMI buttons: VIS_Manual writes fbHand.bHmi* directly
+    fbHmi         : FB_HmiData;      // display data (words) for the HMI pages
     eMode         : E_Mode;
     eState        : E_State;
     cmdSeq        : ST_Commands;   // from fbSeq (Auto)
@@ -22,9 +23,14 @@ VAR
     bHmiTipp      : BOOL;   // HMI: on Manual, FALSE = Hand, TRUE = Tipp
     bHmiStep      : BOOL;   // HMI Step button: same as the panel Start in Tipp
     bTippStep     : BOOL;   // from fbModes: Start/Step pressed in Tipp (one scan)
+    bHmiResetCounters : BOOL;   // HMI button: clear the box counters
+    bHmiReset     : BOOL;   // HMI Reset button (alarm page): same as the panel Reset
+    bResetIn      : BOOL;   // panel Reset OR HMI Reset
 END_VAR
 
 // ===== IMPLEMENTATION =====
+bResetIn := FIO.iReset OR bHmiReset;
+
 fbModes(
     bStart        := FIO.iStart,
     bStop         := FIO.iStop,           // NC: TRUE = not pressed
@@ -47,7 +53,7 @@ fbModes(
 fbFaults(
     eState         := eState,               // previous scan's state
     bRunning       := bRunning,
-    bReset         := FIO.iReset,           // TRUE = pressed
+    bReset         := bResetIn,             // panel or HMI Reset, TRUE = pressed
     bEStop         := FIO.iEmergencyStop,   // NC: TRUE = released
     eMode          := eMode,
     bStepActive    := fbSeq.bStepActive,    // previous scan (fbSeq runs later)
@@ -64,6 +70,7 @@ fbSeq(
     bRunning      := bRunning,
     bHomePosition := bHomePosition,
     bStopRequest  := bStopRequest,
+    bResetCounters := bHmiResetCounters,
     eState        => eState,
     cmd           => cmdSeq);
 
@@ -102,4 +109,34 @@ fbOut(
     bRunning     := bRunning,
     bEStop       := FIO.iEmergencyStop,   // NC: TRUE = released
     bImmediateStop := bImmediateStop,
-    bWarning     := bWarning);
+    bWarning     := bWarning,
+    bStartAllowed := fbModes.bStartAllowed,
+    bTippReady   := fbSeq.bTippReady,
+    bStepActive  := fbSeq.bStepActive,
+    bStopRequest := bStopRequest,
+    bRedBlink    := fbFaults.bRedBlink,
+    bRedSteady   := fbFaults.bRedSteady,
+    bResetUseful := fbFaults.bResetUseful,
+    nCounter     := fbSeq.nTotal);
+
+// Display data for the HMI (words, alarm list, watchdog lines)
+fbHmi(
+    eMode         := eMode,
+    sRunMode      := fbSeq.sRunMode,
+    bRunning      := bRunning,
+    bStopRequest  := bStopRequest,
+    bStartAllowed := fbModes.bStartAllowed,
+    bTippReady    := fbSeq.bTippReady,
+    bStepActive   := fbSeq.bStepActive,
+    bHoldMid      := fbSeq.sRunMode = 'HOLD',
+    wAlarms       := wAlarms,
+    wAck          := fbFaults.wAck,
+    bEStopAlarm   := fbFaults.bEStopAlarm,
+    nFirstFault   := nFirstFault,
+    aWdET         := fbFaults.aWdET,
+    aWdPT         := fbFaults.aWdPT,
+    bBlink        := fbOut.bBlink,
+    bRedBlink     := fbFaults.bRedBlink,
+    bRedSteady    := fbFaults.bRedSteady,
+    bWarning      := bWarning,
+    wAlarmsEver   := fbFaults.wAlarmsEver);

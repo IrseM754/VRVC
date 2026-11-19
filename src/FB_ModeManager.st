@@ -20,6 +20,7 @@ VAR_OUTPUT
     bStopRequest  : BOOL;      // Stop requested: finish current box, then stop in Idle
     bHomePosition : BOOL;      // the ONLY place the home-position rule is computed
     bTippStep     : BOOL;      // one-scan pulse: Start or HMI Step pressed in Tipp
+    bStartAllowed : BOOL;      // Auto, not running, a Start press would be accepted (lamps / HMI)
 END_VAR
 VAR
     rtStart       : R_TRIG;
@@ -36,6 +37,8 @@ bHomePosition := bAtLoad AND NOT bAtFront AND NOT bAtTurnEntry
 //    - sequence held mid-cycle (left by Tipp, bRunning FALSE): resume without the
 //      home check, but still no fault and E-stop released
 //    In Tipp, Start never sets bRunning (see g).
+bStartAllowed := bAuto AND bStop AND bEStop AND NOT bFaultActive AND NOT bRunning
+                 AND (bHomePosition OR eStatePrev <> E_State.Idle);
 rtStart(CLK := bStart);
 IF rtStart.Q AND bAuto AND bStop AND bEStop AND NOT bFaultActive
    AND (bHomePosition OR (NOT bRunning AND eStatePrev <> E_State.Idle)) THEN

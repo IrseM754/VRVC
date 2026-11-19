@@ -41,6 +41,15 @@ VAR
     bAtUnloadPos   : BOOL;      // table turned and at unload
     ftAtEntry      : F_TRIG;
     bFeedDone      : BOOL;      // one box handed over in this Feeder press
+    // Hold limit: each hold-to-run button drops after T_HAND_MAX of continuous holding
+    tonHoldFeeder, tonHoldEntry, tonHoldLoad, tonHoldUnload, tonHoldLeft, tonHoldRight : TON;
+    bFeeder, bEntry, bLoad, bUnload, bLeftConv, bRightConv : BOOL;   // button AND limit not reached
+END_VAR
+VAR_OUTPUT
+    bHoldExpired   : BOOL;      // a held button reached T_HAND_MAX (release and press again)
+END_VAR
+VAR CONSTANT
+    T_HAND_MAX     : TIME := T#20S;
 END_VAR
 
 // ===== IMPLEMENTATION =====
@@ -106,21 +115,39 @@ bTurnReqPrev := bTurnReq;
 // Singulation: one box per Feeder press. When a box has left At entry while the
 // feeder ran, the feeder stays off until the button is released and pressed
 // again, so the following box waits on the feeder (Auto does this with T_ENGAGE).
+// Hold limit: a button held longer than T_HAND_MAX stops commanding until it is
+// released (TON resets) and pressed again. Also limits the damage when the HMI
+// client disappears while a button is held.
+tonHoldFeeder(IN := bHmiFeeder    AND bHandActive, PT := T_HAND_MAX);
+tonHoldEntry (IN := bHmiEntry     AND bHandActive, PT := T_HAND_MAX);
+tonHoldLoad  (IN := bHmiLoad      AND bHandActive, PT := T_HAND_MAX);
+tonHoldUnload(IN := bHmiUnload    AND bHandActive, PT := T_HAND_MAX);
+tonHoldLeft  (IN := bHmiLeftConv  AND bHandActive, PT := T_HAND_MAX);
+tonHoldRight (IN := bHmiRightConv AND bHandActive, PT := T_HAND_MAX);
+bFeeder    := bHmiFeeder    AND NOT tonHoldFeeder.Q;
+bEntry     := bHmiEntry     AND NOT tonHoldEntry.Q;
+bLoad      := bHmiLoad      AND NOT tonHoldLoad.Q;
+bUnload    := bHmiUnload    AND NOT tonHoldUnload.Q;
+bLeftConv  := bHmiLeftConv  AND NOT tonHoldLeft.Q;
+bRightConv := bHmiRightConv AND NOT tonHoldRight.Q;
+bHoldExpired := tonHoldFeeder.Q OR tonHoldEntry.Q OR tonHoldLoad.Q
+                OR tonHoldUnload.Q OR tonHoldLeft.Q OR tonHoldRight.Q;
+
 ftAtEntry(CLK := FIO.iAtEntry);
 IF NOT bHmiFeeder OR NOT bHandActive THEN
     bFeedDone := FALSE;
 ELSIF ftAtEntry.Q AND FIO.oFeederConveyor THEN
     bFeedDone := TRUE;
 END_IF
-cmdHand.bFeeder    := bHmiFeeder AND NOT bFeedDone AND bHandActive;
-cmdHand.bEntry     := (bHmiEntry
-                       OR (bHmiFeeder AND NOT bFeedDone AND FIO.iAtEntry)
-                       OR (bHmiLoad AND bAtLoadPos AND NOT FIO.iAtFront))
+cmdHand.bFeeder    := bFeeder AND NOT bFeedDone AND bHandActive;
+cmdHand.bEntry     := (bEntry
+                       OR (bFeeder AND NOT bFeedDone AND FIO.iAtEntry)
+                       OR (bLoad AND bAtLoadPos AND NOT FIO.iAtFront))
                       AND bHandActive;
-cmdHand.bLoad      := bHmiLoad   AND bHandActive;
-cmdHand.bUnload    := bHmiUnload AND bHandActive;
-cmdHand.bLeftConv  := (bHmiLeftConv  OR (bHmiLoad   AND bAtUnloadPos)) AND bHandActive;
-cmdHand.bRightConv := (bHmiRightConv OR (bHmiUnload AND bAtUnloadPos)) AND bHandActive;
+cmdHand.bLoad      := bLoad   AND bHandActive;
+cmdHand.bUnload    := bUnload AND bHandActive;
+cmdHand.bLeftConv  := (bLeftConv  OR (bLoad   AND bAtUnloadPos)) AND bHandActive;
+cmdHand.bRightConv := (bRightConv OR (bUnload AND bAtUnloadPos)) AND bHandActive;
 cmdHand.bTurn      := bTurnReq AND bHandActive;
 
 // Height of the last box through the curtain (display / hint only; Hand does
@@ -168,7 +195,9 @@ ELSIF eMode = E_Mode.Auto AND FIO.iAtTurnEntry THEN
 ELSIF eMode = E_Mode.Auto THEN
     sHint := 'Auto ready - press Start';
 ELSIF eMode = E_Mode.Hand THEN
-    IF bFeedDone THEN
+    IF bHoldExpired THEN
+        sHint := 'Button held longer than 20 s - release it and press again';
+    ELSIF bFeedDone THEN
         sHint := 'One box fed - release Feeder, then use Entry (press again for the next box)';
     ELSIF bTurnRejected THEN
         sHint := 'Turn refused: roller running or box on turntable/lane entry';

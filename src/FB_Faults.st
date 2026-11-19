@@ -7,18 +7,26 @@ VAR_INPUT
     bEStop         : BOOL;      // FIO.iEmergencyStop: NC, TRUE = released
     eMode          : E_Mode;    // FB_ModeManager.eMode (this scan)
     bStepActive    : BOOL;      // FB_Sequence.bStepActive (previous scan): F01..F05 time only while TRUE
+    bClearEver     : BOOL;      // HMI/watch: TRUE clears wAlarmsEver and the max values (self-resets)
 END_VAR
 VAR_OUTPUT
     wAlarms        : WORD;      // latched, bit n-1 = Fn
     bFaultActive   : BOOL;      // class A or B
     bImmediateStop : BOOL;      // class A: all actuator outputs off
     bWarning       : BOOL;      // class C
-    nFirstFault    : INT;       // number of the first fault that latched, 0 = none
+    nFirstFault    : INT;       // number of the first fault that latched, 0 = none (E-stop not counted)
+    wAck           : WORD;      // acknowledged, bit n-1 = Fn (only F07..F12 can be acknowledged)
+    bEStopAlarm    : BOOL;      // E-stop alarm: set while pressed, cleared by Reset once released
+    bRedBlink      : BOOL;      // class A/B fault not acknowledged, or E-stop alarm
+    bRedSteady     : BOOL;      // class A/B faults present, all acknowledged
+    bResetUseful   : BOOL;      // a Reset press would change something
+    wCause         : WORD;      // cause present now, bits of F07..F12
+    wAlarmsEver    : WORD;      // latched "ever tripped" copy of wAlarms (E-stop not included)
+    aWdET          : ARRAY[1..5] OF TIME;   // F01..F05 elapsed time
+    aWdPT          : ARRAY[1..5] OF TIME;   // F01..F05 limit
 END_VAR
 VAR
     // Diagnostics (watch window)
-    wAlarmsEver    : WORD;      // latched "ever tripped" copy of wAlarms
-    bClearEver     : BOOL;      // write TRUE: clears wAlarmsEver and the max values (self-resets)
     // Longest time each watchdog ran without tripping
     tMaxF01, tMaxF02, tMaxF03, tMaxF04, tMaxF05 : TIME;
     tMaxF07        : TIME;      // longest iHighBox-without-iLowBox (= measured sensor skew)
@@ -30,6 +38,7 @@ VAR
     rtReset        : R_TRIG;
     bResetOk       : BOOL;
     wNew           : WORD;
+    wMask          : WORD;
     i              : INT;
 
     tonF01, tonF02, tonF03, tonF04, tonF05 : TON;
@@ -65,6 +74,7 @@ VAR CONSTANT
     MASK_B         : WORD := 16#08FF;  // F01..F08, F12: sequence frozen
     MASK_C         : WORD := 16#0100;  // F09: warning
     MASK_RETRY     : WORD := 16#003F;  // F01..F06: Reset always clears
+    MASK_ACK       : WORD := 16#0FC0;  // F07..F12: acknowledge / clear when the cause is gone
 END_VAR
 
 // ===== IMPLEMENTATION =====
@@ -72,6 +82,12 @@ END_VAR
 //           B sequence stop (F01..F08, F12) -> fbSeq.bFreeze (state kept, commands off)
 //           C warning (F09) -> nothing stops
 // Every fault latches. Each scan: reset first, set second.
+// Reset press (rising edge, E-stop released):
+//   F01..F06  cleared, the step retries (unchanged)
+//   F07..F12  cause gone -> cleared (acknowledged or not); cause present and not
+//             acknowledged -> acknowledged (wAck), the fault stays and still stops.
+//             An acknowledged fault whose cause disappears later needs another press.
+//   E-stop alarm cleared (it is set again at once while the E-stop is pressed).
 // Watchdogs (F01..F05) run only while the sequence step is really active (bStepActive):
 // not while frozen, paused in Tipp or held in Auto. A Reset gives a fresh timer (retry).
 // FIO.o* are read here as the values FB_Outputs wrote in the previous scan.
@@ -85,18 +101,36 @@ bCondF09 := FIO.iAtLeftExit OR FIO.iAtRightExit;
 bCondF10 := FIO.iAtLoad AND FIO.iAtUnload;
 bCondF11 := NOT FIO.iFioRunning AND (bRunning OR eMode = E_Mode.Hand OR eMode = E_Mode.Tipp);
 bCondF12 := FIO.iAtTurnEntry;    // F12 may be reset only when the box has been removed
+wCause := 0;
+wCause.6  := bCondF07;
+wCause.7  := bCondF08;
+wCause.8  := bCondF09;
+wCause.9  := bCondF10;
+wCause.10 := bCondF11;
+wCause.11 := bCondF12;
 
 // ---- 1) Reset ---------------------------------------------------------------
 rtReset(CLK := bReset);
 bResetOk := rtReset.Q AND bEStop;
 IF bResetOk THEN
     wAlarms := wAlarms AND NOT MASK_RETRY;                    // F01..F06: retry
-    IF NOT bCondF07 THEN wAlarms.6  := FALSE; END_IF
-    IF NOT bCondF08 THEN wAlarms.7  := FALSE; END_IF
-    IF NOT bCondF09 THEN wAlarms.8  := FALSE; END_IF
-    IF NOT bCondF10 THEN wAlarms.9  := FALSE; END_IF
-    IF NOT bCondF11 THEN wAlarms.10 := FALSE; END_IF
-    IF NOT bCondF12 THEN wAlarms.11 := FALSE; END_IF
+    wAck    := wAck    AND NOT MASK_RETRY;
+    FOR i := 6 TO 11 DO                                       // F07..F12
+        wMask := SHL(WORD#1, i);
+        IF (wAlarms AND wMask) <> 0 THEN
+            IF (wCause AND wMask) = 0 THEN
+                wAlarms := wAlarms AND NOT wMask;             // cause gone: clear
+                wAck    := wAck    AND NOT wMask;
+            ELSIF (wAck AND wMask) = 0 THEN
+                wAck    := wAck OR wMask;                     // cause present: acknowledge
+            END_IF
+        END_IF
+    END_FOR
+    bEStopAlarm := FALSE;                                     // bResetOk implies E-stop released
+END_IF
+// E-stop alarm: set while pressed
+IF NOT bEStop THEN
+    bEStopAlarm := TRUE;
 END_IF
 
 // ---- 2) Detection -----------------------------------------------------------
@@ -202,12 +236,24 @@ IF nFirstFault = 0 AND (wNew AND NOT wAlarms) <> 0 THEN
         END_IF
     END_FOR
 END_IF
+wAck    := wAck AND NOT (wNew AND NOT wAlarms);   // a newly latched fault is not acknowledged
 wAlarms := wAlarms OR wNew;
+wAck    := wAck AND wAlarms;
 
 // ---- 4) Class outputs -------------------------------------------------------
 bImmediateStop := (wAlarms AND MASK_A) <> 0;
-bFaultActive   := (wAlarms AND (MASK_A OR MASK_B)) <> 0;
+bFaultActive   := (wAlarms AND (MASK_A OR MASK_B)) <> 0 OR bEStopAlarm;   // E-stop alarm: Start refused until Reset
 bWarning       := (wAlarms AND MASK_C) <> 0;
+bRedBlink      := (wAlarms AND (MASK_A OR MASK_B) AND NOT wAck) <> 0 OR bEStopAlarm;
+bRedSteady     := NOT bRedBlink AND (wAlarms AND (MASK_A OR MASK_B)) <> 0;
+bResetUseful   := bEStop AND ((wAlarms AND NOT wAck) <> 0
+                              OR (wAlarms AND wAck AND NOT wCause) <> 0
+                              OR bEStopAlarm);
+aWdET[1] := tonF01.ET;  aWdPT[1] := T_F01;
+aWdET[2] := tonF02.ET;  aWdPT[2] := T_F02;
+aWdET[3] := tonF03.ET;  aWdPT[3] := T_F03;
+aWdET[4] := tonF04.ET;  aWdPT[4] := T_F04;
+aWdET[5] := tonF05.ET;  aWdPT[5] := T_F05;
 
 // ---- 5) Diagnostics ---------------------------------------------------------
 IF bClearEver THEN

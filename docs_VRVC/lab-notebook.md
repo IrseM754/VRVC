@@ -352,3 +352,72 @@ Open issues (after Session 9)
 - Panel buttons in the scene are hard to hit from the shared screen;
   tests used forces. Repeat 5-8 with the real panel when convenient.
 - Hold-to-run survives closing the HMI; Session 7 items still open.
+
+## 2026-11-19  Session 10 – acknowledge, lamps, counters, ISA-101 HMI
+
+Built
+- FB_Faults: acknowledge word wAck. Reset (rising edge, E-stop released):
+  F01-F06 cleared (retry); F07-F12 with cause present and not yet
+  acknowledged -> acknowledged (stays, still stops the cell); cause gone ->
+  fault and its wAck bit cleared. An acknowledged fault whose cause goes
+  away needs one more Reset. F09 same rules, drives yellow only.
+  New outputs bRedBlink, bRedSteady, bResetUseful, wCause; wAlarmsEver is
+  now an output, bClearEver an input. Watchdog ET/PT arrays for the HMI.
+- E-stop latch alarm bEStopAlarm: set while FIO.iEmergencyStop is FALSE,
+  cleared by Reset after release. In bFaultActive (Start refused), on the
+  alarm page, not in nFirstFault. Hand works after release, before Reset.
+- FB_Outputs section g "Lamps" (no interlocks), one 1 Hz generator:
+  green steady = running, blink = Auto ready (bStartAllowed);
+  yellow = Hand or Tipp or F09; red blink = unacknowledged A/B or E-stop
+  alarm, steady = A/B all acknowledged; Start light = Auto ready or
+  bTippReady; Stop light blink = stop request, steady = stopped, off while
+  running or a Tipp step moves; Reset light blink = Reset would change
+  something; lamp test 2 s after PLC start.
+- FB_ModeManager.bStartAllowed (the one "Start would be accepted" rule).
+- FB_Sequence counters nTotal/nTall/nShort (count when an unload step
+  completes), HMI reset button; nTotal -> FIO.oCounter. oCounter is now
+  WORD (FIO.st added to src) -> warning C0373 gone.
+- FB_HandControl: T_HAND_MAX 20 s per hold-to-run press, then a new press
+  is needed; hint "Button held longer than 20 s - release it and press
+  again"; bHoldExpired.
+- FB_HmiData (new): words for the pages (mode, cell state, table, alarm
+  rows with FIRST marker and [acknowledged], watchdog lines, ever list).
+- HMI: VIS_Overview (start page, TargetVisu + WebVisu), VIS_Alarms,
+  VIS_Manual, VIS_Diagnostics with a navigation bar, status fields and an
+  alarm banner. Grey ISA-101 style, colour only for abnormal states, no
+  green. VIS_Hand removed. HMI Reset button on the alarm page
+  (PLC_PRG.bHmiReset, ORed with FIO.iReset).
+
+Tests (panel inputs forced from the watch list as before)
+   1 PASS  Lamp rules in Auto ready, running, Tipp ready, Tipp step,
+           Hand with alarms, stop request (Stop blinking).
+   2 PASS  F07: red+Reset blink; Reset with cause -> red steady,
+           [acknowledged], cell frozen; cause removed -> nothing clears,
+           Reset light blinks; Reset clears, cycle resumes.
+   3 PASS  F01 (iAtTurnEntry forced FALSE): one Reset cleared, step
+           retried. Afterwards an F05 in UnloadRight (box disturbed by the
+           forced sensor); recovered with scene reset, Hand, Reset.
+   4 PASS  E-stop: Off, all off, alarm row blinks; after release Start
+           refused, Hand belt worked; Reset cleared, Start accepted.
+   5 PASS  F09 while running: green and yellow on, red off; acknowledge
+           and second-Reset rule as for F07.
+   6 PASS  Green/Reset and Stop/Reset sampled together: always same state
+           (one generator). Watch refresh too slow for a clean 10 s trace.
+   7 PASS  Alarm page: exact texts, E-stop first, FIRST on the first fault.
+   8 PASS  Right exit belt dropped at ~20 s with hint; new press ran it.
+   9 PASS  Total = Tall + Short; FIO.oCounter = nTotal. Factory I/O
+           display itself not read (too small on screen).
+  10 PASS  wAlarmsEver cleared, 12 boxes in Auto (7 tall, 5 short),
+           wAlarmsEver 0 at box 11; Stop finished the box, Idle; E-stop needs
+           Reset before Start (test 4).
+  All forces released at the end ("Program loaded").
+- Build 0 errors, 0 warnings. Downloaded, boot application created.
+
+Open issues (after Session 10)
+- Lost visualization client detection not implemented: no reliable,
+  testable signal found in this setup; the 20 s hold limit is the
+  safeguard for a hold-to-run button left pressed.
+- Cycle time now ~23 s per box (was ~13 s in Session 9). Not analysed.
+- Lamp test at PLC start not watched (would need a PLC restart).
+- Visu colours had to be written in the editor's explicit-colour format;
+  named style colours were ignored on import.

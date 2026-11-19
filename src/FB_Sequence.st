@@ -7,6 +7,7 @@ VAR_INPUT
     bStopRequest  : BOOL;    // FB_ModeManager.bStopRequest: no staging while a stop is pending
     bFreeze       : BOOL;    // FB_Faults.bFaultActive: commands off, state and data kept
     bTippStep     : BOOL;    // FB_ModeManager: one-scan pulse, Start/Step pressed in Tipp
+    bResetCounters : BOOL;   // HMI: clear nTotal / nTall / nShort
 END_VAR
 VAR_OUTPUT
     eState      : E_State;
@@ -17,6 +18,9 @@ VAR_OUTPUT
     bTippReady  : BOOL;      // Tipp: step finished, paused, waiting for Start/Step
     sStep       : STRING(20);  // step name for the HMI
     sRunMode    : STRING(10);  // RUN / TIPP / HOLD / IDLE / RESET / FREEZE
+    nTotal      : UINT;      // boxes sorted (counted when an unload step completes)
+    nTall       : UINT;      // ... to the left lane
+    nShort      : UINT;      // ... to the right lane
 END_VAR
 VAR
     eNext       : E_State;   // target of the current step's transition
@@ -204,6 +208,14 @@ ELSE
              OR (bModeTipp AND bTransReady AND bReadyPrev AND bTippStep);
 
     IF bJump THEN
+        // Count a box when an unload step completes (-> TurnBack)
+        IF eState = E_State.UnloadLeft THEN
+            nTall  := nTall + 1;
+            nTotal := nTotal + 1;
+        ELSIF eState = E_State.UnloadRight THEN
+            nShort := nShort + 1;
+            nTotal := nTotal + 1;
+        END_IF
         eState     := eNext;
         // Step-local data reset on every state change
         bLaneSeen  := FALSE;
@@ -223,6 +235,12 @@ ELSE
     ELSE
         sRunMode := 'IDLE';
     END_IF
+END_IF
+
+IF bResetCounters THEN
+    nTotal := 0;
+    nTall  := 0;
+    nShort := 0;
 END_IF
 
 CASE eState OF
