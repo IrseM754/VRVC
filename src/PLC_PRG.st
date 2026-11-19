@@ -20,6 +20,8 @@ VAR
     bStopRequest  : BOOL;   // from fbModes
     bHomePosition : BOOL;   // from fbModes
     bHmiTipp      : BOOL;   // HMI: on Manual, FALSE = Hand, TRUE = Tipp
+    bHmiStep      : BOOL;   // HMI Step button: same as the panel Start in Tipp
+    bTippStep     : BOOL;   // from fbModes: Start/Step pressed in Tipp (one scan)
 END_VAR
 
 // ===== IMPLEMENTATION =====
@@ -35,10 +37,12 @@ fbModes(
     bAtTurnEntry  := FIO.iAtTurnEntry,
     eStatePrev    := eState,              // previous scan's state
     bHmiTipp      := bHmiTipp,
+    bHmiStep      := bHmiStep,
     eMode         => eMode,
     bRunning      => bRunning,
     bStopRequest  => bStopRequest,
-    bHomePosition => bHomePosition);
+    bHomePosition => bHomePosition,
+    bTippStep     => bTippStep);
 
 fbFaults(
     eState         := eState,               // previous scan's state
@@ -46,6 +50,7 @@ fbFaults(
     bReset         := FIO.iReset,           // TRUE = pressed
     bEStop         := FIO.iEmergencyStop,   // NC: TRUE = released
     eMode          := eMode,
+    bStepActive    := fbSeq.bStepActive,    // previous scan (fbSeq runs later)
     wAlarms        => wAlarms,
     bFaultActive   => bFault,
     bImmediateStop => bImmediateStop,
@@ -53,8 +58,9 @@ fbFaults(
     nFirstFault    => nFirstFault);
 
 fbSeq(
-    bEnable       := bRunning,              // a fault no longer resets to Idle ...
-    bFreeze       := bFault,                // ... it freezes the sequence in its step
+    eMode         := eMode,                 // run mode: RUN / TIPP / HOLD / RESET (see FB_Sequence)
+    bFreeze       := bFault,                // a fault freezes the sequence in its step
+    bTippStep     := bTippStep,
     bRunning      := bRunning,
     bHomePosition := bHomePosition,
     bStopRequest  := bStopRequest,
@@ -65,6 +71,7 @@ fbHand(
     eMode          := eMode,
     bEStop         := FIO.iEmergencyStop,   // NC: TRUE = released
     bImmediateStop := bImmediateStop,
+    bPermitTurnStart := fbOut.bPermitTurnStart,  // previous scan
     bFaultActive   := bFault,               // hint only
     bRunning       := bRunning,             // hint only
     bStopRequest   := bStopRequest,         // hint only
@@ -74,9 +81,12 @@ fbHand(
     bBlkEntry      := fbOut.bBlkEntry,
     bBlkFeeder     := fbOut.bBlkFeeder,
     bTurnHeld      := fbOut.bTurnHeld,
+    eState         := eState,               // hint only
+    bTippReady     := fbSeq.bTippReady,
+    bStepActive    := fbSeq.bStepActive,
     cmdHand        => cmdHand);
 
-// Command source: Hand -> HMI, otherwise the sequence (all FALSE when not running).
+// Command source: Hand -> HMI, otherwise the sequence (Auto, Tipp; all FALSE when idle).
 // Both go through the same interlocks in fbOut.
 IF eMode = E_Mode.Hand THEN
     cmd := cmdHand;

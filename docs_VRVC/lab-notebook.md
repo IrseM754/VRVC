@@ -251,3 +251,104 @@ Open issues (update)
 - Closed: Hand unload jam; two-button hand-overs.
 - Still open: hold-to-run survives closing the HMI; unload-into-occupied-
   lane untested in the scene; Session 7 items.
+
+## 2026-11-18  Session 9 – Tippbetrieb (step mode)
+Built
+- FB_Outputs: new output bPermitTurnStart (= bPermitTurn AND bPermitGlobal,
+  the existing rule). Exit belts run while bRunning OR eMode = Tipp, with
+  the existing 13 s run-on and E-stop override.
+- FB_HandControl: own copy of the Turn permit removed; reads
+  fbOut.bPermitTurnStart (previous scan). The stricter "held Load/Unload
+  counts as a roller" part was dropped (FB_Outputs' rule does not contain
+  it). Difference: a Turn press in the same scan a roller starts can be
+  accepted; FB_Outputs blocks the Turn and the existing withdrawal clears
+  the request one scan later, so the table never starts by itself.
+  bTurnRejected and the class A / table-dropped withdrawal kept. Hints
+  extended for Tipp and the held Auto state.
+- FB_Sequence refactored: each step sets commands, bTransReady and eNext;
+  one jump block after the CASE. Step-local data (bLaneSeen, bEngaged,
+  tonEngage) reset on every state change. New inputs eMode, bTippStep;
+  new outputs bTransReady, bStepActive, bTippReady, sStep, sRunMode.
+  bEnable removed (run modes replace it).
+- FB_ModeManager: Start in Auto with the sequence held mid-cycle
+  (NOT bRunning, eState <> Idle) sets bRunning without the home check
+  (still no fault, E-stop and Stop released). New output bTippStep =
+  rising edge of panel Start OR HMI Step (PLC_PRG.bHmiStep), only in Tipp
+  with Stop released; never sets bRunning.
+- FB_Faults: F01-F05 time only while fbSeq.bStepActive (previous scan).
+  F11 also trips in Tipp.
+- VIS_Hand: Tipp block - Step button, "ready, press Start/Step" lamp
+  (bTippReady), "step active" lamp, step name, run mode.
+
+Run modes (FB_Sequence)
+  RUN    Auto AND bRunning: jump as soon as bTransReady.
+  TIPP   Tipp: actions until bTransReady, then PAUSE; jump only on
+         bTippStep while it was already paused in the previous scan
+         (a press during the step is ignored, never stored).
+  HOLD   Auto, NOT bRunning, eState <> Idle: PAUSE, no jumps, until Start.
+  IDLE   Auto, not running, in Idle.
+  RESET  Hand or Off: eState := Idle, step data cleared.
+  FREEZE fault: unchanged (commands off, data kept).
+  PAUSE  feeder, entry, rollers, exit commands off; cmd.bTurn as the step
+         commands it. Exit belts still run in Tipp (FB_Outputs rule).
+  Idle -> Release: bHomePosition (+ bRunning in RUN, + bTippStep in TIPP).
+
+Transition conditions while paused (conveyors/rollers off)
+  Step             Condition                         Stays TRUE paused?
+  Idle             bHomePosition                     yes (sensors static)
+  Release          tonEngage.Q (1 s after At entry)  NO: TON drops when IN
+                                                     drops (HOLD gates it) ->
+                                                     latched as bEngaged;
+                                                     timer also gated to
+                                                     RUN/TIPP so a held box
+                                                     is not counted engaged
+  FeedToTurntable  iAtTurnEntry                      yes - box stops on the
+                                                     sensor (30 s verified)
+  Load             iAtFront AND NOT iAtTurnEntry     yes - box rests on table
+  Turn             iAtUnload AND lane entry clear    yes - oTurn kept by PAUSE
+  UnloadLeft/Right bLaneSeen AND NOT lane entry      yes - bLaneSeen is a
+                                                     step-local latch; exit
+                                                     belt clears the entry
+  TurnBack         iAtLoad                           yes - table rests at load
+
+Tests (Factory I/O 1x). Selector, Start, Stop, Reset and E-stop were
+operated by forcing FIO.iAuto/iStart/iStop/iReset/iEmergencyStop from the
+watch list (panel buttons too small to hit reliably); Tipp steps by the
+HMI Step button; the panel Start was clicked directly in test 5.
+   1 PASS  Low box stepped Idle..Release..Feed..Load..Turn..UnloadRight..
+           TurnBack..Idle in Tipp; tall box (bTall TRUE) went UnloadLeft.
+           No F06.
+   2 PASS  Step pressed 0.8 s into Turn and 1 s into FeedToTurntable:
+           ignored, the pause still came.
+   3 PASS  30 s at the pauses of Release, Load, Turn, UnloadRight, TurnBack
+           (and 30 s HOLD in Feed, test 6): no fault, nothing moved, next
+           box held behind At entry, table stayed. Not separately waited:
+           Idle and the Tipp pause of FeedToTurntable.
+   4 PART  UnloadRight advanced on a press after 30 s. UnloadLeft late
+           press not done in Tipp (that box finished in Auto, test 6).
+   5 PASS  Tipp -> Auto paused in Turn: HOLD 30 s, panel Start resumed,
+           UnloadRight, TurnBack, next cycle ran normally.
+   6 PASS  Tipp -> Auto 1 s into FeedToTurntable: HOLD 30 s, no F01;
+           Start resumed, tall box to the left lane.
+   7 PASS  Tipp -> Hand with the box on the table: eState Idle (RESET);
+           Auto + Start refused until the box was cleared in Hand.
+   8 PASS  E-stop in Tipp mid-Feed: eMode Off, all off incl. exit belts,
+           Idle; after release nothing moved (back to Tipp, Idle, ready).
+   9 PASS  Table at unload with bin on it, iAtLeftEntry forced TRUE, Load
+           held: oLoad off, bBlkLoad up. Force removed, Load then unloaded.
+  10 PASS  Turn pressed with iAtLeftEntry forced: rejected (Rejected lamp);
+           force removed: table did not start; next press accepted.
+  11 PASS  ~175 s Auto (~13 boxes), wAlarmsEver 0 (no F06 wrong side, no
+           timeouts), all *Seen flags FALSE. Stop: box finished, Idle,
+           belt run-on. E-stop mid-cycle: all off, Idle, nothing restarts.
+  All forces released at the end ("Program loaded", no F).
+- Build: 0 errors, 1 old warning (C0373 Modbus device). Downloaded with
+  boot application update.
+- Soft PLC demo stopped again (~2 h); service start needs admin rights.
+
+Open issues (after Session 9)
+- Test 4 UnloadLeft late press in Tipp, 30 s wait at the Tipp pause of
+  FeedToTurntable and at Idle: not run separately.
+- Panel buttons in the scene are hard to hit from the shared screen;
+  tests used forces. Repeat 5-8 with the real panel when convenient.
+- Hold-to-run survives closing the HMI; Session 7 items still open.

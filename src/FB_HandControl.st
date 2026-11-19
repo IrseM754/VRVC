@@ -4,12 +4,16 @@ VAR_INPUT
     eMode          : E_Mode;    // FB_ModeManager.eMode (this scan)
     bEStop         : BOOL;      // NC: TRUE = released, FALSE = pressed
     bImmediateStop : BOOL;      // FB_Faults class A (actuators gated in FB_Outputs)
+    bPermitTurnStart : BOOL;    // FB_Outputs.bPermitTurnStart, previous scan
     // For the operator hint only (no effect on commands)
     bFaultActive   : BOOL;      // FB_Faults class A or B
     bRunning       : BOOL;      // FB_ModeManager
     bStopRequest   : BOOL;      // FB_ModeManager
     bBlkLoad, bBlkUnload, bBlkTurn, bBlkEntry, bBlkFeeder : BOOL;  // fbOut, previous scan
     bTurnHeld      : BOOL;      // fbOut, previous scan
+    eState         : E_State;   // FB_Sequence (hint only)
+    bTippReady     : BOOL;      // FB_Sequence (hint only)
+    bStepActive    : BOOL;      // FB_Sequence (hint only)
     // HMI buttons - written by VIS_Hand directly (PLC_PRG.fbHand.bHmi*), not
     // connected in the call. Cleared here whenever Hand is not active.
     bHmiFeeder     : BOOL;      // hold-to-run
@@ -24,7 +28,6 @@ VAR_OUTPUT
     cmdHand        : ST_Commands;
     bTurnReq       : BOOL;      // Turn request (toggle state)
     bTurnRejected  : BOOL;      // last switch-ON press was rejected (no Turn start permit)
-    bTurnStartOk   : BOOL;      // Turn start permit as seen by this block
     bLastTall      : BOOL;      // last box through the height curtain was tall (-> LEFT)
     bLastMeasured  : BOOL;      // a box has passed the curtain since power-up
     sHint          : STRING(100);  // one-line operator hint for VIS_Hand
@@ -50,17 +53,10 @@ bHandActive  := eMode = E_Mode.Hand AND bEStop;
 bAtLoadPos   := FIO.iAtLoad AND NOT FIO.oTurn;
 bAtUnloadPos := FIO.iAtUnload AND FIO.oTurn;
 
-// Turn start permit, same rule as FB_Outputs.bPermitTurn: no roller running,
-// transfer zone and both lane entries clear - or the table is already turned
-// (oTurn on, e.g. held at unload) - plus the global permit.
-// (Slightly stricter than FB_Outputs: a held roller button counts even if the
-// roller itself is blocked.)
-bTurnStartOk := ((NOT bHmiLoad AND NOT bHmiUnload
-                  AND NOT FIO.oLoad AND NOT FIO.oUnload
-                  AND NOT FIO.iAtTurnEntry
-                  AND NOT FIO.iAtLeftEntry AND NOT FIO.iAtRightEntry)
-                 OR FIO.oTurn)
-                AND FIO.iFioRunning AND bEStop AND NOT bImmediateStop;
+// Turn start permit: FB_Outputs.bPermitTurnStart of the previous scan (the only
+// copy of the rule). A press in the same scan as a roller starts can be accepted;
+// FB_Outputs then blocks the Turn and the withdrawal below drops the request
+// one scan later, so the table never starts by itself.
 
 IF NOT bHandActive THEN
     // Leave nothing behind: commands, Turn request and every HMI button
@@ -83,7 +79,7 @@ ELSE
         IF bTurnReq THEN
             bTurnReq      := FALSE;
             bTurnRejected := FALSE;
-        ELSIF bTurnStartOk THEN
+        ELSIF bPermitTurnStart THEN
             bTurnReq      := TRUE;
             bTurnRejected := FALSE;
         ELSE
@@ -143,8 +139,20 @@ IF NOT bEStop THEN
     sHint := 'E-stop pressed - release it (nothing restarts by itself)';
 ELSIF bImmediateStop THEN
     sHint := 'Class A fault (see nFirstFault) - remove cause, press Reset';
+ELSIF eMode = E_Mode.Tipp AND bFaultActive THEN
+    sHint := 'Tipp: fault active - remove cause, press Reset';
+ELSIF eMode = E_Mode.Tipp AND eState = E_State.Idle AND NOT bTippReady THEN
+    sHint := 'Tipp: cell not at home - clear it in Hand first';
+ELSIF eMode = E_Mode.Tipp AND bTippReady THEN
+    sHint := 'Tipp: step done - press Start or Step for the next step';
+ELSIF eMode = E_Mode.Tipp AND bStepActive THEN
+    sHint := 'Tipp: step running - wait for the pause';
 ELSIF eMode = E_Mode.Tipp THEN
-    sHint := 'Tipp selected: nothing moves. Switch Hand/Tipp to Hand';
+    sHint := 'Tipp';
+ELSIF eMode = E_Mode.Auto AND NOT bRunning AND eState <> E_State.Idle AND bFaultActive THEN
+    sHint := 'Auto held mid-cycle, fault active - remove cause, press Reset';
+ELSIF eMode = E_Mode.Auto AND NOT bRunning AND eState <> E_State.Idle THEN
+    sHint := 'Auto held mid-cycle (from Tipp) - press Start to resume';
 ELSIF eMode = E_Mode.Auto AND bRunning AND bStopRequest THEN
     sHint := 'Auto: finishing the current box, then stop';
 ELSIF eMode = E_Mode.Auto AND bRunning THEN

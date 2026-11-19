@@ -6,6 +6,7 @@ VAR_INPUT
     bReset         : BOOL;      // FIO.iReset: TRUE = pressed
     bEStop         : BOOL;      // FIO.iEmergencyStop: NC, TRUE = released
     eMode          : E_Mode;    // FB_ModeManager.eMode (this scan)
+    bStepActive    : BOOL;      // FB_Sequence.bStepActive (previous scan): F01..F05 time only while TRUE
 END_VAR
 VAR_OUTPUT
     wAlarms        : WORD;      // latched, bit n-1 = Fn
@@ -71,7 +72,8 @@ END_VAR
 //           B sequence stop (F01..F08, F12) -> fbSeq.bFreeze (state kept, commands off)
 //           C warning (F09) -> nothing stops
 // Every fault latches. Each scan: reset first, set second.
-// Watchdogs (F01..F05) do not run while frozen, so a Reset gives a fresh timer (retry).
+// Watchdogs (F01..F05) run only while the sequence step is really active (bStepActive):
+// not while frozen, paused in Tipp or held in Auto. A Reset gives a fresh timer (retry).
 // FIO.o* are read here as the values FB_Outputs wrote in the previous scan.
 
 bFrozen := bFaultActive;
@@ -81,7 +83,7 @@ bCondF07 := FIO.iHighBox AND NOT FIO.iLowBox;
 bCondF08 := FIO.iAtFront AND (eState = E_State.Release OR eState = E_State.FeedToTurntable);
 bCondF09 := FIO.iAtLeftExit OR FIO.iAtRightExit;
 bCondF10 := FIO.iAtLoad AND FIO.iAtUnload;
-bCondF11 := NOT FIO.iFioRunning AND (bRunning OR eMode = E_Mode.Hand);
+bCondF11 := NOT FIO.iFioRunning AND (bRunning OR eMode = E_Mode.Hand OR eMode = E_Mode.Tipp);
 bCondF12 := FIO.iAtTurnEntry;    // F12 may be reset only when the box has been removed
 
 // ---- 1) Reset ---------------------------------------------------------------
@@ -101,22 +103,22 @@ END_IF
 wNew := 0;
 
 // F01 box doesn't reach the turntable (waiting in Release is not timed)
-tonF01(IN := eState = E_State.FeedToTurntable AND NOT FIO.iAtTurnEntry AND NOT bFrozen,
+tonF01(IN := eState = E_State.FeedToTurntable AND NOT FIO.iAtTurnEntry AND NOT bFrozen AND bStepActive,
        PT := T_F01);
 IF tonF01.Q THEN wNew.0 := TRUE; ELSIF tonF01.IN THEN tMaxF01 := MAX(tMaxF01, tonF01.ET); END_IF
 
 // F02 box doesn't load (also a pallet tail left on iAtTurnEntry)
-tonF02(IN := eState = E_State.Load AND NOT (FIO.iAtFront AND NOT FIO.iAtTurnEntry) AND NOT bFrozen,
+tonF02(IN := eState = E_State.Load AND NOT (FIO.iAtFront AND NOT FIO.iAtTurnEntry) AND NOT bFrozen AND bStepActive,
        PT := T_F02);
 IF tonF02.Q THEN wNew.1 := TRUE; ELSIF tonF02.IN THEN tMaxF02 := MAX(tMaxF02, tonF02.ET); END_IF
 
 // F03 table doesn't turn (waiting at unload for a lane to clear is not timed)
-tonF03(IN := eState = E_State.Turn AND FIO.oTurn AND NOT FIO.iAtUnload AND NOT bFrozen,
+tonF03(IN := eState = E_State.Turn AND FIO.oTurn AND NOT FIO.iAtUnload AND NOT bFrozen AND bStepActive,
        PT := T_F03);
 IF tonF03.Q THEN wNew.2 := TRUE; ELSIF tonF03.IN THEN tMaxF03 := MAX(tMaxF03, tonF03.ET); END_IF
 
 // F04 table doesn't return
-tonF04(IN := eState = E_State.TurnBack AND NOT FIO.oTurn AND NOT FIO.iAtLoad AND NOT bFrozen,
+tonF04(IN := eState = E_State.TurnBack AND NOT FIO.oTurn AND NOT FIO.iAtLoad AND NOT bFrozen AND bStepActive,
        PT := T_F04);
 IF tonF04.Q THEN wNew.3 := TRUE; ELSIF tonF04.IN THEN tMaxF04 := MAX(tMaxF04, tonF04.ET); END_IF
 
@@ -125,7 +127,7 @@ IF tonF04.Q THEN wNew.3 := TRUE; ELSIF tonF04.IN THEN tMaxF04 := MAX(tMaxF04, to
 // waiting for a blocked lane is not F05.
 tonF05(IN := ((eState = E_State.UnloadLeft  AND FIO.oLoad)
            OR (eState = E_State.UnloadRight AND FIO.oUnload))
-           AND NOT bFrozen,
+           AND NOT bFrozen AND bStepActive,
        PT := T_F05);
 IF tonF05.Q THEN wNew.4 := TRUE; ELSIF tonF05.IN THEN tMaxF05 := MAX(tMaxF05, tonF05.ET); END_IF
 

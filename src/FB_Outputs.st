@@ -17,6 +17,9 @@ VAR_OUTPUT
     // Latched copies ("seen since last clear")
     bBlkLoadSeen, bBlkUnloadSeen, bBlkTurnSeen, bBlkEntrySeen, bBlkFeederSeen : BOOL;
     bTurnHeldSeen : BOOL;
+    // Turn permit for FB_HandControl (read there one scan later): a Turn command
+    // would be honoured now = bPermitTurn (start rule, or table already turned) AND global
+    bPermitTurnStart : BOOL;
 END_VAR
 VAR
     bClearDiag    : BOOL;         // write TRUE from the watch window: clears the *Seen flags (self-resets)
@@ -25,6 +28,7 @@ VAR
     tofExit       : TOF;
     bRunOnAllowed : BOOL;
     bExitBelts    : BOOL;
+    bBeltDemand   : BOOL;         // automatic cycle running, or Tipp
 
     // Previous-scan outputs ("already on")
     bPrevLoad, bPrevUnload, bPrevTurn : BOOL;
@@ -99,6 +103,7 @@ bOutUnload := cmd.bUnload AND bPermitUnload AND bPermitGlobal;
 bPermitTurn := (NOT bOutLoad AND NOT bOutUnload AND NOT FIO.iAtTurnEntry
                 AND NOT FIO.iAtLeftEntry AND NOT FIO.iAtRightEntry)
                OR bPrevTurn;
+bPermitTurnStart := bPermitTurn AND bPermitGlobal;
 bOutTurn := ((cmd.bTurn AND bPermitTurn)
              OR (bPrevTurn AND (bOutLoad OR bOutUnload OR FIO.iAtFront
                                 OR FIO.iAtLeftEntry OR FIO.iAtRightEntry)))
@@ -111,14 +116,16 @@ bOutEntry    := cmd.bEntry AND bPermitEntry AND bPermitGlobal;
 // ---- e) Feeder ---------------------------------------------------------
 bPermitFeeder := NOT FIO.iAtEntry OR bOutEntry;
 
-// ---- f) Exit belts: run-on after a normal stop, E-stop kills it ----------
-IF bRunning THEN
+// ---- f) Exit belts: run while the cycle runs or in Tipp; run-on after either
+//         ends; E-stop kills it ---------------------------------------------
+bBeltDemand := bRunning OR eMode = E_Mode.Tipp;
+IF bBeltDemand THEN
     bRunOnAllowed := TRUE;
 END_IF
 IF NOT bEStop THEN
     bRunOnAllowed := FALSE;
 END_IF
-tofExit(IN := bRunning, PT := T_EXIT_RUNON);
+tofExit(IN := bBeltDemand, PT := T_EXIT_RUNON);
 bExitBelts := tofExit.Q AND bRunOnAllowed AND bEStop;
 
 // ---- Write outputs -----------------------------------------------------

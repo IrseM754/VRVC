@@ -12,15 +12,18 @@ VAR_INPUT
     bAtTurnEntry  : BOOL;
     eStatePrev    : E_State;   // PLC_PRG.eState from the previous scan
     bHmiTipp      : BOOL;      // HMI switch on Manual: FALSE = Hand, TRUE = Tipp
+    bHmiStep      : BOOL;      // HMI Step button: same as the panel Start, Tipp only
 END_VAR
 VAR_OUTPUT
     eMode         : E_Mode;
     bRunning      : BOOL;
     bStopRequest  : BOOL;      // Stop requested: finish current box, then stop in Idle
     bHomePosition : BOOL;      // the ONLY place the home-position rule is computed
+    bTippStep     : BOOL;      // one-scan pulse: Start or HMI Step pressed in Tipp
 END_VAR
 VAR
     rtStart       : R_TRIG;
+    rtStep        : R_TRIG;
 END_VAR
 
 // ===== IMPLEMENTATION =====
@@ -28,9 +31,14 @@ END_VAR
 bHomePosition := bAtLoad AND NOT bAtFront AND NOT bAtTurnEntry
                  AND NOT bFaultActive AND bEStop;
 
-// b) Start (rising edge), only on Auto, Stop not pressed, cell at home
+// b) Start (rising edge), only on Auto, Stop not pressed:
+//    - sequence in Idle: the cell must be at home (as before)
+//    - sequence held mid-cycle (left by Tipp, bRunning FALSE): resume without the
+//      home check, but still no fault and E-stop released
+//    In Tipp, Start never sets bRunning (see g).
 rtStart(CLK := bStart);
-IF rtStart.Q AND bAuto AND bStop AND bHomePosition THEN
+IF rtStart.Q AND bAuto AND bStop AND bEStop AND NOT bFaultActive
+   AND (bHomePosition OR (NOT bRunning AND eStatePrev <> E_State.Idle)) THEN
     bRunning     := TRUE;
     bStopRequest := FALSE;
 END_IF
@@ -70,3 +78,9 @@ ELSIF bHmiTipp THEN
 ELSE
     eMode := E_Mode.Hand;
 END_IF
+
+// g) Tipp step: rising edge of the panel Start or the HMI Step button, only in
+//    Tipp and with Stop released. FB_Sequence ignores it unless the current step
+//    is finished and paused (never stored).
+rtStep(CLK := bStart OR bHmiStep);
+bTippStep := rtStep.Q AND eMode = E_Mode.Tipp AND bStop;
