@@ -421,3 +421,39 @@ Open issues (after Session 10)
 - Lamp test at PLC start not watched (would need a PLC restart).
 - Visu colours had to be written in the editor's explicit-colour format;
   named style colours were ignored on import.
+
+## 2026-11-19  Session 10 follow-up – cycle time (Part A)
+
+Question: a box takes ~23-25 s; Session 9 noted "~13 s". Regression?
+- Factory I/O time scale: button off = 1x (checked after the scene restart;
+  the state during Sessions 9/10 can no longer be seen).
+- Measured with a CODESYS script sampling the online values (eState only,
+  ~0.2 s resolution), 10 boxes in Auto at 1x, bClearEver before the run:
+
+    step / value            this run          Session 7
+    tMaxF01 FeedToTurntable 12.22 s           13.32 s
+    tMaxF02 Load             3.32 s            3.38 s
+    tMaxF03 Turn             2.33 s            2.38 s
+    tMaxF04 TurnBack         2.33 s            2.38 s
+    tMaxF05 unload           3.57 s            3.62 s
+    Idle per box            <0.2 s (1 scan; seen in 2 of 10 samples)
+    Release per box          1.0 s  (= T_ENGAGE, next box already staged)
+    FeedToTurntable mean    12.1 s
+    box-to-box cycle        24.6-25.1 s, mean 24.8 s
+  wAlarmsEver 0, lanes correct (9 tall / 6 short in the first 15-box run).
+- Feeder staging works in RUN: iAtEntry TRUE during Turn / Unload /
+  TurnBack in every cycle, Release only runs the 1 s over-run, it never
+  waits for a box.
+- git diff 78ebc60..HEAD (FB_Sequence, FB_Outputs, FB_ModeManager), changes
+  that touch RUN: step logic moved into "CASE sets bTransReady/eNext, one
+  jump block" (same conditions as before); tonEngage gated with
+  RUN/TIPP (always TRUE in RUN); bStartAllowed and the Start condition gained
+  "NOT bFaultActive AND bEStop" and the mid-cycle resume; exit belts run in
+  Tipp too; lamps and counter (indication only). None changes a step time
+  or a transition in RUN.
+Cause: no regression. The cycle is strictly serial and its length is the
+sum of the step times, which are the same as in Session 7 (sum of the
+Session 7 maxima is already ~25 s, FeedToTurntable alone ~12 s). The
+"~13 s" in the Session 9 notes ("~175 s, ~13 boxes") was an estimate and
+cannot be reached at 1x with this sequence (it would fit a 2x time scale).
+No code changed; timeouts and interlocks untouched.
