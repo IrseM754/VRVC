@@ -605,3 +605,76 @@ Open issues (after Session 11)
 - Spec section 7 ("Cleared by") is not in the repo; recoveries followed the
   rule above.
 - F11 tested by forcing iFioRunning, not by stopping the simulation.
+
+## Summary of all sessions (as of 2026-11-20)
+
+Session 1 – Tools. We installed TwinCAT 3 and Factory I/O and got the
+two talking over Modbus TCP. The main lesson was that TwinCAT puts its
+Modbus addresses at 32768, not 0; once that was found, a PLC signal
+moved a conveyor in the simulation for the first time.
+
+Session 2 – Getting to know the machine. We watched the Sorting by
+Height scene, listed every sensor and actuator, and wrote the first
+version of the functional specification: what the machine must do,
+before writing any code.
+
+Switch to CODESYS. No university licences were available, and the
+laptop's network card can't run EtherCAT, so we moved from TwinCAT to
+CODESYS. Its programming style is closer to Siemens TIA Portal, the
+likely next platform. We set up the soft PLC, the network and the
+Modbus connection again from scratch.
+
+Sessions 3-4 – Structure and first sequence. We split the program into
+four blocks (modes, faults, sequence, outputs), drew the sequence as an
+SFC before coding it, and got boxes sorted by height. Boxes jammed and
+went to random sides until we let in only one box at a time
+(singulation), so the box that is measured is always the box that is
+sorted.
+
+Session 5 – Start and Stop. The machine is now operated from its own
+buttons. Stop finishes the box in progress and ends with the table at
+home; the E-stop stops everything at once.
+
+Session 6 – Interlocks. We added the rules that stop the machine from
+doing anything dangerous, for example turning the table while rollers
+run or with a box half on it. They sit just before the outputs, so they
+protect the machine whatever gives the command.
+
+Session 7 – Fault detection. The machine now notices when something
+goes wrong: a box that doesn't arrive, a table that doesn't turn,
+impossible sensor readings. There are eleven faults, each with a
+measured time limit, and the machine stops in a safe way and remembers
+which fault came first.
+
+Session 8 – Hand mode. We worked on the manual mode of the machine: the
+operator can move each conveyor, roller and the table from an HMI page,
+and every interlock still applies. A follow-up (8b) made it practical
+with a mouse: neighbouring belts now run together at a hand-over, and
+the feeder lets in one box per press.
+
+Session 9 – Step mode (Tippbetrieb). The operator can now walk through
+the automatic cycle one step at a time with Start. Each step does its
+movement and then waits; nothing moves or trips while waiting, and the
+cycle can be continued in Auto.
+
+Session 10 – Lights and HMI. The stack light and panel lights now show
+the machine's state, errors can be acknowledged, and the E-stop needs a
+Reset before restarting. The bare test page became a proper four-page
+HMI (overview, alarms, manual, diagnostics) in a grey high-performance
+style, with box counters. A follow-up measured the cycle time: about
+25 s per box at normal speed. That's not a bug but the sum of the
+steps, which run one after another.
+
+Session 11 – Reset and recovery. After any fault the machine can get
+back to work without restarting the PLC or the scene. Reset never moves
+anything; after a fault the cell is cleared in Hand and Start begins a
+fresh cycle from home. All remembered data is now cleared in one place,
+which fixed a hidden bug where an old box's height carried into the
+next cycle.
+
+Where we stand: the machine works in Auto, Hand and Tipp, detects and
+recovers from every fault, and has a working HMI. Open before the
+acceptance run (Session 12): deciding the throughput target (the spec
+asks for 4 boxes per minute, the machine does about 2.4), and a flush
+step so a box left on the entry conveyor after a fault can't be given
+the wrong height.
