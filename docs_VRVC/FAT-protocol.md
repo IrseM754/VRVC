@@ -1,0 +1,327 @@
+# FAT protocol – Sorting by Height (Advanced), Stage 1
+
+## Summary
+
+(Filled in after the run.)
+
+| | Count |
+|---|---|
+| Tests run | – |
+| Passed | – |
+| Failed | – |
+| Deviations | – |
+| Not run | – |
+| Rows to repeat with the real panel buttons | – |
+
+## Header
+
+| | |
+|---|---|
+| Date | 2026-11-21 |
+| Tested tag | `stage1-fat-1` (commit 182bc16) |
+| Spec | `docs_VRVC/Functional Specification – Sorting by Height (Advanced).pdf`, 13 pages, PDF export of 2026-11-21 16:09 UTC (the content's last change is not recorded in the file; it already contains the 19 Nov 2026 throughput note and the start flush). SHA-256 2f1928193d8f…a66cbd. Committed as 578f3b1. |
+| Tester | Claude Code (AI assistant), on behalf of the project owner. Tests are run by scripts through the CODESYS online API (read, write, force, release), logged with time stamps. |
+| PLC | CODESYS V3.5 SP22 Patch 3, CODESYS Control Win V3 x64 (demo runtime, stops after about 2 h; restarted immediately before T01) |
+| Simulation | Factory I/O v2.5.10 Ultimate Edition, scene Sorting by Height (Advanced), Modbus TCP client -> 192.168.56.1:502 |
+| Time scale | 1x (time-scale button off), checked before T01 |
+| Box mix | as the scene's emitter delivers it (not configured by the PLC, spec section 2) |
+
+### Rules for this run
+
+- Only the tag above is tested. Nothing is fixed during the run. A failed
+  test is logged and its block is stopped; a difference from the spec that
+  still works is logged as a DEVIATION and the run carries on.
+- **Operated by**: *real input* = the scene's own panel; *forced input* =
+  the panel input (selector, Start, Stop, Reset, E-stop) forced from
+  CODESYS because the script cannot press it (to be repeated by the owner
+  with the real buttons); *HMI* = the HMI variable the page button writes
+  (`PLC_PRG.fbHand.bHmi*`, `bHmiStep`, `bHmiTipp`, `bHmiReset`,
+  `bHmiResetCounters`), written by the script; *injection* = a sensor
+  forced from CODESYS to provoke a fault (failure injection, method given
+  in the row).
+- "5 clean cycles" = 5 boxes sorted after the recovery with
+  `wAlarmsEver` = 0 (cleared before the 5 cycles).
+- If the PLC stops during T01 (demo limit), T01 is invalid and restarts
+  from 0. Any other test running when the PLC stops is repeated.
+
+## Traceability matrix
+
+Requirement IDs are section numbers of the spec plus a running number.
+"–" in the Tests column = no test (reason given).
+
+### Section 3 – Process
+
+| Req | Requirement (short) | Tests |
+|---|---|---|
+| R3.1 | Height measured on the way to the table; tall -> left, short -> right | T01, T73 |
+| R3.2 | Box loaded until it reaches the front of the table, roller stops there | T01, T35 |
+| R3.3 | Table turns, passes the box off to its side, returns to load and waits | T01, T24 |
+| R3.4 | Next box waits at the entry; let in only after the last box is unloaded and the table is back; one box at a time | T01, T11 |
+| R3.5 | Every start from home first flushes the entry conveyor: 15 s, next box held back | T71, T72, T74 |
+| R3.6 | A box left on the entry conveyor reaches the turntable entry during the flush -> F12, not sorted | T70 |
+
+### Section 4 – Operating modes
+
+| Req | Requirement (short) | Tests |
+|---|---|---|
+| R4.1.1 | Auto needs no active error, E-stop released, no stuck box | T10 |
+| R4.1.2 | Auto repeats the cycle continuously | T01 |
+| R4.1.3 | An error or the E-stop makes the cell leave Auto | T13a–h, T4.01–T4.12 |
+| R4.2.1 | Hand from an HMI page; conveyors, Load, Unload hold-to-run | T20 |
+| R4.2.2 | Turn is a toggle | T20 |
+| R4.2.3 | A blocked Turn press is rejected; the table never starts later by itself | T37 |
+| R4.2.4 | Switching to Hand never moves anything; Turn request starts as the table stands | T21 |
+| R4.2.5 | All hand commands cleared when leaving Hand or on E-stop | T22 |
+| R4.2.6 | Turn request withdrawn after a class A error or if the table output drops | T23 |
+| R4.2.7 | Known limit: closed HMI keeps a held command running, E-stop is the backup | T63 (limited by the 20 s rule of section 9) |
+| R4.2.8 | All section 6 interlocks stay active in Hand | T30–T38 |
+| R4.2.9 | Next to each HMI button: whether that command is blocked | T31–T35, T67 |
+| R4.2.10 | The E-stop still works in Hand | T22 |
+| R4.3.1 | Tipp runs the same sequence one step (one movement) at a time | T24, T72 |
+| R4.3.2 | After a step the cell waits: conveyors and rollers off, table stays | T24 |
+| R4.3.3 | Start goes to the next step; a Start while the step moves is ignored, not stored | T24 |
+| R4.3.4 | While Stop is held, Start doesn't step | T24 |
+| R4.3.5 | HMI Step button does the same as Start | T24 |
+| R4.3.6 | HMI shows the current step and a "ready, press Start" lamp | T24, T65 |
+| R4.3.7 | Exit conveyors keep running in Tipp | T24 |
+| R4.4.1 | Selector to Manual while running works like Stop, then Hand/Tipp | T12 |
+| R4.4.2 | Stopped by an error: Manual switches at once, sequence back to its start | T27 |
+| R4.4.3 | A box moved by hand has no height record and is never sorted from memory | T70 |
+| R4.4.4 | Back to Auto from Hand needs the home position, then Start | T10, T27 |
+| R4.4.5 | Tipp -> Auto keeps the step; Start continues from there | T25 |
+| R4.4.6 | Tipp -> Hand sends the sequence back to its start | T26 |
+| R4.4.7 | On Manual an HMI switch selects Hand or Tipp | T28 |
+
+### Section 5 – Start / Stop / Reset
+
+| Req | Requirement (short) | Tests |
+|---|---|---|
+| R5.1 | Start needs Auto, no active error, E-stop released, Stop not pressed; at the cycle start also table at load and no box half on it | T10 |
+| R5.2 | A cycle left mid-way by Tipp is continued by Start | T25 |
+| R5.3 | Stop finishes the box on the table, table to load, then stops | T11 |
+| R5.4 | While a stop is pending no new box comes in and the next box is not moved up | T11, T74 |
+| R5.5 | Exit conveyors run 13 s after the stop | T11 |
+| R5.6 | Selector off Auto = Stop | T12 |
+| R5.7 | E-stop: everything off at once incl. exit conveyors; nothing restarts on release | T13a–h, T22 |
+| R5.8 | Reset only with the E-stop released; clears/acknowledges errors; never moves anything, never restarts or continues | T13a–h, T4.01–T4.12 |
+| R5.9 | After a class A/B error never continue the step; Start = fresh cycle from home; clear in Hand first | T4.01–T4.12 |
+| R5.10 | Only a Tipp-held cycle without an error is continued by Start | T25, T4.01 |
+| R5.11 | Start light on when a Start press would do something | T53 |
+| R5.12 | Stop light: blinks while a stop is pending, steady when stopped, off while running / a Tipp step moves | T54, T11 |
+| R5.13 | Reset light blinks when a Reset would change something | T55 |
+| R5.14 | All blinking lamps on one common 1 Hz blink, in step | T56 |
+
+### Section 6 – Interlocks
+
+| Req | Requirement (short) | Tests |
+|---|---|---|
+| R6.1 | Interlocks in one place before the outputs, sensors/outputs only; same in Auto and Hand | T30–T38 (code review: FB_Outputs is the only block writing FIO.o*) |
+| R6.2 | Nothing moves unless the simulation runs, E-stop released, no F10/F11 | T30 |
+| R6.3 | Feeder only when no box waits at the entry OR the entry conveyor runs | T31 |
+| R6.4 | Entry only when table at load AND not turning, OR no box at the turntable entry | T32 |
+| R6.5 | Load and Unload never together; both asked -> neither | T33 |
+| R6.6 | Rollers only at a known table position, never while turning | T34 |
+| R6.7 | At load only Load, only until the box reaches the front | T35 |
+| R6.8 | At unload Load -> left, Unload -> right; start only with own lane entry clear; may keep running over its own box; may restart for a box it pushed there | T36 |
+| R6.9 | Turn starts only with both rollers off, turntable entry clear, both lane entries clear | T37 |
+| R6.10 | Turn stays on while a roller runs, a box is on the table or a lane entry is covered; only E-stop / class A drop it | T38, T23 |
+| R6.11 | Exit conveyors run while the cell runs and 13 s after a stop; in Hand the operator can run them | T11, T20 |
+
+### Section 7 – Faults
+
+| Req | Requirement (short) | Tests |
+|---|---|---|
+| R7.F01 | Box not at turntable entry within 25 s while feeding; B; cleared: free box, Reset, Start from home | T4.01 |
+| R7.F02 | Box not fully loaded within 7 s; B; free box, Reset, Start from home | T4.02 |
+| R7.F03 | Table not at unload within 5 s; B, Turn held as is; Reset, Start from home | T4.03 |
+| R7.F04 | Table not back at load within 5 s; B, Turn held as is | T4.04 |
+| R7.F05 | Box not past the lane entry within 7 s while the roller runs; B, rollers stop | T4.05 |
+| R7.F06 | Box at the wrong side (own height record); B | T4.06 |
+| R7.F07 | High without Low > 0.2 s; B; Reset once the sensors agree | T4.07 |
+| R7.F08 | At front on while a box is let in or fed; B; Reset once empty | T4.08 |
+| R7.F09 | Exit sensor on > 4 s; C, yellow, cell keeps running | T4.09 |
+| R7.F10 | Both table positions on; A, all off at once | T4.10, T23 |
+| R7.F11 | Simulation stopped/disconnected while running or in Hand; A | T4.11 |
+| R7.F12 | Box at turntable entry during the start flush, or while let in/fed without Low seen; B, box not loaded | T4.12, T70 |
+| R7.13 | Classes: A all off at once; B sequence stops, fresh cycle from home after Reset; C warning only | T4.01–T4.12 |
+| R7.14 | The cell remembers the first error | T4.13, T61 |
+| R7.15 | F07–F12: first Reset with cause present acknowledges (red steady), error stays; cleared by a Reset once the cause is gone; never clears by itself | T4.07, T4.08, T4.12, T62 |
+| R7.16 | F01–F06: Reset clears straight away | T4.01–T4.06 |
+| R7.17 | Times valid at 1x only | – (setup condition, header) |
+| R7.18 | Known limit: pausing Factory I/O shows as F01/F09, not F11 | – (known limit, not tested) |
+
+### Section 8 – Safety
+
+| Req | Requirement (short) | Tests |
+|---|---|---|
+| R8.1 | E-stop: all conveyors, rollers, exit conveyors stop at once; cell stops | T13a–h |
+| R8.2 | E-stop at unload/turning: table swings back with the box (documented behaviour) | T13e–g |
+| R8.3 | Nothing restarts on release; red light | T13a–h |
+| R8.4 | E-stop normally closed (TRUE at rest; broken wire = pressed) | T14 |
+| R8.5 | Stop normally closed | T14 |
+| R8.6 | Recovery: release, Reset; until Reset red blinks and Start refused, Hand already works | T13a–h |
+| R8.7 | Box left on/half on the table: not home, Start refused; clear in Hand, Auto, Start | T10, T13e–g |
+
+### Section 9 – HMI
+
+| Req | Requirement (short) | Tests |
+|---|---|---|
+| R9.1 | Green steady: Auto running | T50 |
+| R9.2 | Green blinking: ready, waiting for Start | T50 |
+| R9.3 | Yellow steady: Manual or Tipp, or an exit blocked | T51 |
+| R9.4 | Red blinking: new error or E-stop, not reset | T52 |
+| R9.5 | Red steady: error seen, cause still there | T52 |
+| R9.6 | Counter = total sorted, +1 when a box reaches the left or right exit | T57 |
+| R9.7 | HMI shows tall and short separately | T57, T66 |
+| R9.8 | Error: ID and text, when it happened, what to do | T60 |
+| R9.9 | Four pages, ISA-101 high-performance style | T67 |
+| R9.10 | Overview: drawing with live sensors, step, mode, running, counters | T66, T67 |
+| R9.11 | Alarms: active errors with text, acknowledged or not, first marked, own Reset button | T61, T62 |
+| R9.12 | Manual: button per actuator, output + blocked/rejected, Hand/Tipp switch, Step + ready lamp, Home button, "position unknown" text | T20, T34, T64, T67 |
+| R9.13 | Diagnostics: step time-outs (time so far and limit), interlock permits | T67 |
+| R9.14 | Modes and steps as words, never numbers | T65 |
+| R9.15 | Hold-to-run stops after 20 s at most, must be pressed again | T63 |
+| R9.16 | Alarm texts as listed | T60 |
+
+### Section 10 – Acceptance
+
+| Req | Requirement (short) | Tests |
+|---|---|---|
+| R10.1 | 100 cycles in a row, random mix: no unplanned stop, no wrong side, no collision | T01 |
+| R10.2 | Every error F01–F12 triggered at least once, reaction as in the table | T4.01–T4.12 |
+| R10.3 | E-stop pressed in every step, recovery as in section 8 | T13a–h |
+| R10.4 | Failed = wrong side, crash, fallen box, undetected error, or an undescribed stop | all (pass criterion) |
+| R10.5 | Throughput at least 2 boxes/min (max 30 s per box) at 1x | T02 |
+
+### Requirements without a test
+
+- R7.17 (times valid at 1x): a setup condition, checked in the header.
+- R7.18 (pause not detected as F11): a documented known limit.
+
+### Tests without a requirement
+
+- T66, part "cycle times on the Overview": the cycle-time display was asked
+  for in the Session 12 task, not in the spec.
+- T74 checks a design decision of Part A (a Stop during the flush ends in
+  Idle); it is mapped to R5.4 ("no new box comes in while a stop is
+  pending"), which it serves, but the spec does not describe a Stop during
+  the flush.
+
+## Test table
+
+Columns: ID | Spec ref | Procedure | Expected | Actual | Pass/Fail | Operated by.
+Actual and Pass/Fail are filled in during the run.
+
+### T0x – Endurance and throughput
+
+| ID | Spec ref | Procedure | Expected | Actual | Pass/Fail | Operated by |
+|---|---|---|---|---|---|---|
+| T01 | R10.1, R3.1–R3.4, R4.1.2 | Soft PLC restarted, scene reset, 1x. Selector Auto, Reset, counters and `wAlarmsEver` cleared, Start. Run until `nTotal` = 100. Script logs every step change, every fault bit, `bRunning`, `nTall`/`nShort`. | 100 boxes in a row; `bRunning` TRUE throughout; `wAlarmsEver` = 0 (so no F06 wrong side, no F02/F08/F12 that a collision or two boxes would cause); both lanes used; scene clean at the end (screenshot) | | | forced input (selector, Reset, Start) |
+| T02 | R10.5 | From T01: `tCycleMin/Avg/Max` and `nCycles` (box to box, one unload completion to the next). | Max <= 30.0 s; >= 2 boxes per minute | | | – (data of T01) |
+
+### T1x – Start / Stop / E-stop
+
+| ID | Spec ref | Procedure | Expected | Actual | Pass/Fail | Operated by |
+|---|---|---|---|---|---|---|
+| T10 | R5.1, R4.1.1, R4.4.4, R8.7 | At home, stopped. Press Start with: a) selector Manual; b) Auto, Stop held; c) Auto, E-stop pressed; d) Auto, active fault (F07 injected: iHighBox TRUE, iLowBox FALSE); e) Auto, box on the table (loaded in Hand); f) all conditions met. | a–e: refused (`bRunning` FALSE, nothing moves); f: accepted, Flush starts | | | forced input; injection (d); HMI (e) |
+| T11 | R5.3, R5.4, R5.5, R5.12, R6.11 | Auto running; Stop pressed during Turn. | Stop light blinks while pending; box goes to its lane, TurnBack, Idle, `bRunning` FALSE; feeder stays off while pending; exit belts run on 13 s (±1 s) after the stop, then off; Stop light steady | | | forced input |
+| T12 | R4.4.1, R5.6 | Auto running; selector to Manual during Load. | Box finished, table back at load, then mode Hand (Tipp switch off) | | | forced input |
+| T13a | R5.7, R8.1, R8.3, R8.6, R10.3, R4.1.3 | Auto; E-stop pressed in Flush. Check outputs, release, wait 3 s, Start, Hand command, Reset, recover (Hand if not home), Start. | All actuator outputs FALSE in the same read incl. exit belts; mode Off; red blinking; after release nothing moves; Start refused until Reset; Hand works before Reset; after Reset + Start a fresh cycle (Flush) and 1 box sorted | | | forced input; HMI |
+| T13b | as T13a | E-stop in Release. | as T13a; a box left on the entry conveyor gives F12 in the next flush (spec 3), is removed in Hand, Reset, Start | | | forced input; HMI |
+| T13c | as T13a | E-stop in FeedToTurntable. | as T13b | | | forced input; HMI |
+| T13d | as T13a, R8.7 | E-stop in Load. | as T13a; box half on the table -> not home, Start refused; cleared in Hand | | | forced input; HMI |
+| T13e | as T13a, R8.2, R8.7 | E-stop in Turn. | as T13a; Turn drops, table swings back with the box (documented, R8.2); cleared in Hand | | | forced input; HMI |
+| T13f | as T13e | E-stop in UnloadLeft. | as T13e | | | forced input; HMI |
+| T13g | as T13e | E-stop in UnloadRight. | as T13e | | | forced input; HMI |
+| T13h | as T13a | E-stop in TurnBack. | as T13a | | | forced input; HMI |
+| T14 | R8.4, R8.5 | Read FIO.iEmergencyStop and FIO.iStop at rest; E-stop input FALSE (= pressed or broken wire). | Both TRUE at rest; FALSE on the E-stop input = Off (T13) | | | real input (read); forced input |
+
+### T2x – Modes
+
+| ID | Spec ref | Procedure | Expected | Actual | Pass/Fail | Operated by |
+|---|---|---|---|---|---|---|
+| T20 | R4.2.1, R4.2.2, R6.11, R9.12 | Hand, empty table at load. Hold each button 2 s: Feeder, Entry, Load, Left belt, Right belt; tap Turn twice. | Output on while held, off on release; Turn tap 1 -> table to unload, tap 2 -> back to load | | | HMI |
+| T21 | R4.2.4 | Tipp to the end of Turn (table at unload with a box), switch to Hand. | `oTurn` stays TRUE, `bTurnReq` TRUE, nothing moves for 3 s | | | HMI |
+| T22 | R4.2.5, R4.2.10, R5.7 | Hand: hold Left belt, selector to Auto; back to Manual. Hold Right belt, E-stop; release. | Belt off and button cleared on leaving Hand, no restart on return; E-stop: all off, mode Off, nothing restarts on release | | | HMI; forced input |
+| T23 | R4.2.6, R6.10, R7.F10 | Hand: Turn on (empty table at unload); inject F10 (iAtLoad forced TRUE). Remove, Reset. | Class A: oTurn drops, table returns, `bTurnReq` cleared; after Reset the table does not start by itself | | | HMI; injection; forced input |
+| T24 | R4.3.1–R4.3.7, R3.3 | Tipp from Idle: step through Flush, Release, FeedToTurntable, Load, Turn, Unload, TurnBack. Press Step once while Feed moves. Hold Stop and press Start once at a pause. Use the panel Start for one step. | Every step pauses with `bTippReady`, conveyors/rollers off, Turn as the step needs; exit belts on; the press during Feed is ignored (no jump when the step finishes); no step while Stop is held; panel Start = HMI Step; `sStep` in words | | | HMI; forced input |
+| T25 | R4.4.5, R5.2, R5.10 | Tipp, pause in Load; selector Auto; Start. | HOLD after the switch, no recovery latch; Start continues from Load; box sorted; cycle goes on | | | HMI; forced input |
+| T26 | R4.4.6 | Tipp, pause in Turn; switch to Hand. | `eState` Idle (RESET) | | | HMI |
+| T27 | R4.4.2, R4.4.4 | Auto running; fault F03 injected; selector Manual. Clear, Home, Auto, Start. | Hand at once, `eState` Idle; Start only after home; fresh cycle | | | injection; forced input; HMI |
+| T28 | R4.4.7 | Selector Manual; `bHmiTipp` FALSE / TRUE. | Hand / Tipp | | | forced input; HMI |
+
+### T3x – Interlocks (all tried through the HMI in Hand)
+
+| ID | Spec ref | Procedure | Expected | Actual | Pass/Fail | Operated by |
+|---|---|---|---|---|---|---|
+| T30 | R6.2 | Hand; hold Left belt and Entry with a) F11 injected (iFioRunning FALSE), b) F10 injected (iAtUnload TRUE at load). | No output moves in a) and b) | | | HMI; injection |
+| T31 | R6.3 | Table at unload, box waiting at the turntable entry (T32 set-up); press Feeder while the next box reaches At entry. | Feeder stops at At entry (entry blocked), blocked lamp | | | HMI |
+| T32 | R6.4 | Table at unload (empty); feed one box with Feeder + Entry to the turntable entry. Hold Entry. | Entry stops when the box reaches the turntable entry; Entry blocked lamp while held | | | HMI |
+| T33 | R6.5 | Table at unload (empty); Load and Unload written TRUE together. | Both outputs FALSE, both blocked | | | HMI |
+| T34 | R6.6, R9.12 | Tap Turn and hold Unload while the table rotates. | Unload off and blocked during rotation; `sRollerInfo` says the table position is unknown | | | HMI |
+| T35 | R6.7, R3.2 | Box at the turntable entry, table at load. Hold Load; then hold Unload. | Box moves on, Load stops at At front (blocked while held); Unload blocked at load | | | HMI |
+| T36 | R6.8 | Box on the table at unload; foreign box on the left lane entry (iAtLeftEntry forced TRUE); hold Load. Release force; hold Load until the box covers the lane entry, release, press again. | Load blocked with the foreign box; runs after; keeps running over its own box; restarts for its own box | | | HMI; injection |
+| T37 | R6.9, R4.2.3 | Table at load; tap Turn with a) Load held, b) box at the turntable entry, c) iAtRightEntry forced TRUE. Remove each cause. | Each press rejected (rejected lamp); the table never starts by itself after the cause is gone | | | HMI; injection |
+| T38 | R6.10 | Table at unload with a box on it; tap Turn off. Then lane entry covered (injected) on an empty table; tap Turn off. | `oTurn` held (`bTurnHeld`) while the box is on the table / the lane entry is covered; table returns once clear | | | HMI; injection |
+
+### T4x – Faults (each: provoked, text checked, recovered by its "Cleared by" path, then 5 clean cycles)
+
+| ID | Spec ref | Procedure | Expected | Actual | Pass/Fail | Operated by |
+|---|---|---|---|---|---|---|
+| T4.01 | R7.F01, R7.13, R7.16, R5.8–R5.10, R10.2, R9.16 | Auto; iAtTurnEntry forced FALSE in FeedToTurntable for > 25 s; release; Reset; Start; clear in Hand; Start; 5 cycles. | F01 at 25 s, sequence frozen, red blinking, F01 text as spec 9; Reset clears it at once and nothing moves; Start refused while not home; fresh cycle after clearing; 5 clean cycles | | | injection; forced input; HMI |
+| T4.02 | R7.F02 + as T4.01 | iAtTurnEntry forced TRUE in Load for > 7 s. | F02 at 7 s, then as T4.01 | | | injection; forced input; HMI |
+| T4.03 | R7.F03 + as T4.01 | iAtUnload forced FALSE in Turn for > 5 s. | F03 at 5 s, Turn held as is; then as T4.01 | | | injection; forced input; HMI |
+| T4.04 | R7.F04 + as T4.01 | iAtLoad forced FALSE in TurnBack for > 5 s. | F04 at 5 s, Turn held as is (off); then as T4.01 | | | injection; forced input; HMI |
+| T4.05 | R7.F05 + as T4.01 | Both lane entries forced FALSE in the unload step for > 7 s. | F05 at 7 s, rollers stop; then as T4.01 | | | injection; forced input; HMI |
+| T4.06 | R7.F06 + as T4.01 | Opposite lane entry pulsed TRUE in the unload step. | F06, sequence stops; cleared: box off the table in Hand, Reset, Start from home | | | injection; forced input; HMI |
+| T4.07 | R7.F07, R7.15 + as T4.01 | iHighBox TRUE / iLowBox FALSE in FeedToTurntable; Reset with the force on; release; Reset. | F07 after 0.2 s; first Reset acknowledges (red steady, `wAck`), fault stays, nothing moves; second Reset after the cause clears it; then as T4.01 | | | injection; forced input; HMI |
+| T4.08 | R7.F08, R7.15 + as T4.01 | iAtFront forced TRUE in Release; Reset with cause; release; Reset. | F08 at once; acknowledge/clear as T4.07 | | | injection; forced input; HMI |
+| T4.09 | R7.F09 | iAtLeftExit forced TRUE > 4 s while running; release; Reset. | F09 warning: yellow, cycle keeps running, no recovery latch; Reset clears once clear; 5 clean cycles | | | injection; forced input |
+| T4.10 | R7.F10 + as T4.01 | iAtUnload forced TRUE while the table is at load (running). | F10 at once, all outputs off at once, red; cleared once fixed + Reset; recovery as T4.01 | | | injection; forced input; HMI |
+| T4.11 | R7.F11 + as T4.01 | iFioRunning forced FALSE 1 s while running (real stop of the simulation to be repeated by the owner). | F11 at once, all outputs off; Reset; recovery as T4.01 | | | injection; forced input; HMI |
+| T4.12 | R7.F12, R7.15 + as T4.01 | iLowBox and iHighBox forced FALSE while the box passes the curtain in FeedToTurntable. | F12 when the box reaches the turntable entry, box not loaded; Reset with box = acknowledged; cleared in Hand; Reset; recovery | | | injection; forced input; HMI |
+| T4.13 | R7.14, R9.11 | F07 injected, then F08 1 s later. | `nFirstFault` = 7; alarm list marks F07 as FIRST | | | injection |
+
+### T5x – Annunciation
+
+| ID | Spec ref | Procedure | Expected | Actual | Pass/Fail | Operated by |
+|---|---|---|---|---|---|---|
+| T50 | R9.1, R9.2 | Read oGreenLight: running; stopped at home in Auto; Hand. | Steady / blinking / off | | | forced input |
+| T51 | R9.3 | Read oYellowLight: Hand; Tipp; F09 in Auto; Auto running. | On / on / on / off | | | forced input; injection |
+| T52 | R9.4, R9.5 | Read oRedLight: new fault; acknowledged fault with cause; E-stop released not reset. | Blinking / steady / blinking | | | injection; forced input |
+| T53 | R5.11 | Read oStartLight: Auto ready; Auto running; Tipp step done; Tipp step moving; not home. | On / off / on / off / off | | | forced input; HMI |
+| T54 | R5.12 | Read oStopLight: stop pending; Auto running; Auto stopped; Hand; Tipp paused; Tipp moving. | Blinking / off / steady / steady / steady / off | | | forced input; HMI |
+| T55 | R5.13 | Read oResetLight: new fault; acknowledged with cause; acknowledged, cause gone; E-stop released not reset; nothing to reset. | Blinking / off / blinking / blinking / off | | | injection; forced input |
+| T56 | R5.14 | Red, Reset and Green blinking at once (E-stop released not reset + ...); sample all lamps 50 times over 5 s. | Same phase every sample; period 1 s | | | forced input |
+| T57 | R9.6, R9.7 | Compare oCounter, nTotal, nTall, nShort with the boxes seen in T01. | Counter = total; tall + short = total | | | – |
+
+### T6x – HMI
+
+| ID | Spec ref | Procedure | Expected | Actual | Pass/Fail | Operated by |
+|---|---|---|---|---|---|---|
+| T60 | R9.8, R9.16 | For every alarm in T13/T4x read the alarm row (`fbHmi.aRow`). | ID and text exactly as spec 9; time of occurrence shown | | | – |
+| T61 | R7.14, R9.11 | Two faults (T4.13); HMI Reset (`bHmiReset`) instead of the panel Reset. | FIRST marked; HMI Reset acts like the panel Reset | | | HMI |
+| T62 | R7.15, R9.11 | Acknowledged fault (T4.07). | Row shows "[acknowledged]" | | | – |
+| T63 | R9.15, R4.2.7 | Hand: hold Right belt 25 s; release; press again. | Output off after 20 s (±0.5 s) although held, `bHoldExpired`; runs again after a new press | | | HMI |
+| T64 | R9.12 | Home pressed: a) at load; b) at unload with a box; c) at unload, empty; d) in Auto. | a) "already at the load position"; b) refused, reason box on table; c) accepted, table returns; d) refused, only in Hand | | | HMI |
+| T65 | R9.14, R4.3.6 | Read `sMode`, `sStep`, `sRunMode`, `sCellState`, `sTable` in each mode; look at the pages. | Words only, no enum numbers | | | – |
+| T66 | R9.7, R9.10, (cycle time: no requirement) | After T01: Overview counters and cycle-time fields; Reset counters. | Total/tall/short shown; last/min/avg/max and boxes per minute shown; all zero after Reset counters | | | HMI |
+| T67 | R9.9, R9.10, R9.12, R9.13, R4.2.9 | Screenshot each page online in the IDE. | Four pages, grey style; Overview drawing with live sensors, step, mode, counters; Manual buttons with output/blocked, Hand/Tipp switch, Step, ready lamp, Home; Diagnostics time-outs with limits and permits | | | – |
+
+### T7x – Flush (Part A cases)
+
+| ID | Spec ref | Procedure | Expected | Actual | Pass/Fail | Operated by |
+|---|---|---|---|---|---|---|
+| T70 | R3.6, R4.4.3, R7.F12 | Tipp: Flush, Release, then 4 s of FeedToTurntable; switch to Hand (box stays past the curtain on the entry conveyor). Auto, Reset, Start. Remove the box in Hand, Reset, Start. | F12 during Flush when the box reaches the turntable entry; entry off, Load off, box not loaded; Reset with the box = acknowledged; after removal fresh start, runs | | | HMI; forced input |
+| T71 | R3.5 | Normal Start from home; sample `tFlushET`; watch 3 cycles. | Flush 15 s (±0.3 s), no fault, then Release; no Flush between cycles | | | forced input |
+| T72 | R3.5, R4.3.1 | Tipp from Idle, one Step. | Flush runs 15 s and pauses (`bTippReady`, nothing moves 5 s); next Step -> Release | | | HMI |
+| T73 | R3.1, R10.1 | Regression: 10 boxes. | Correct lanes, `wAlarmsEver` = 0 | | | forced input |
+| T74 | R5.4 | Start, Stop pressed during Flush. | Flush ends, Idle, `bRunning` FALSE, no box let in | | | forced input |
+
+## Deviations
+
+(Filled in during the run.)
+
+## Failures
+
+(Filled in during the run.)
