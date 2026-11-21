@@ -216,8 +216,8 @@ Actual and Pass/Fail are filled in during the run.
 
 | ID | Spec ref | Procedure | Expected | Actual | Pass/Fail | Operated by |
 |---|---|---|---|---|---|---|
-| T01 | R10.1, R3.1–R3.4, R4.1.2 | Soft PLC restarted, scene reset, 1x. Selector Auto, Reset, counters and `wAlarmsEver` cleared, Start. Run until `nTotal` = 100. Script logs every step change, every fault bit, `bRunning`, `nTall`/`nShort`. | 100 boxes in a row; `bRunning` TRUE throughout; `wAlarmsEver` = 0 (so no F06 wrong side, no F02/F08/F12 that a collision or two boxes would cause); both lanes used; scene clean at the end (screenshot) | | | forced input (selector, Reset, Start) |
-| T02 | R10.5 | From T01: `tCycleMin/Avg/Max` and `nCycles` (box to box, one unload completion to the next). | Max <= 30.0 s; >= 2 boxes per minute | | | – (data of T01) |
+| T01 | R10.1, R3.1–R3.4, R4.1.2 | Soft PLC restarted, scene reset, 1x. Selector Auto, Reset, counters and `wAlarmsEver` cleared, Start. Run until `nTotal` = 100. Script logs every step change, every fault bit, `bRunning`, `nTall`/`nShort`. | 100 boxes in a row; `bRunning` TRUE throughout; `wAlarmsEver` = 0 (so no F06 wrong side, no F02/F08/F12 that a collision or two boxes would cause); both lanes used; scene clean at the end (screenshot) | Attempt 3 (attempts 1–2: see run log). 100 boxes in a row in 2497 s; `bRunning` TRUE throughout, never dropped; `wAlarmsEver` = 0; 54 tall to the left lane, 46 short to the right, 0 lane mismatches (`bTall` = `bTallF06` on every box). End screenshot `fat-evidence/T01_end_scene.jpg`: no box visible in that camera view. Log `fat-evidence/T01_attempt3_log.txt` | PASS
+| T02 | R10.5 | From T01: `tCycleMin/Avg/Max` and `nCycles` (box to box, one unload completion to the next). | Max <= 30.0 s; >= 2 boxes per minute | `nCycles` = 99; min 24.542 s, avg 24.841 s, max 25.916 s, last 24.612 s; HMI shows '2.4 boxes/min' | PASS
 
 ### T1x – Start / Stop / E-stop
 
@@ -293,7 +293,7 @@ Actual and Pass/Fail are filled in during the run.
 | T54 | R5.12 | Read oStopLight: stop pending; Auto running; Auto stopped; Hand; Tipp paused; Tipp moving. | Blinking / off / steady / steady / steady / off | | | forced input; HMI |
 | T55 | R5.13 | Read oResetLight: new fault; acknowledged with cause; acknowledged, cause gone; E-stop released not reset; nothing to reset. | Blinking / off / blinking / blinking / off | | | injection; forced input |
 | T56 | R5.14 | Red, Reset and Green blinking at once (E-stop released not reset + ...); sample all lamps 50 times over 5 s. | Same phase every sample; period 1 s | | | forced input |
-| T57 | R9.6, R9.7 | Compare oCounter, nTotal, nTall, nShort with the boxes seen in T01. | Counter = total; tall + short = total | | | – |
+| T57 | R9.6, R9.7 | Compare oCounter, nTotal, nTall, nShort with the boxes seen in T01. | Counter = total; tall + short = total | After T01: `oCounter` = 100, `nTotal` = 100, `nTall` 54 + `nShort` 46 = 100 (counter adds at unload-step completion, see the R9.6 deviation) | PASS
 
 ### T6x – HMI
 
@@ -325,3 +325,13 @@ Actual and Pass/Fail are filled in during the run.
 ## Failures
 
 (Filled in during the run.)
+
+## Run log
+
+- **T01 attempt 1: INVALID (not a program failure).** Started 2026-11-21 about 18:07 (Auto, counters and `wAlarmsEver` cleared). Boxes 1–54 were all sorted into the correct lane (`bTall` = `bTallF06` on every box) and there were no faults, at about 24.5 s per box. Windows then went into modern standby when the laptop lid was closed: Kernel-Power event 506 at 18:29:09, reason "Lid". The runtime service "CODESYS Control Win V3 - x64" was found stopped after wake (event 507 at 19:22:05, keyboard input), and the IDE reported "Not logged in". Per the rules, T01 restarts from 0 after a PLC restart. Before the user's restart the PLC runtime PID was unchanged (30292), so the restart requested before T01 is also unconfirmed.
+- **Restart before T01 attempt 2: confirmed.** The user restarted the runtime from the tray at about 19:24. The service runs again with a new process (CODESYSControlService PID 15436, replacing 30292). The IDE reconnected with "Program loaded / Program unchanged", meaning the boot application of stage1-fat-1 was running. Factory I/O was reconnected and the scene reset (1x). Idle sleep is now blocked for the session; the lid must stay open.
+- **T01 attempt 2** started 2026-11-21 19:26:47, counting from 0.
+- **T01 attempt 2: ABORTED, precondition not met (not a program failure).** F12 came 1.6 s after Start, in the Flush step: `iAtTurnEntry` went TRUE while the entry conveyor was flushing. Factory I/O showed a box at the end of the entry conveyor, left there after the scene reset. The program did what R3.6/R7.F12 require: entry off, Load off, box not loaded. The script only checked `bHomePosition`, which does not include the entry conveyor. From now on T01 starts by clearing the cell in Hand (`clear_cell`) and resetting.
+- **T01 attempt 3** started 2026-11-21 19:29, counting from 0, after clearing the cell.
+- **T01 attempt 3: PASS.** Ran from 19:29 to 20:12. Before Start, `clear_cell` found a box on a lane entry and cleared it; the Home refusal along the way worked as intended. Afterwards: 100 boxes, no fault, no stop. At the end Stop finished the box in progress and went to Idle at home.
+- **Run paused** after T01 at about 20:15 on 2026-11-21, at the user's request. The other blocks are independent and continue in a later session on the same tag stage1-fat-1, after a PLC restart and a scene reset.
