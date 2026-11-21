@@ -5,7 +5,6 @@ VAR_INPUT
     bStop         : BOOL;      // NC:  TRUE = at rest, FALSE = pressed
     bAuto         : BOOL;      // TRUE = selector on Auto, FALSE = Manual
     bEStop        : BOOL;      // NC:  TRUE = released, FALSE = pressed
-    bReset        : BOOL;      // not used (Reset is handled in FB_Faults only)
     bFaultActive  : BOOL;
     bAtLoad       : BOOL;
     bAtFront      : BOOL;

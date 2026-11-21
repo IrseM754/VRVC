@@ -34,7 +34,6 @@ VAR_OUTPUT
     bPermitGlobal : BOOL;
     bPermitLoad, bPermitUnload, bPermitTurn, bPermitEntry, bPermitFeeder : BOOL;
     bBlink        : BOOL;         // 1 Hz blink, the only blink generator (lamps and HMI)
-    bLampTest     : BOOL;         // TRUE for 2 s after PLC start
 END_VAR
 VAR
 
@@ -56,7 +55,6 @@ VAR
 
     // Lamps
     tonBlink      : TON;
-    tonLampTest   : TON;
     bGreen, bYellow, bRed, bStartL, bStopL, bResetL : BOOL;
 END_VAR
 VAR CONSTANT
@@ -161,8 +159,6 @@ IF tonBlink.Q THEN
     bBlink := NOT bBlink;
     tonBlink(IN := FALSE);
 END_IF
-tonLampTest(IN := TRUE, PT := T#2S);
-bLampTest := NOT tonLampTest.Q;
 
 // Green: steady = Auto running; blinking = Auto, not running, Start would be accepted
 bGreen  := bRunning OR (bStartAllowed AND bBlink);
@@ -184,12 +180,12 @@ END_IF
 // Reset light: blinking when a Reset press would change something
 bResetL := bResetUseful AND bBlink;
 
-FIO.oGreenLight     := bGreen  OR bLampTest;
-FIO.oYellowLight    := bYellow OR bLampTest;
-FIO.oRedLight       := bRed    OR bLampTest;
-FIO.oStartLight     := bStartL OR bLampTest;
-FIO.oStopLight      := bStopL  OR bLampTest;
-FIO.oResetLight     := bResetL OR bLampTest;
+FIO.oGreenLight     := bGreen;
+FIO.oYellowLight    := bYellow;
+FIO.oRedLight       := bRed;
+FIO.oStartLight     := bStartL;
+FIO.oStopLight      := bStopL;
+FIO.oResetLight     := bResetL;
 FIO.oCounter        := UINT_TO_WORD(nCounter);
 
 // ---- Diagnostics -------------------------------------------------------

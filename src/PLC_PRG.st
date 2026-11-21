@@ -38,7 +38,6 @@ fbModes(
     bStop         := FIO.iStop,           // NC: TRUE = not pressed
     bAuto         := FIO.iAuto,
     bEStop        := FIO.iEmergencyStop,  // NC: TRUE = released
-    bReset        := FIO.iReset,
     bFaultActive  := bFault,
     bAtLoad       := FIO.iAtLoad,
     bAtFront      := FIO.iAtFront,

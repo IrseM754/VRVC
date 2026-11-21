@@ -6,7 +6,7 @@
     <Single Type="{6198ad31-4b98-445c-927f-3258a0e82fe3}" Method="IArchivable">
       <Single Name="IsRoot" Type="bool">True</Single>
       <Single Name="MetaObject" Type="{81297157-7ec9-45ce-845e-84cab2b88ade}" Method="IArchivable">
-        <Single Name="Guid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+        <Single Name="Guid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
         <Single Name="ParentGuid" Type="System.Guid">318ac66e-acb6-4823-a16e-1b35ba9e819f</Single>
         <Single Name="Name" Type="string">VIS_Manual</Single>
         <Dictionary Type="{2c41fa04-1834-41c1-816e-303c7aa2c05b}" Name="Properties">
@@ -34,7 +34,7 @@
         </Dictionary>
         <Single Name="TypeGuid" Type="System.Guid">f18bec89-9fef-401d-9953-2f11739a6808</Single>
         <Null Name="EmbeddedTypeGuids" />
-        <Single Name="Timestamp" Type="long">639308784121786871</Single>
+        <Single Name="Timestamp" Type="long">639308793946249916</Single>
       </Single>
       <Single Name="Object" Type="{f18bec89-9fef-401d-9953-2f11739a6808}" Method="IArchivable">
         <Null Name="LastVisuLanguageModelEntry" />
@@ -201,8 +201,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">d1af61d6-667e-4b11-88cf-fb0ca80c82cd</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">06e38849-5634-42b5-a9ab-52ec8f2aebc9</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">0</Single>
@@ -372,8 +372,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">beb9f14a-628a-4c95-82a9-eeb1260a042e</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">05a246ee-152e-4d70-b092-d611c6410208</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">1</Single>
@@ -563,8 +563,8 @@
                   </Value>
                 </Entry>
               </Dictionary>
-              <Single Name="VisualElementIdentification" Type="System.Guid">4f731df4-f24f-4df0-b33c-235eda9cc01e</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">33103f56-99f8-4b52-a511-3725d0e50a63</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">2</Single>
@@ -754,8 +754,8 @@
                   </Value>
                 </Entry>
               </Dictionary>
-              <Single Name="VisualElementIdentification" Type="System.Guid">80737ef1-1a7d-44c2-99a9-101b4bf31095</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">13a0770f-3f5c-453d-952c-5a520145110c</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">3</Single>
@@ -929,8 +929,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">b9d56305-f87d-4841-acb2-e15af1dec3b9</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">2366c3ad-73bb-4437-abb9-ae85aaf78605</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">4</Single>
@@ -1120,8 +1120,8 @@
                   </Value>
                 </Entry>
               </Dictionary>
-              <Single Name="VisualElementIdentification" Type="System.Guid">4e40d531-cc32-4141-b58b-0b4a6727730a</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">f5d8bd08-600a-4e79-b946-2ff1277760a7</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">5</Single>
@@ -1299,8 +1299,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">645a993f-e066-4e28-8a86-5b37f8c97672</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">d134ecc9-98b5-4c3e-98f8-c3269050d31f</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">6</Single>
@@ -1478,8 +1478,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">9d8440ed-d89c-454a-901d-4338d4548c8e</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">199f136f-b4fa-4ae1-96cd-8d046dd70ea9</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">7</Single>
@@ -1673,8 +1673,8 @@
                   </Value>
                 </Entry>
               </Dictionary>
-              <Single Name="VisualElementIdentification" Type="System.Guid">89da810c-9694-4fad-9c71-143dae2663d6</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">ce96555d-4842-4eae-82de-65d6d912dd39</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">8</Single>
@@ -1844,8 +1844,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">d758413a-7c85-4d31-b908-f721658df2f3</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">c6c6c08e-bf27-4896-b34e-bdc9d4f3dffe</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">9</Single>
@@ -2019,8 +2019,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">f1003bce-bf6c-4d18-bbb1-d283f76617fd</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">18cda4b2-c7a2-49f0-81d1-4f6c6a995385</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">10</Single>
@@ -2194,8 +2194,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">239daedb-b97c-4486-a50a-55209a08f8cf</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">6b4ed848-5861-4dc7-95f6-9a9c86b9356e</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">11</Single>
@@ -2369,8 +2369,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">6e9fed60-7a3c-47a7-bea3-6c203e3eddb5</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">61afc23b-3bf5-4fab-af57-002feb4a36c5</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">12</Single>
@@ -2544,8 +2544,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">1f219b81-b17f-4911-9dff-f278eda23ffa</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">152ab632-9adc-4d77-8a32-2557bf97e9d1</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">13</Single>
@@ -2719,8 +2719,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">a747b2f0-0707-453d-9ffc-c4c93b791348</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">b68eff3f-708c-4030-bf25-f50a7d17511f</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">14</Single>
@@ -2894,8 +2894,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">25d5b03c-54ba-4654-a490-a70f552288cf</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">f8c3de00-e975-4819-8be4-4d622ec3d8fe</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">15</Single>
@@ -3090,8 +3090,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">e255c88c-74d8-4e1b-b428-3885b3e7abf3</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">d5c29838-772d-4e3a-a79a-281dacc5d639</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">16</Single>
@@ -3261,8 +3261,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">bbdc7f8f-4a3d-4f73-acea-3d02a06f18f8</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">18308afa-ec31-46a5-89ca-855175531521</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">17</Single>
@@ -3432,8 +3432,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">3cefa44a-894a-4f96-9b32-d47ded45b95d</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">e42e43e9-763a-4ba3-a208-a4069647935a</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">18</Single>
@@ -3628,8 +3628,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">27bec9af-9be8-43fd-8f57-2507f5f82d36</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">1c6a9af1-932c-498c-9f79-64e5b2f764ae</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">19</Single>
@@ -3799,8 +3799,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">272142fa-9ece-4a61-8daf-6057c502fc2a</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">b5a18318-2b1a-418f-96a7-136efd881b0f</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">20</Single>
@@ -3970,8 +3970,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">1461b82b-1bcc-4341-b3b1-2e828054f151</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">5df5343d-65c7-4b80-9102-38a9194af8f9</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">21</Single>
@@ -4166,8 +4166,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">ec2397d6-29a0-4c47-bdf7-b0fdacfe251a</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">69579dda-9443-4940-87ef-b85808cbd0bd</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">22</Single>
@@ -4337,8 +4337,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">617e0c31-187d-46aa-840d-0de6e9504047</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">665a794c-f82e-4580-864d-651a42ae1e16</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">23</Single>
@@ -4508,8 +4508,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">1dea789d-447e-449b-9e82-dc30bdec25ac</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">3bdc92b3-706a-4167-b69e-0700bdd5b3c6</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">24</Single>
@@ -4704,8 +4704,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">ab77ef6d-a510-4d74-b856-5b40037c231e</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">534fe6f9-6df7-4f41-98e7-5e11503d919c</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">25</Single>
@@ -4875,8 +4875,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">3893261e-5e05-4c6b-b6bb-9687f9654265</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">d8d9b32d-6a8a-4ce8-b3e5-044635891238</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">26</Single>
@@ -5046,8 +5046,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">27c38736-3c80-452d-bd5e-cbf227282ff7</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">1f2ad43c-3db0-4912-a078-df878a8dd6f3</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">27</Single>
@@ -5242,8 +5242,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">498a8559-708c-4ac3-bc28-747e20e47f54</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">23f018da-0436-4f4b-b144-8f5641cf4b7c</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">28</Single>
@@ -5413,8 +5413,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">b481c6dd-2d14-4f25-bf9e-8afec54c4171</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">a6204946-c19c-4722-a89d-801a541787a8</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">29</Single>
@@ -5609,8 +5609,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">ed75b3e6-02dc-45ba-8bcf-c52f145a8145</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">06f5562c-1bf9-4cb1-8a9d-5b43cfb49aa0</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">30</Single>
@@ -5780,8 +5780,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">d309ff6b-22af-4439-b23f-f9b0fa2073d0</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">b4ba8f6a-6be0-4cec-9bb7-e03921be59c2</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">31</Single>
@@ -5976,8 +5976,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">9f4fd2aa-3113-4b54-8a31-d13f21a9d158</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">1e36133d-be60-4170-87e8-1dcf50bb0545</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">32</Single>
@@ -6147,8 +6147,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">c6dcd31e-078b-445b-b284-590ea8843121</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">dde11755-82d0-462f-9dcc-d2086be23437</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">33</Single>
@@ -6318,8 +6318,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">05eddacd-9621-4e6d-b32d-304a47cc7321</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">5572402a-05d0-4edd-b360-29dca65fd2b1</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">34</Single>
@@ -6489,8 +6489,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">88343185-cdb5-476a-981b-a5be4de14fb2</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">70b97fff-8ccb-4008-b105-6cf6a80e28f1</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">35</Single>
@@ -6660,8 +6660,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">46f83996-7c78-4fed-81de-11360e55e6b7</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">b54239e1-d800-4737-94a6-fa71710591de</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">36</Single>
@@ -6831,8 +6831,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">fe8a47e6-c2dc-4f28-a26f-4356bca51fe7</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">bbcdb181-38e2-49b0-9df3-417569b934fc</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">37</Single>
@@ -7010,8 +7010,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">7249121f-0a56-4b32-b341-fd8054ab568b</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">7fb8f338-9176-4ac0-9b9e-8d77877eea40</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">38</Single>
@@ -7185,8 +7185,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">20e019d4-d1ef-49ce-93c6-a7cb0cf28c6a</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">5d57c161-f49a-4c57-bfd4-219c3d35be2b</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">39</Single>
@@ -7381,8 +7381,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">a6a0cd25-2291-45df-aa04-7821b51772b6</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">4bc950fe-561f-450b-abb8-326f8e539b51</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">40</Single>
@@ -7560,8 +7560,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">67d74099-5bde-4024-b8eb-1b3b35c97216</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">97e95dd2-2a8c-4425-9a18-43ac9b62fa76</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">41</Single>
@@ -7739,8 +7739,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">2076d9b3-187c-492f-bcf6-489e6f5afdd6</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">1077bda0-c893-4e8a-8545-8b26e96f93ff</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">42</Single>
@@ -7910,8 +7910,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">147394ca-a3fc-406c-9f41-a7029647bd4f</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">8f73e440-ac8b-4c0b-b2db-20dcde641bc1</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">43</Single>
@@ -8106,8 +8106,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">3bd2af99-eacd-41fa-aeb0-65cc5c17dc0f</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">b51449b2-9029-4dbf-a3d6-c569b4a727d4</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">44</Single>
@@ -8277,8 +8277,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">39814280-2a31-4c75-88c0-5f8b91d76d00</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">308a684a-49cd-4ec2-be6d-178a2635794d</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">45</Single>
@@ -8452,8 +8452,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">0257a28a-5955-4ca4-a0a4-4e1957371e00</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">a388e519-21c7-44bb-af77-6cc776886de3</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">46</Single>
@@ -8631,8 +8631,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">fb8f6ac7-08c5-4e11-a7da-bfc7bb992c34</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">70f96100-9c04-4c14-b97c-8b73fe0f45d4</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">47</Single>
@@ -8810,8 +8810,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">c94ecbe0-baa4-4817-bc18-0dcfd2eb2c4a</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">af2f63b2-f706-41d3-a944-b0a103445d31</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">48</Single>
@@ -8989,8 +8989,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">940df68b-2e15-4f9a-85f5-6f5b6a363903</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">8d82dc17-1f66-403b-8fb2-aefbc3aafff3</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">49</Single>
@@ -9185,8 +9185,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">4d9b9cf7-b4b3-473a-a52d-ba0f523ae996</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">6c769c17-c3f3-4bb6-a5a3-143b4f5c12ca</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">50</Single>
@@ -9356,8 +9356,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">d26a1c07-eef0-4d77-bbf2-0b2adce95d98</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">22d3dbae-7531-4fc5-8c2a-845709922a81</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">51</Single>
@@ -9531,8 +9531,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">138f7546-ff96-4c1b-9b5c-fcc13f446be0</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">f2acfc09-b352-4e81-9ba5-c8a62c296101</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">52</Single>
@@ -9702,8 +9702,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">7622b207-be4a-4cef-a885-e64ec06f61e9</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">ab13522d-c562-43b7-9e05-0616bf41301c</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">53</Single>
@@ -9877,8 +9877,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">df99abe4-2448-438d-9627-d16f83fbb469</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">04026333-40b2-42cd-bc3d-fc767ba8d059</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">54</Single>
@@ -10056,8 +10056,8 @@
               <Null Name="VisualElementOfflinePaintCommands" />
               <Null Name="VisualElementFrameInformation" />
               <Dictionary Type="System.Collections.Hashtable" Name="VisualElementInputActions" />
-              <Single Name="VisualElementIdentification" Type="System.Guid">80f6e13c-72f0-4734-93eb-942c5ee1c8a9</Single>
-              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+              <Single Name="VisualElementIdentification" Type="System.Guid">d5258eb0-c8c5-4ae3-b6a9-55d5c2546379</Single>
+              <Single Name="VisualElementOwningObjectGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
               <Array Name="LMGuids" Type="System.Guid" />
               <Dictionary Type="System.Collections.Hashtable" Name="SubElements" />
               <Single Name="VisualElementId" Type="int">55</Single>
@@ -10089,7 +10089,7 @@
                   <Single Type="string">GetResult</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">2fc351db-284d-4cc6-b117-8fd1bdc85e17</Single>
+                  <Single Type="System.Guid">2e7d54d3-8bd2-43ef-8c32-d68179522050</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10097,7 +10097,7 @@
                   <Single Type="string">AreAllElementsHidden</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">cead048c-c107-4717-a979-1190f3bdf06c</Single>
+                  <Single Type="System.Guid">abe547ab-c485-401c-bacf-f08c78fe0653</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10105,7 +10105,7 @@
                   <Single Type="string">HasVisibilityAccessIntern</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">31c477d2-868f-41fe-a41e-1b599247af07</Single>
+                  <Single Type="System.Guid">213d3592-1869-4ecc-afff-f9919aa2e17e</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10113,7 +10113,7 @@
                   <Single Type="string">GetElementName</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">2373f41d-a842-465f-a508-e72ad005b723</Single>
+                  <Single Type="System.Guid">a9a53377-e535-482e-bbf9-cc5a97a41020</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10121,7 +10121,7 @@
                   <Single Type="string">IsAntialiasingInactive</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">04624fac-0e2a-479d-a238-5582a2d253e9</Single>
+                  <Single Type="System.Guid">1a5ee10f-0ae5-4d85-b8f9-73ee8e651e87</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10129,7 +10129,7 @@
                   <Single Type="string">Paint</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">782e7493-065b-4b8a-8874-9597aba89d9c</Single>
+                  <Single Type="System.Guid">8452d47c-82e4-446b-a320-86aa6b3b1806</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10137,7 +10137,7 @@
                   <Single Type="string">HandleInput</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">96189b0d-b107-4356-bb2a-0d4421965548</Single>
+                  <Single Type="System.Guid">a6a4e077-d172-42f8-b9eb-dc6e9f69a2a8</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10145,7 +10145,7 @@
                   <Single Type="string">GetDialogInterfaceSize</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">3484ed46-6d11-4e3d-bcc0-b8a593b8b5dc</Single>
+                  <Single Type="System.Guid">05a6d6c7-9df8-4d04-8958-6f1b5ffdf605</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10153,7 +10153,7 @@
                   <Single Type="string">GetUpdateRects</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">e9f2139a-48a9-4bbd-bd55-80cca4727105</Single>
+                  <Single Type="System.Guid">2e084061-7047-4aed-a6ee-925be663de41</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10161,7 +10161,7 @@
                   <Single Type="string">SetResult</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">00260133-e62c-4ccb-b235-53190587c81f</Single>
+                  <Single Type="System.Guid">011b2b73-7782-4e3f-9f8d-249a142246d5</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10169,7 +10169,7 @@
                   <Single Type="string">GetName</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">c16b4684-ae44-4beb-a761-65fcf5dd7c11</Single>
+                  <Single Type="System.Guid">7b9ce929-8e75-4cc6-a1cd-07e83efaa323</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10177,7 +10177,7 @@
                   <Single Type="string">SetContainerSize</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">db0ec626-ae25-44da-a494-b2521b90c293</Single>
+                  <Single Type="System.Guid">6f1249ad-ad23-4267-94c0-2cc3aeca2754</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10185,7 +10185,7 @@
                   <Single Type="string">Initialize</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">90592d09-d3cd-4b57-a42e-20e390d97e27</Single>
+                  <Single Type="System.Guid">29b41561-87f9-4d19-8fdc-283d018a56d3</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10193,7 +10193,7 @@
                   <Single Type="string">GetDialogInterface</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">0a974477-b057-4b93-98b6-abbed5faa96a</Single>
+                  <Single Type="System.Guid">14dd1bc1-e495-401b-a9ed-e831a7e5a216</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10201,7 +10201,7 @@
                   <Single Type="string">SetDialogInterface</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">43d97474-693f-45fe-9df5-ae94190cd99a</Single>
+                  <Single Type="System.Guid">b9bf1e5f-ba43-4018-9b31-61c0691f7e38</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10209,7 +10209,7 @@
                   <Single Type="string">GetCallerNamespace</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">82465159-2493-4620-9db2-d2f43f796ed0</Single>
+                  <Single Type="System.Guid">5ee3733b-9f7b-4535-a82f-a046eb57deda</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10217,7 +10217,7 @@
                   <Single Type="string">SetClientData</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">2bc14fc9-407c-4782-b2c1-e34a1ede77ba</Single>
+                  <Single Type="System.Guid">e476729e-51ed-4bba-9eb9-64b8a5dea37e</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10225,7 +10225,7 @@
                   <Single Type="string">HasInputAccess</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">ef649e15-5090-4236-889e-54957f45953f</Single>
+                  <Single Type="System.Guid">2c31f3c8-0acd-4a15-9f42-37bd2ec4ce80</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10233,7 +10233,7 @@
                   <Single Type="string">SetStaticState</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">45a81556-8e35-41f2-8208-0e981759ac53</Single>
+                  <Single Type="System.Guid">297348d5-dce9-4657-b384-808653a3c56f</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10241,7 +10241,7 @@
                   <Single Type="string">HasVisibilityAccess</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">c09789df-e357-4a3c-844a-c39ce67ed025</Single>
+                  <Single Type="System.Guid">7f9752a5-ec5e-4066-b0b8-4486342cdc33</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10249,7 +10249,7 @@
                   <Single Type="string">GetInstance</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">3cca2f97-5208-4039-8545-073b799a2609</Single>
+                  <Single Type="System.Guid">54fa5ef9-f1af-4c08-a04d-9f10618d3d58</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10257,7 +10257,7 @@
                   <Single Type="string">ElementInfo</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">35acc2e0-d55e-4b02-8ee0-d1b497f2a7ac</Single>
+                  <Single Type="System.Guid">adf4d2dc-5aa6-4d66-8ed7-df54502cd5d2</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10265,7 +10265,7 @@
                   <Single Type="string">SetVisuFlagsInternal</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">099c9b18-7997-49b4-8164-c45a407de68d</Single>
+                  <Single Type="System.Guid">a873b044-d45e-49ee-9b15-ec9e72629f05</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10273,7 +10273,7 @@
                   <Single Type="string">Update</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">aa35c91d-dac6-4f1f-824e-a76c5b0cb982</Single>
+                  <Single Type="System.Guid">a465bffe-7f3b-4760-8753-4709046e3e17</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10281,7 +10281,7 @@
                   <Single Type="string">HasInputAccessIntern</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">aa041cfd-a190-4d4e-986b-e3b93db2f8e3</Single>
+                  <Single Type="System.Guid">2a5fa6c3-180d-4f71-9d18-5adc5469fde5</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10289,7 +10289,7 @@
                   <Single Type="string">GetLocalUsergroup</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">9e947316-deb4-4c70-8c69-cb376a9f55e7</Single>
+                  <Single Type="System.Guid">e51fe7fd-8061-4b02-94f0-3584c2ace636</Single>
                 </Value>
               </Entry>
             </Dictionary>
@@ -10299,7 +10299,7 @@
                   <Single Type="string">__getVisu</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">ffd71372-6c30-4fc5-84cc-78b1c9947f31</Single>
+                  <Single Type="System.Guid">b2e7ad76-8548-41c1-adf1-7bb259fd2cd9</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10307,16 +10307,16 @@
                   <Single Type="string">__getContainer</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">e30b3410-206a-488b-b84a-2735c00af86f</Single>
+                  <Single Type="System.Guid">b7f7bead-0ed9-4de2-90d1-cbd79e1ccecd</Single>
                 </Value>
               </Entry>
             </Dictionary>
             <Single Name="FbName" Type="string">NotImportant</Single>
-            <Single Name="FbGuid" Type="System.Guid">f3e08c05-2d63-4b10-a28c-56593c7b5848</Single>
+            <Single Name="FbGuid" Type="System.Guid">2766a504-9e4b-42c2-9f3f-e81f230de483</Single>
           </Single>
-          <Single Name="GeneratedGlobalVisuVarsGuid" Type="System.Guid">9cd9f9a7-b40d-4470-bd2a-9c62584a6405</Single>
-          <Single Name="GeneratedGlobalTheVisuVarlistGuid" Type="System.Guid">92401d66-01e0-4c39-8dfe-233b17367565</Single>
-          <Single Name="GeneratedGlobalVisuConstants" Type="System.Guid">e4d9ec6f-41c3-4e33-8f54-3bf8f562e304</Single>
+          <Single Name="GeneratedGlobalVisuVarsGuid" Type="System.Guid">33ee4be3-88b1-43b0-8369-61b9fe0e0ee6</Single>
+          <Single Name="GeneratedGlobalTheVisuVarlistGuid" Type="System.Guid">d22e6279-3f39-462e-8444-65f36262ebeb</Single>
+          <Single Name="GeneratedGlobalVisuConstants" Type="System.Guid">b329960d-3c26-4c66-b19e-3c256d335ddf</Single>
           <Dictionary Type="System.Collections.Hashtable" Name="GeneratedAllElementsEntries" />
           <Single Name="VisuRegDesc" Type="{40d6dd8d-dfd0-493a-8e29-c9a35e1e6539}" Method="IArchivable">
             <Dictionary Type="{7df88604-7ac5-4e36-91c4-55e4fdad3e68}" Name="FbMethods">
@@ -10325,7 +10325,7 @@
                   <Single Type="string">FB_Init</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">2e6d3c93-60de-48c4-bfa6-45af10af7b32</Single>
+                  <Single Type="System.Guid">6f741848-a8e7-4d4a-bdda-dda2aac98848</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10333,7 +10333,7 @@
                   <Single Type="string">FB_Reinit</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">d6898dd4-526d-42f2-88cb-dd1a256bf175</Single>
+                  <Single Type="System.Guid">7739d1f5-a1b0-4ebe-9236-fe85525d9833</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10341,15 +10341,15 @@
                   <Single Type="string">FB_Exit</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">8175ecf7-1591-4915-975b-1951ac327546</Single>
+                  <Single Type="System.Guid">16e4b801-190a-4469-a044-3ea722629939</Single>
                 </Value>
               </Entry>
             </Dictionary>
             <Dictionary Type="{7df88604-7ac5-4e36-91c4-55e4fdad3e68}" Name="FbProperties" />
             <Single Name="FbName" Type="string">NotImportant</Single>
-            <Single Name="FbGuid" Type="System.Guid">c418eeef-0977-4ef0-87b5-2893f3586831</Single>
+            <Single Name="FbGuid" Type="System.Guid">f30b526e-de87-4447-85ff-facf20b4da1a</Single>
           </Single>
-          <Single Name="VisuRegisterGvl" Type="System.Guid">17d8d96e-6b3e-48ee-b5a6-66a924992076</Single>
+          <Single Name="VisuRegisterGvl" Type="System.Guid">12be53f4-2437-4de2-add0-ac58892e3607</Single>
           <Null Name="SettingsPou" />
           <Null Name="MemManPou" />
           <Single Name="InputsPou" Type="{40d6dd8d-dfd0-493a-8e29-c9a35e1e6539}" Method="IArchivable">
@@ -10359,7 +10359,7 @@
                   <Single Type="string">ExecuteLooseCapture</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">d6a72882-af0d-42c6-b1f2-66c61a03d09e</Single>
+                  <Single Type="System.Guid">5e3f7ad1-9c81-460a-b3b2-21d7428d7251</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10367,7 +10367,7 @@
                   <Single Type="string">ExecuteMouseDblClick</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">e35af8cb-fe7f-4ebf-83a7-b03ee0189f81</Single>
+                  <Single Type="System.Guid">bb8d4c72-b33a-462c-9685-b428a3beffe0</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10375,7 +10375,7 @@
                   <Single Type="string">ExecuteMouseDown</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">b77c5aab-00e4-4fa5-9b74-41404c0ef7ad</Single>
+                  <Single Type="System.Guid">faeaab5f-59c3-4255-8e4c-f55d7fff8fb6</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10383,7 +10383,7 @@
                   <Single Type="string">ExecuteMouseUp</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">1359fcbe-f854-4bf9-93b2-d45352dd99ff</Single>
+                  <Single Type="System.Guid">0253c2d1-de8b-4bd3-8b24-b2f9bf21660b</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10391,7 +10391,7 @@
                   <Single Type="string">GetElementInfo</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">095d31e8-2d48-456f-93b2-98d736193734</Single>
+                  <Single Type="System.Guid">9f2ad5bc-164d-491a-a17f-076de92944f1</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10399,7 +10399,7 @@
                   <Single Type="string">abstrGetDefaultCursor</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">d5722d53-7ded-42fc-b249-2babf4c91b4f</Single>
+                  <Single Type="System.Guid">aa2e662b-1281-4b63-9342-7813564d1033</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10407,7 +10407,7 @@
                   <Single Type="string">ExecuteDialogClosed</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">8bfbcb11-28cd-445b-b2ba-b1f10c195f38</Single>
+                  <Single Type="System.Guid">78e7840b-fcae-4a97-98b4-e6ae25115a93</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10415,7 +10415,7 @@
                   <Single Type="string">ExecuteKeyUp</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">235bd018-4540-493f-94bc-4427af817e2c</Single>
+                  <Single Type="System.Guid">2a0cf39f-e015-456a-bace-6d1a902a3b28</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10423,7 +10423,7 @@
                   <Single Type="string">ExecuteKeyDown</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">5d1f73d1-4fad-43fb-94b7-06d4045a1ce5</Single>
+                  <Single Type="System.Guid">e98b3ca6-a545-41a6-bfdc-972a6036d194</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10431,7 +10431,7 @@
                   <Single Type="string">ExecuteMouseMove</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">7a6fb293-a962-427f-ba48-daf2dd39b487</Single>
+                  <Single Type="System.Guid">bf6b13cd-d61f-448f-9af4-58c03fd02ec4</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10439,7 +10439,7 @@
                   <Single Type="string">Initialize</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">2f18c442-b557-447d-a41b-6c3a25e243f9</Single>
+                  <Single Type="System.Guid">d7bc6f08-77a0-463e-928f-afa5c065d390</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10447,7 +10447,7 @@
                   <Single Type="string">ExecuteValueChanged</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">d3dc7e7c-e90f-4936-b31a-51fe5024f6b3</Single>
+                  <Single Type="System.Guid">42ba2dff-aed6-4f23-ac61-5f47be092211</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10455,7 +10455,7 @@
                   <Single Type="string">ExecuteMouseEnter</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">bae4803e-0638-4ecf-8278-8daae96cdda0</Single>
+                  <Single Type="System.Guid">8fe407f3-3fb9-4722-8add-d3e9d781cbac</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10463,7 +10463,7 @@
                   <Single Type="string">ExecuteMouseLeave</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">cf3f538e-4fb9-4157-a86f-ff696cf2a503</Single>
+                  <Single Type="System.Guid">95f86956-79e4-4e39-bbdf-201bff23486c</Single>
                 </Value>
               </Entry>
               <Entry>
@@ -10471,15 +10471,15 @@
                   <Single Type="string">ExecuteMouseClick</Single>
                 </Key>
                 <Value>
-                  <Single Type="System.Guid">451baf5f-d1c0-48c6-b35c-639fd82a527f</Single>
+                  <Single Type="System.Guid">c11e6dd0-db1b-445a-b15d-0d562d263ff8</Single>
                 </Value>
               </Entry>
             </Dictionary>
             <Dictionary Type="{7df88604-7ac5-4e36-91c4-55e4fdad3e68}" Name="FbProperties" />
             <Single Name="FbName" Type="string">NotImportant</Single>
-            <Single Name="FbGuid" Type="System.Guid">d70edbfd-d5e1-4fd4-8824-e43a3cdf29fa</Single>
+            <Single Name="FbGuid" Type="System.Guid">d433c327-ecc1-4dcc-a07f-ecfafc5d1352</Single>
           </Single>
-          <Single Name="DialogDut" Type="System.Guid">838fd517-9bdb-4356-abd1-1150ea86f5a5</Single>
+          <Single Name="DialogDut" Type="System.Guid">1222e276-ccbf-4d6c-b459-76558a2b5273</Single>
         </Single>
         <Single Name="LastUsedIdForIdentifier" Type="int">12</Single>
         <Single Name="TextDocument" Type="{f3878285-8e4f-490b-bb1b-9acbb7eb04db}" Method="IArchivable">
