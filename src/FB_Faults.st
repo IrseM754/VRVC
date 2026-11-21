@@ -216,7 +216,8 @@ IF bCondF11 THEN wNew.10 := TRUE; END_IF
 
 // F12 unmeasured box: a box arrives at the turntable entry during Release /
 // FeedToTurntable although no box has passed the height curtain in this cycle
-// (e.g. a box left on the entry conveyor in Hand). Its height is unknown.
+// (e.g. a box left on the entry conveyor in Hand), or during Flush. Its height
+// is unknown.
 IF eState = E_State.Idle OR bCycleCleared THEN
     bLowSeen := FALSE;
 ELSIF (eState = E_State.Release OR eState = E_State.FeedToTurntable) AND FIO.iLowBox THEN
@@ -225,6 +226,12 @@ END_IF
 rtTurnEntry(CLK := FIO.iAtTurnEntry);
 IF rtTurnEntry.Q AND (eState = E_State.Release OR eState = E_State.FeedToTurntable)
    AND NOT bLowSeen THEN
+    wNew.11 := TRUE;
+END_IF
+// ... and any box at the turntable entry during the start flush (spec section 3):
+// a box left on the entry conveyor (after a fault, an E-stop or Hand) arrives there
+// while the next box is still held back, so its height is not known.
+IF eState = E_State.Flush AND FIO.iAtTurnEntry THEN
     wNew.11 := TRUE;
 END_IF
 

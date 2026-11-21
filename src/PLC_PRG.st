@@ -150,4 +150,9 @@ fbHmi(
     bRedSteady    := fbFaults.bRedSteady,
     bWarning      := bWarning,
     wAlarmsEver   := fbFaults.wAlarmsEver,
-    bRecoveryNeeded := bRecoveryNeeded);
+    bRecoveryNeeded := bRecoveryNeeded,
+    tCycleLast    := fbSeq.tCycleLast,
+    tCycleMin     := fbSeq.tCycleMin,
+    tCycleAvg     := fbSeq.tCycleAvg,
+    tCycleMax     := fbSeq.tCycleMax,
+    nCycles       := fbSeq.nCycles);

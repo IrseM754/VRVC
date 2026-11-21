@@ -21,6 +21,11 @@ VAR_INPUT
     bWarning     : BOOL;         // FB_Faults (F09)
     wAlarmsEver  : WORD;         // FB_Faults
     bRecoveryNeeded : BOOL;      // FB_ModeManager
+    tCycleLast   : TIME;         // FB_Sequence: box-to-box cycle time
+    tCycleMin    : TIME;
+    tCycleAvg    : TIME;
+    tCycleMax    : TIME;
+    nCycles      : UDINT;
 END_VAR
 VAR_OUTPUT
     sMode        : STRING(10);   // Off / Hand / Auto / Tipp
@@ -40,11 +45,15 @@ VAR_OUTPUT
     bBannerYellow : BOOL;        // header: warning F09 only
     sEverList    : STRING(80);   // faults in wAlarmsEver as text, e.g. 'F01 F09'
     sRecovery    : STRING(60);   // 'recovery needed: ...' while bRecoveryNeeded, else ''
+    sCycle1      : STRING(40);   // 'Last 24.8 s   Min 24.6 s'
+    sCycle2      : STRING(40);   // 'Avg 24.8 s   Max 25.1 s'
+    sCycle3      : STRING(40);   // '2.4 boxes/min   n = 10'
 END_VAR
 VAR
     i, n         : INT;
     wMask        : WORD;
     sPre, sPost  : STRING(20);
+    nPerMin10    : UDINT;        // boxes per minute x 10, from the average
 END_VAR
 VAR CONSTANT
     ALARM_CODE : ARRAY[0..12] OF STRING(8) := [
@@ -193,3 +202,27 @@ FOR i := 1 TO 5 DO
               REAL_TO_STRING(TIME_TO_REAL(aWdET[i]) / 1000.0)), ' s  of  '),
               CONCAT(REAL_TO_STRING(TIME_TO_REAL(aWdPT[i]) / 1000.0), ' s'));
 END_FOR
+
+// Cycle time, box to box (FB_Sequence), 0.1 s resolution
+sCycle1 := CONCAT(CONCAT('Last ', TimeStr(tCycleLast)), CONCAT('   Min ', TimeStr(tCycleMin)));
+sCycle2 := CONCAT(CONCAT('Avg ', TimeStr(tCycleAvg)), CONCAT('   Max ', TimeStr(tCycleMax)));
+IF tCycleAvg > T#0S THEN
+    nPerMin10 := 600000 / TIME_TO_UDINT(tCycleAvg);
+ELSE
+    nPerMin10 := 0;
+END_IF
+sCycle3 := CONCAT(CONCAT(CONCAT(UDINT_TO_STRING(nPerMin10 / 10), '.'), UDINT_TO_STRING(nPerMin10 MOD 10)),
+                  CONCAT(' boxes/min   n = ', UDINT_TO_STRING(nCycles)));
+
+// ===== METHOD TimeStr =====
+METHOD TimeStr : STRING(12)
+VAR_INPUT
+    t : TIME;
+END_VAR
+VAR
+    nTenths : UDINT;
+END_VAR
+// ===== METHOD IMPLEMENTATION =====
+// TIME -> '24.8 s' (rounded to 0.1 s)
+nTenths := (TIME_TO_UDINT(t) + 50) / 100;
+TimeStr := CONCAT(CONCAT(CONCAT(UDINT_TO_STRING(nTenths / 10), '.'), UDINT_TO_STRING(nTenths MOD 10)), ' s');
