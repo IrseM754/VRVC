@@ -13,6 +13,10 @@ VAR_INPUT
     bHmiTipp      : BOOL;      // HMI switch on Manual: FALSE = Hand, TRUE = Tipp
     bHmiStep      : BOOL;      // HMI Step button: same as the panel Start, Tipp only
     bStopFault    : BOOL;      // FB_Faults.bStopFault (previous scan): class A or B latched
+    bAtUnload     : BOOL;      // FIO.iAtUnload
+    bTurnOut      : BOOL;      // FIO.oTurn (previous scan's output)
+    bRollerOut    : BOOL;      // FIO.oLoad OR FIO.oUnload (previous scan's outputs)
+    bStepDone     : BOOL;      // FB_Sequence.bTippReady (previous scan): Tipp step finished
 END_VAR
 VAR_OUTPUT
     eMode         : E_Mode;
@@ -23,16 +27,23 @@ VAR_OUTPUT
     bStartAllowed : BOOL;      // Auto, not running, a Start press would be accepted (lamps / HMI)
     bRecoveryNeeded : BOOL;    // a stopping fault ended the cycle: next start only fresh from home
     bFreshStart   : BOOL;      // one-scan pulse: FB_Sequence resets to Idle and starts a fresh cycle
+    bTableSuspect : BOOL;      // table may hold a box no sensor sees (cycle ended mid-transfer), see i)
 END_VAR
 VAR
     rtStart       : R_TRIG;
     rtStep        : R_TRIG;
+    tonClear      : TON;       // Hand: roller run at unload that clears bTableSuspect
+    bTableStep    : BOOL;      // previous scan's step moves a box on or off the table
+END_VAR
+VAR CONSTANT
+    T_CLEAR       : TIME := T#3S;   // longest unload step 3.64 s from the table centre; a box stopped mid-transfer needs less
 END_VAR
 
 // ===== IMPLEMENTATION =====
-// a) Home position: table at load, empty, transfer zone clear, no fault, E-stop released
+// a) Home position: table at load, empty, transfer zone clear, no fault, E-stop released,
+//    and no box suspected on the table (i, previous scan)
 bHomePosition := bAtLoad AND NOT bAtFront AND NOT bAtTurnEntry
-                 AND NOT bFaultActive AND bEStop;
+                 AND NOT bFaultActive AND bEStop AND NOT bTableSuspect;
 
 // a2) Stopping fault (class A or B): the cycle ends at once, nothing continues.
 //     bRecoveryNeeded latches; Reset only clears/acknowledges alarms, the
@@ -118,6 +129,25 @@ IF bTippStep AND bRecoveryNeeded THEN
     ELSE
         bTippStep := FALSE;    // refused
     END_IF
+END_IF
+
+// i) Table possibly occupied (R8.7, FAT T13g). A cycle that ends during Load,
+//    Turn, UnloadLeft/Right or TurnBack (E-stop, stopping fault, or leaving Tipp
+//    for Hand in the middle of a step) can leave a box on the table where no
+//    sensor sees it, e.g. between the table front and a lane entry: the table
+//    swings back and the home rule would see an empty table. Latch it; the cell
+//    is not at home until the table has been unloaded in Hand: table at unload
+//    and the Unload (or Load) roller run for T_CLEAR with iAtFront clear.
+bTableStep := eStatePrev = E_State.Load OR eStatePrev = E_State.Turn
+              OR eStatePrev = E_State.UnloadLeft OR eStatePrev = E_State.UnloadRight
+              OR eStatePrev = E_State.TurnBack;
+IF bTableStep AND (NOT bEStop OR bStopFault OR (eMode = E_Mode.Hand AND NOT bStepDone)) THEN
+    bTableSuspect := TRUE;
+END_IF
+tonClear(IN := eMode = E_Mode.Hand AND bAtUnload AND bTurnOut AND bRollerOut AND NOT bAtFront,
+         PT := T_CLEAR);
+IF tonClear.Q THEN
+    bTableSuspect := FALSE;
 END_IF
 
 // h) Hand or Off: the sequence is reset to Idle there, so nothing is left to recover

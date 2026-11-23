@@ -16,6 +16,7 @@ VAR_INPUT
     bStepActive    : BOOL;      // FB_Sequence (hint only)
     bRecoveryNeeded : BOOL;     // FB_ModeManager (hint only)
     bHomePosition  : BOOL;      // FB_ModeManager (hint only)
+    bTableSuspect  : BOOL;      // FB_ModeManager: table may hold an unseen box (Home refused, hint)
     // HMI buttons - written by VIS_Manual directly (PLC_PRG.fbHand.bHmi*), not
     // connected in the call. Cleared here whenever Hand is not active.
     bHmiFeeder     : BOOL;      // hold-to-run
@@ -134,6 +135,10 @@ IF rtHome.Q THEN
     bHomeRejected := TRUE;
     IF NOT bHandActive THEN
         sHomeMsg := 'Home refused: only in Hand (selector Manual, Hand/Tipp off, E-stop released)';
+    ELSIF bTableSuspect AND NOT (FIO.iAtUnload AND FIO.oTurn) THEN
+        sHomeMsg := 'Home refused: table may hold a box - tap Turn, run Unload 3 s, then Home';
+    ELSIF bTableSuspect THEN
+        sHomeMsg := 'Home refused: table may hold a box - run Unload (or Load) 3 s first';
     ELSIF FIO.iAtLoad AND NOT FIO.oTurn THEN
         sHomeMsg := 'Home: table is already at the load position';
     ELSIF FIO.iAtFront THEN
@@ -254,6 +259,8 @@ ELSIF eMode = E_Mode.Auto AND bRunning THEN
     sHint := 'Auto running';
 ELSIF eMode = E_Mode.Auto AND bFaultActive THEN
     sHint := 'Start refused: fault active - remove cause, press Reset';
+ELSIF eMode = E_Mode.Auto AND bTableSuspect THEN
+    sHint := 'Start refused: table may hold a box - in Hand: Turn, Unload 3 s, Home';
 ELSIF eMode = E_Mode.Auto AND NOT (FIO.iAtLoad AND NOT FIO.oTurn) THEN
     sHint := 'Start refused: table not at load (Manual, tap Turn OFF)';
 ELSIF eMode = E_Mode.Auto AND FIO.iAtFront THEN
@@ -269,6 +276,8 @@ ELSIF eMode = E_Mode.Hand THEN
         sHint := 'One box fed - release Feeder, then use Entry (press again for the next box)';
     ELSIF bTurnRejected THEN
         sHint := 'Turn refused: roller running or box on turntable/lane entry';
+    ELSIF bTableSuspect THEN
+        sHint := 'Table may hold a box (cycle stopped mid-transfer): Turn, run Unload 3 s, Home';
     ELSIF bAtUnloadPos AND bHmiUnload AND bLastTall THEN
         sHint := 'Note: last measured box was TALL - sorting rule says LEFT (Load)';
     ELSIF bAtUnloadPos AND bHmiLoad AND bLastMeasured AND NOT bLastTall THEN

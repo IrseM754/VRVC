@@ -46,6 +46,10 @@ fbModes(
     bHmiTipp      := bHmiTipp,
     bHmiStep      := bHmiStep,
     bStopFault    := fbFaults.bStopFault,  // previous scan (fbFaults runs later)
+    bAtUnload     := FIO.iAtUnload,
+    bTurnOut      := FIO.oTurn,           // previous scan's outputs
+    bRollerOut    := FIO.oLoad OR FIO.oUnload,
+    bStepDone     := fbSeq.bTippReady,    // previous scan (fbSeq runs later)
     eMode         => eMode,
     bRunning      => bRunning,
     bStopRequest  => bStopRequest,
@@ -100,6 +104,7 @@ fbHand(
     bStepActive    := fbSeq.bStepActive,
     bRecoveryNeeded := bRecoveryNeeded,     // hint only
     bHomePosition  := bHomePosition,        // hint only
+    bTableSuspect  := fbModes.bTableSuspect, // hint and Home refusal
     cmdHand        => cmdHand);
 
 // Command source: Hand -> HMI, otherwise the sequence (Auto, Tipp; all FALSE when idle).
