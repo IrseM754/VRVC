@@ -1,0 +1,49 @@
+   0.17 === T4.09 rerun
+   0.20 force FIO.iAuto := TRUE
+   0.54 force FIO.iReset := TRUE
+   1.18 unforce FIO.iReset
+   1.71 force FIO.iReset := TRUE
+   2.33 unforce FIO.iReset
+   2.89 unforce FIO.iAuto
+   2.91 write PLC_PRG.bHmiTipp := FALSE
+   3.09 ok mode == Hand after 0.2s
+   3.82 write PLC_PRG.fbHand.bHmiLoad := TRUE
+  19.90 write PLC_PRG.fbHand.bHmiLoad := FALSE
+  19.90 hold bHmiLoad 16.1s timeout
+  20.31 cell cleared | mode=Hand  state=Idle  turn=FALSE  atload=TRUE  atunl=FALSE  front=FALSE  FIO.iAtTurnEntry=FALSE  home=TRUE  homemsg=''
+  20.33 force FIO.iAuto := TRUE
+  20.34 force FIO.iReset := TRUE
+  21.01 unforce FIO.iReset
+  21.72 precondition | mode=Auto  alarms=WORD#0  home=TRUE  FIO.iAtEntry=TRUE  FIO.iAtTurnEntry=FALSE  front=FALSE  atload=TRUE
+  21.74 force FIO.iAuto := TRUE
+  22.08 write PLC_PRG.bHmiTipp := FALSE
+  22.26 ok mode == Auto after 0.2s
+  22.27 force FIO.iReset := TRUE
+  22.90 unforce FIO.iReset
+  23.43 force FIO.iStart := TRUE
+  24.09 unforce FIO.iStart
+  25.11 ok run == TRUE after 0.2s
+  25.31 fresh start | mode=Auto  state=Flush  rm='RUN'  run=TRUE  rec=FALSE  home=TRUE  alarms=WORD#0  tall=FALSE  tallf06=FALSE  lowseen=FALSE
+  39.08 write PLC_PRG.fbFaults.bClearEver := TRUE
+  39.41 force FIO.iAtLeftExit := TRUE
+  43.54 ok F09 set after 4.1s
+  43.54 T4.09 F09 4.1 s after the force
+  47.30 T4.09 lamps G Y R St Sp Rs=11000B rows ["'FIRST  F09   Exit lane blocked. Clear the lane, press Reset.'"]
+  47.50 T4.09 warning | mode=Auto  rm='RUN'  run=TRUE  rec=FALSE  alarms=WORD#256  ack=WORD#0
+  64.18 T4.09 states while blocked: Load(4) Turn(7) UnloadLeft(10)
+  64.18 T4.09 tall box with the left lane blocked, 6 s: UnloadLeft/oU=F UnloadLeft/oU=F UnloadLeft/oU=F UnloadLeft/oU=F TurnBack/oU=F TurnBack/oU=F Release/oU=F
+  64.37 T4.09 blocked | mode=Auto  rm='RUN'  run=TRUE  rec=FALSE  alarms=WORD#256  n=UINT#79  FIO.oUnload=FALSE  atunl=FALSE  front=FALSE  tall=FALSE
+  64.40 unforce FIO.iAtLeftExit
+  64.98 TIMEOUT trace T4.09 after release (state FeedToTurntable)
+  65.19 T4.09 exits clear 0.8 s after the release
+  65.21 force FIO.iReset := TRUE
+  65.87 unforce FIO.iReset
+  66.59 T4.09 Reset with exits clear | alarms=WORD#0  ack=WORD#0  rec=FALSE  run=TRUE
+  66.85 write PLC_PRG.fbFaults.bClearEver := TRUE
+ 184.18 ok n == 84 after 117.0s
+ 184.39 after 5 cycles | mode=Auto  rm='RUN'  run=TRUE  rec=FALSE  n=UINT#84  nt=UINT#40  ns=UINT#44  ever=WORD#0  alarms=WORD#0
+ 184.56 RESULT T4.09 rerun: 5 clean cycles without restart True
+ 184.80 force FIO.iStop := FALSE
+ 185.54 unforce FIO.iStop
+ 187.09 end | mode=Auto  state=Idle  run=FALSE  n=UINT#84  ever=WORD#0  alarms=WORD#0
+ 187.09 END

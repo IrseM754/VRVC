@@ -678,3 +678,50 @@ acceptance run (Session 12): deciding the throughput target (the spec
 asks for 4 boxes per minute, the machine does about 2.4), and a flush
 step so a box left on the entry conveyor after a fault can't be given
 the wrong height.
+
+## 2026-11-23  Session 12 – Factory acceptance test (stage1-fat-1)
+
+The FAT of tag stage1-fat-1 was run from 2026-11-21 to 2026-11-23 against
+`docs_VRVC/FAT-protocol.md` (written before the run), Factory I/O at 1x,
+nothing fixed during the run. Result: 65 of 66 tests run, 64 passed, 1
+failed (T13g), T13h not run, 3 deviations (D1, D3, D4) for the user to
+decide. 41 rows used forced panel inputs and are to be repeated with the
+real buttons (list in the protocol summary). Evidence:
+`docs_VRVC/fat-evidence/`.
+
+Failure T13g (R8.7): after an E-stop in an unload step the box can stay
+on the table between the front and the lane entry, where no sensor sees
+it. The table swings back, `bHomePosition` is TRUE, and Reset and Start
+are accepted. The next Load then pushes against the hidden box, which
+ends in F02. The reaction is safe, but the spec asks for 'not home, Start
+refused'. The run-1 failures of T13b and T13f fit the same mechanism.
+
+### Measurements (FAT, 1x)
+
+| Quantity | Value | Source |
+|---|---|---|
+| Cycle time, box to box (unload completion to the next), min / avg / max | 24.542 / 24.841 / 25.916 s (last 24.612 s), `nCycles` = 99 | T01/T02, 100 boxes |
+| Throughput | 2.4 boxes/min (100 boxes in 2497 s incl. the 15 s flush = 2.40/min) | T01/T02 |
+| Cycle time on later runs (HMI, after T73) | min 24.5 / avg 24.8 / max 25.9 s, n = 71 | T67 Overview |
+| Step max: FeedToTurntable (timer F01) | 13.166 s | `tMaxF01`, T01 |
+| Step max: Load (F02) | 3.385 s | `tMaxF02`, T01 |
+| Step max: Turn (F03) | 2.391 s | `tMaxF03`, T01 |
+| Step max: TurnBack (F04) | 2.394 s | `tMaxF04`, T01 |
+| Step max: UnloadLeft/Right (F05) | 3.637 s | `tMaxF05`, T01 |
+| Exit sensor longest TRUE (F09 timer) | 2.067 s | `tMaxF09`, T01 |
+| Flush | T_FLUSH 15 s; last sample in Flush 14.941 s (50 ms sampling) | T71 |
+| T_ENGAGE (feeder over-run in Release) | 1 s (constant, `FB_Sequence`); not measured separately | source |
+| iHighBox pulse length | min 0.769 s, last 0.772 s (F07 limit 200 ms skew) | `tMinHighPulse`, T01 |
+| Timeout F01 box to turntable | 25 s; tripped 24.1 s after the force (+0.3-0.9 s step start) | T4.01 |
+| Timeout F02 load | 7 s; tripped 6.6 s after the force (+0.4 s) | T4.02 |
+| Timeout F03 turn | 5 s; 4.8 s after the force | T4.03 |
+| Timeout F04 return | 5 s; 3.1 s after the force, 1.9 s into the step | T4.04 |
+| Timeout F05 unload | 7 s; 7.1 s after the force | T4.05 |
+| Timeout F07 height implausible | 200 ms | source, T4.07 |
+| Timeout F09 exit blocked | 4 s | source, T4.09 |
+| Hand hold limit `T_HAND_MAX` | 20 s | source |
+| Exit belt run-on `T_EXIT_RUNON` | 13 s | source |
+| Lamp blink period | about 1.05 s (0.52 s half period, one 500 ms generator) | T56 |
+
+Margins: every measured step uses about half of its timeout or less
+(13.2 of 25 s, 3.4 of 7 s, 2.4 of 5 s, 3.6 of 7 s, 2.1 of 4 s).
