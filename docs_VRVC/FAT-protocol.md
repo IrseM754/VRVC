@@ -223,18 +223,18 @@ Actual and Pass/Fail are filled in during the run.
 
 | ID | Spec ref | Procedure | Expected | Actual | Pass/Fail | Operated by |
 |---|---|---|---|---|---|---|
-| T10 | R5.1, R4.1.1, R4.4.4, R8.7 | At home, stopped. Press Start with: a) selector Manual; b) Auto, Stop held; c) Auto, E-stop pressed; d) Auto, active fault (F07 injected: iHighBox TRUE, iLowBox FALSE); e) Auto, box on the table (loaded in Hand); f) all conditions met. | a–e: refused (`bRunning` FALSE, nothing moves); f: accepted, Flush starts | | | forced input; injection (d); HMI (e) |
-| T11 | R5.3, R5.4, R5.5, R5.12, R6.11 | Auto running; Stop pressed during Turn. | Stop light blinks while pending; box goes to its lane, TurnBack, Idle, `bRunning` FALSE; feeder stays off while pending; exit belts run on 13 s (±1 s) after the stop, then off; Stop light steady | | | forced input |
-| T12 | R4.4.1, R5.6 | Auto running; selector to Manual during Load. | Box finished, table back at load, then mode Hand (Tipp switch off) | | | forced input |
-| T13a | R5.7, R8.1, R8.3, R8.6, R10.3, R4.1.3 | Auto; E-stop pressed in Flush. Check outputs, release, wait 3 s, Start, Hand command, Reset, recover (Hand if not home), Start. | All actuator outputs FALSE in the same read incl. exit belts; mode Off; red blinking; after release nothing moves; Start refused until Reset; Hand works before Reset; after Reset + Start a fresh cycle (Flush) and 1 box sorted | | | forced input; HMI |
-| T13b | as T13a | E-stop in Release. | as T13a; a box left on the entry conveyor gives F12 in the next flush (spec 3), is removed in Hand, Reset, Start | | | forced input; HMI |
-| T13c | as T13a | E-stop in FeedToTurntable. | as T13b | | | forced input; HMI |
-| T13d | as T13a, R8.7 | E-stop in Load. | as T13a; box half on the table -> not home, Start refused; cleared in Hand | | | forced input; HMI |
-| T13e | as T13a, R8.2, R8.7 | E-stop in Turn. | as T13a; Turn drops, table swings back with the box (documented, R8.2); cleared in Hand | | | forced input; HMI |
-| T13f | as T13e | E-stop in UnloadLeft. | as T13e | | | forced input; HMI |
-| T13g | as T13e | E-stop in UnloadRight. | as T13e | | | forced input; HMI |
-| T13h | as T13a | E-stop in TurnBack. | as T13a | | | forced input; HMI |
-| T14 | R8.4, R8.5 | Read FIO.iEmergencyStop and FIO.iStop at rest; E-stop input FALSE (= pressed or broken wire). | Both TRUE at rest; FALSE on the E-stop input = Off (T13) | | | real input (read); forced input |
+| T10 | R5.1, R4.1.1, R4.4.4, R8.7 | At home, stopped. Press Start with: a) selector Manual; b) Auto, Stop held; c) Auto, E-stop pressed; d) Auto, active fault (F07 injected: iHighBox TRUE, iLowBox FALSE); e) Auto, box on the table (loaded in Hand); f) all conditions met. | a–e: refused (`bRunning` FALSE, nothing moves); f: accepted, Flush starts | a) Manual: refused, mode Hand; b) Stop held: refused, entry off; c) E-stop: refused (mode Off), released but not reset: refused (`bEStopAlarm` TRUE), after Reset cleared; d) F07 latched: refused; e) box on table (`bHomePosition` FALSE): refused; f) accepted, Flush, `sRunMode` RUN | PASS
+| T11 | R5.3, R5.4, R5.5, R5.12, R6.11 | Auto running; Stop pressed during Turn. | Stop light blinks while pending; box goes to its lane, TurnBack, Idle, `bRunning` FALSE; feeder stays off while pending; exit belts run on 13 s (±1 s) after the stop, then off; Stop light steady | Stop in Turn: Stop light samples while pending 011100111 (blinking); feeder never on while pending; box finished (n 1 -> 2), Idle, `bRunning` FALSE; exit belts off 12.3 s after Idle; then Stop light steady (pattern B00110) | PASS
+| T12 | R4.4.1, R5.6 | Auto running; selector to Manual during Load. | Box finished, table back at load, then mode Hand (Tipp switch off) | Selector to Manual in Load: Load, Turn, UnloadLeft, TurnBack finished, then Idle at load, mode Hand; box counted (n 2 -> 3) | PASS
+| T13a | R5.7, R8.1, R8.3, R8.6, R10.3, R4.1.3 | Auto; E-stop pressed in Flush. Check outputs, release, wait 3 s, Start, Hand command, Reset, recover (Hand if not home), Start. | All actuator outputs FALSE in the same read incl. exit belts; mode Off; red blinking; after release nothing moves; Start refused until Reset; Hand works before Reset; after Reset + Start a fresh cycle (Flush) and 1 box sorted | E-stop in Flush: outputs 0000000 in one read, mode Off, red blinking, row 'E-stop Emergency stop pressed. Release it, check the cell, press Reset.'; after release nothing moved for 3 s; Start refused before Reset; Hand left belt ran before Reset; after Reset fresh start, 1 box sorted (38 s) | PASS
+| T13b | as T13a | E-stop in Release. | as T13a; a box left on the entry conveyor gives F12 in the next flush (spec 3), is removed in Hand, Reset, Start | Run 1 (2026-11-22): E-stop part met; recovery: no box within 54 s, cause not logged. Rerun (2026-11-23, full step log): E-stop part met (outputs 0000000, Off, red blinking, nothing moved, Start refused, Hand ran, Reset cleared); recovery: fresh start, Flush, 1 box sorted | FAIL (run 1) / PASS (rerun) - see Failures
+| T13c | as T13a | E-stop in FeedToTurntable. | as T13b | E-stop part as T13a, all met. Next flush: F12 'FIRST F12 Box arrived without a height measurement. Remove it in Hand, press Reset.', entry and Load off, box not loaded; Reset with the box only acknowledged; cleared in Hand, Reset, fresh start, 1 box sorted | PASS
+| T13d | as T13a, R8.7 | E-stop in Load. | as T13a; box half on the table -> not home, Start refused; cleared in Hand | E-stop in Load: as T13a; after Reset box half on (`iAtTurnEntry` TRUE), `bHomePosition` FALSE; cleared in Hand; fresh start, 1 box sorted. (Start with not-home refused: shown in T10e) | PASS
+| T13e | as T13a, R8.2, R8.7 | E-stop in Turn. | as T13a; Turn drops, table swings back with the box (documented, R8.2); cleared in Hand | E-stop in Turn: as T13a; table swung back to load with the box (2.5 s later atload TRUE, front TRUE); cleared in Hand; fresh start, 1 box sorted | PASS
+| T13f | as T13e | E-stop in UnloadLeft. | as T13e | Run 1: E-stop part met; recovery: no box within 54 s, then two boxes in the cell (F02 in `wAlarmsEver`). Rerun: E-stop part met, table back at load; recovery 1 box sorted. Run 1 matches the mechanism found in T13g (box left mid-transfer, not seen by any sensor) | FAIL (run 1) / PASS (rerun) - see Failures
+| T13g | as T13e | E-stop in UnloadRight. | as T13e | Rerun (run 1 not run): E-stop 1.1 s into UnloadRight: outputs 0000000, Off, red blinking, table swung back to load. After that no sensor saw a box: `iAtFront` 0, `iAtRightEntry` 0, `iAtTurnEntry` 0, so `bHomePosition` TRUE and Reset + Start were accepted. In the recovery cycle the Load step raised `iAtFront` after 1.3 s with the new box still on `iAtTurnEntry` -> F02 'Box did not load. Free the box at the turntable entry, press Reset.' The box frozen mid-transfer was still on the table, unseen, and the new box pushed it to the front. R8.7 (box left on the table -> not home, Start refused) not met | FAIL
+| T13h | as T13a | E-stop in TurnBack. | as T13a | Not run: after T13g the cell held a box on the table (front) and one at the turntable entry; Hand Turn was correctly refused, so the script could not clear the cell (block stopped) | NOT RUN
+| T14 | R8.4, R8.5 | Read FIO.iEmergencyStop and FIO.iStop at rest; E-stop input FALSE (= pressed or broken wire). | Both TRUE at rest; FALSE on the E-stop input = Off (T13) | At rest `FIO.iEmergencyStop` TRUE, `FIO.iStop` TRUE; E-stop input FALSE -> mode Off (T13a-f) | PASS
 
 ### T2x – Modes
 
@@ -286,13 +286,13 @@ Actual and Pass/Fail are filled in during the run.
 
 | ID | Spec ref | Procedure | Expected | Actual | Pass/Fail | Operated by |
 |---|---|---|---|---|---|---|
-| T50 | R9.1, R9.2 | Read oGreenLight: running; stopped at home in Auto; Hand. | Steady / blinking / off | | | forced input |
-| T51 | R9.3 | Read oYellowLight: Hand; Tipp; F09 in Auto; Auto running. | On / on / on / off | | | forced input; injection |
-| T52 | R9.4, R9.5 | Read oRedLight: new fault; acknowledged fault with cause; E-stop released not reset. | Blinking / steady / blinking | | | injection; forced input |
-| T53 | R5.11 | Read oStartLight: Auto ready; Auto running; Tipp step done; Tipp step moving; not home. | On / off / on / off / off | | | forced input; HMI |
-| T54 | R5.12 | Read oStopLight: stop pending; Auto running; Auto stopped; Hand; Tipp paused; Tipp moving. | Blinking / off / steady / steady / steady / off | | | forced input; HMI |
-| T55 | R5.13 | Read oResetLight: new fault; acknowledged with cause; acknowledged, cause gone; E-stop released not reset; nothing to reset. | Blinking / off / blinking / blinking / off | | | injection; forced input |
-| T56 | R5.14 | Red, Reset and Green blinking at once (E-stop released not reset + ...); sample all lamps 50 times over 5 s. | Same phase every sample; period 1 s | | | forced input |
+| T50 | R9.1, R9.2 | Read oGreenLight: running; stopped at home in Auto; Hand. | Steady / blinking / off | Lamp pattern (16 samples) running: G steady; Auto stopped at home: G blinking (also after Stop and after Reset); Hand: G off | PASS
+| T51 | R9.3 | Read oYellowLight: Hand; Tipp; F09 in Auto; Auto running. | On / on / on / off | Y on in Hand, Tipp idle, Tipp moving, Tipp paused; Y on with F09 (left exit forced, Auto running); Y off in Auto running | PASS
+| T52 | R9.4, R9.5 | Read oRedLight: new fault; acknowledged fault with cause; E-stop released not reset. | Blinking / steady / blinking | Injection F07 (iLowBox FALSE + iHighBox TRUE in FeedToTurntable): new fault R blinking; after Reset with cause R steady. E-stop pressed: R blinking; released, not reset: R blinking | PASS
+| T53 | R5.11 | Read oStartLight: Auto ready; Auto running; Tipp step done; Tipp step moving; not home. | On / off / on / off / off | Start light: Auto ready on; Auto running off; Tipp step done on (idle and after the Flush step); Tipp step moving off; Auto not home (box on table) off | PASS
+| T54 | R5.12 | Read oStopLight: stop pending; Auto running; Auto stopped; Hand; Tipp paused; Tipp moving. | Blinking / off / steady / steady / steady / off | Stop light: stop pending (Stop in Turn) blinking; Auto running off; Auto stopped steady; Hand steady; Tipp paused steady; Tipp moving off | PASS
+| T55 | R5.13 | Read oResetLight: new fault; acknowledged with cause; acknowledged, cause gone; E-stop released not reset; nothing to reset. | Blinking / off / blinking / blinking / off | Reset light: new F07 blinking; acknowledged with cause off; acknowledged, cause gone blinking; E-stop released not reset blinking; nothing to reset off. (Also blinking while the F09 warning is active: a Reset would clear it.) | PASS
+| T56 | R5.14 | Red, Reset and Green blinking at once (E-stop released not reset + ...); sample all lamps 50 times over 5 s. | Same phase every sample; period 1 s | E-stop released, not reset: 50 samples over 10.5 s (the script needs 0.21 s per sample). Red and Reset equal in every sample; red changes every 2-3 samples, about 0.52 s per half period, so the period is about 1.05 s. Green blinking cannot occur together with a red blink (ready excludes a fault), so it was not sampled together; code check: FB_Outputs has one generator `bBlink` (TON 500 ms) used by green, red, stop and reset | PASS
 | T57 | R9.6, R9.7 | Compare oCounter, nTotal, nTall, nShort with the boxes seen in T01. | Counter = total; tall + short = total | After T01: `oCounter` = 100, `nTotal` = 100, `nTall` 54 + `nShort` 46 = 100 (counter adds at unload-step completion, see the R9.6 deviation) | PASS
 
 ### T6x – HMI
@@ -304,7 +304,7 @@ Actual and Pass/Fail are filled in during the run.
 | T62 | R7.15, R9.11 | Acknowledged fault (T4.07). | Row shows "[acknowledged]" | | | – |
 | T63 | R9.15, R4.2.7 | Hand: hold Right belt 25 s; release; press again. | Output off after 20 s (±0.5 s) although held, `bHoldExpired`; runs again after a new press | | | HMI |
 | T64 | R9.12 | Home pressed: a) at load; b) at unload with a box; c) at unload, empty; d) in Auto. | a) "already at the load position"; b) refused, reason box on table; c) accepted, table returns; d) refused, only in Hand | | | HMI |
-| T65 | R9.14, R4.3.6 | Read `sMode`, `sStep`, `sRunMode`, `sCellState`, `sTable` in each mode; look at the pages. | Words only, no enum numbers | | | – |
+| T65 | R9.14, R4.3.6 | Read `sMode`, `sStep`, `sRunMode`, `sCellState`, `sTable` in each mode; look at the pages. | Words only, no enum numbers | sMode Hand/Tipp/Auto; sCellState 'Hand', 'Tipp - step done, press Start', 'Tipp - step running', 'Stopped - ready, press Start', 'Running', 'Stopping - finishing the box', 'Stopped - not ready'; sTable 'Table: at load', 'Table: turning to unload, box on table', 'Table: at load, box on table'; sStep 'Idle', 'Flush', 'Turn'; sRunMode RESET/TIPP/IDLE/RUN. No enum numbers. Pages: see T67 | PASS
 | T66 | R9.7, R9.10, (cycle time: no requirement) | After T01: Overview counters and cycle-time fields; Reset counters. | Total/tall/short shown; last/min/avg/max and boxes per minute shown; all zero after Reset counters | | | HMI |
 | T67 | R9.9, R9.10, R9.12, R9.13, R4.2.9 | Screenshot each page online in the IDE. | Four pages, grey style; Overview drawing with live sensors, step, mode, counters; Manual buttons with output/blocked, Hand/Tipp switch, Step, ready lamp, Home; Diagnostics time-outs with limits and permits | | | – |
 
@@ -316,7 +316,7 @@ Actual and Pass/Fail are filled in during the run.
 | T71 | R3.5 | Normal Start from home; sample `tFlushET`; watch 3 cycles. | Flush 15 s (±0.3 s), no fault, then Release; no Flush between cycles | | | forced input |
 | T72 | R3.5, R4.3.1 | Tipp from Idle, one Step. | Flush runs 15 s and pauses (`bTippReady`, nothing moves 5 s); next Step -> Release | | | HMI |
 | T73 | R3.1, R10.1 | Regression: 10 boxes. | Correct lanes, `wAlarmsEver` = 0 | | | forced input |
-| T74 | R5.4 | Start, Stop pressed during Flush. | Flush ends, Idle, `bRunning` FALSE, no box let in | | | forced input |
+| T74 | R5.4 | Start, Stop pressed during Flush. | Flush ends, Idle, `bRunning` FALSE, no box let in | Stop at 5.9 s into the Flush: Idle within 1.1 s, `bRunning` FALSE, entry and feeder off, nothing at the entry; nothing moved for 3 s | PASS
 
 ## Deviations
 
@@ -324,7 +324,9 @@ Actual and Pass/Fail are filled in during the run.
 
 ## Failures
 
-(Filled in during the run.)
+- **T13b, T13f (2026-11-22, block T1x): recovery after E-stop not verified.** All E-stop requirements were met in both cases. In the recovery step the fresh start was accepted, but no box was sorted within 54 s; a normal recovery takes about 38 s, as in T13a/c/d/e. The cause was not observed: the script did not log the steps in that window. `wAlarmsEver` at the end of the block contains F02 (Load: box stays at the turntable entry), F07 (T10d) and F12 (T13c). After T13f the cell held two boxes, one on the table and one at the turntable entry. Possible explanations, not verified: a second box entered the cell, or a box left over from the E-stop on the feeder/entry joint was carried in. The block was stopped here; T13g and T13h were not run. Reported to the user; nothing fixed.
+
+- **T13g (rerun 2026-11-23): box left on the table after an E-stop in an unload step is not detected (R8.7).** Full step log: `fat-evidence/T13_rerun_log.txt`. The E-stop came 1.1 s into UnloadRight, with the box between the table front and the right lane entry. The table swung back to load (R8.2). No sensor covers that position: `iAtFront`, `iAtRightEntry` and `iAtTurnEntry` were all FALSE. So `bHomePosition` was TRUE, and Reset and Start were accepted although a box was on the table. In the next Load step the new box pushed the unseen box to the front: `iAtFront` TRUE after 1.3 s, Load stopped, and the new box stayed on `iAtTurnEntry`, giving F02. The program reacted safely (F02, everything stops), but R8.7 requires 'not home, Start refused'. The run-1 failures of T13b and T13f fit this mechanism (no box sorted, F02 in `wAlarmsEver`, two boxes in the cell); for T13b this is not proven. T13h was not run. Block T1x stopped; reported to the user; nothing fixed.
 
 ## Run log
 
@@ -335,3 +337,4 @@ Actual and Pass/Fail are filled in during the run.
 - **T01 attempt 3** started 2026-11-21 19:29, counting from 0, after clearing the cell.
 - **T01 attempt 3: PASS.** Ran from 19:29 to 20:12. Before Start, `clear_cell` found a box on a lane entry and cleared it; the Home refusal along the way worked as intended. Afterwards: 100 boxes, no fault, no stop. At the end Stop finished the box in progress and went to Idle at home.
 - **Run paused** after T01 at about 20:15 on 2026-11-21, at the user's request. The other blocks are independent and continue in a later session on the same tag stage1-fat-1, after a PLC restart and a scene reset.
+- **2026-11-23:** PLC started by the user at about 20:16, Factory I/O freshly loaded (scene reset), run mode. Rerun of T13b, T13f, T13g, T13h with a full step log from 20:29 to 20:42.
