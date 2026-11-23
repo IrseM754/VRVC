@@ -1,0 +1,172 @@
+   0.25 unforce FIO.iAuto
+   0.27 write PLC_PRG.bHmiTipp := FALSE
+   0.41 ok mode == Hand after 0.1s
+   1.21 unforce FIO.iAuto
+   1.23 write PLC_PRG.bHmiTipp := FALSE
+   1.34 ok mode == Hand after 0.1s
+   2.07 write PLC_PRG.fbHand.bHmiLoad := TRUE
+  18.16 write PLC_PRG.fbHand.bHmiLoad := FALSE
+  18.16 hold bHmiLoad 16.1s timeout
+  18.47 cell cleared | mode=Hand  state=Idle  turn=FALSE  atload=TRUE  atunl=FALSE  front=FALSE  FIO.iAtTurnEntry=FALSE  home=TRUE  homemsg=''
+  18.52 force FIO.iAuto := TRUE
+  18.56 force FIO.iReset := TRUE
+  19.29 unforce FIO.iReset
+  19.89 unforce FIO.iAuto
+  19.92 write PLC_PRG.bHmiTipp := FALSE
+  20.14 ok mode == Hand after 0.2s
+  20.23 precondition | mode=Hand  alarms=WORD#0  home=TRUE  FIO.iAtEntry=TRUE  FIO.iAtTurnEntry=FALSE  front=FALSE  atload=TRUE
+  34.46 === T64a Home at load
+  34.48 write PLC_PRG.fbHand.bHmiHome := TRUE
+  34.92 write PLC_PRG.fbHand.bHmiHome := FALSE
+  35.66 T64a: 'Home: table is already at the load position' rejected=TRUE
+  35.66 === T30 global permit
+  35.67 force FIO.iFioRunning := FALSE
+  36.29 write PLC_PRG.fbHand.bHmiLeftConv := TRUE
+  36.31 write PLC_PRG.fbHand.bHmiEntry := TRUE
+  37.76 T30a F11: alarms=WORD#1024 outputs F E L U T Lc Rc=0000000
+  37.78 write PLC_PRG.fbHand.bHmiLeftConv := FALSE
+  37.79 write PLC_PRG.fbHand.bHmiEntry := FALSE
+  37.81 unforce FIO.iFioRunning
+  38.38 force FIO.iAuto := TRUE
+  38.41 force FIO.iReset := TRUE
+  39.18 unforce FIO.iReset
+  39.77 unforce FIO.iAuto
+  39.81 write PLC_PRG.bHmiTipp := FALSE
+  39.99 ok mode == Hand after 0.2s
+  40.04 force FIO.iAtUnload := TRUE
+  40.73 write PLC_PRG.fbHand.bHmiLeftConv := TRUE
+  40.76 write PLC_PRG.fbHand.bHmiEntry := TRUE
+  42.22 T30b F10: alarms=WORD#512 outputs F E L U T Lc Rc=0000000
+  42.23 write PLC_PRG.fbHand.bHmiLeftConv := FALSE
+  42.25 write PLC_PRG.fbHand.bHmiEntry := FALSE
+  42.29 unforce FIO.iAtUnload
+  42.93 force FIO.iAuto := TRUE
+  42.96 force FIO.iReset := TRUE
+  43.71 unforce FIO.iReset
+  44.29 unforce FIO.iAuto
+  44.32 write PLC_PRG.bHmiTipp := FALSE
+  44.56 ok mode == Hand after 0.2s
+  44.63 T30 after | alarms=WORD#0  mode=Hand
+  44.63 === T37a Turn rejected while Load runs
+  44.65 write PLC_PRG.fbHand.bHmiLoad := TRUE
+  45.19 write PLC_PRG.fbHand.bHmiTurn := TRUE
+  45.62 write PLC_PRG.fbHand.bHmiTurn := FALSE
+  46.15 T37a | FIO.oLoad=TRUE  turn=FALSE  turnreq=FALSE  PLC_PRG.fbHand.bTurnRejected=TRUE  hint='Turn refused: roller running or box on turntable/lane entry'
+  46.17 write PLC_PRG.fbHand.bHmiLoad := FALSE
+  49.75 T37a cause gone: nothing moved for 3s (FIO.oTurn=FALSE  FIO.iAtLoad=TRUE)
+  49.75 === T37c Turn rejected with a lane entry covered (injection)
+  49.78 force FIO.iAtRightEntry := TRUE
+  50.18 write PLC_PRG.fbHand.bHmiTurn := TRUE
+  50.64 write PLC_PRG.fbHand.bHmiTurn := FALSE
+  51.16 T37c | turn=FALSE  turnreq=FALSE  PLC_PRG.fbHand.bTurnRejected=TRUE
+  51.20 unforce FIO.iAtRightEntry
+  54.75 T37c cause gone: nothing moved for 3s (FIO.oTurn=FALSE  FIO.iAtLoad=TRUE)
+  54.75 === T34 rollers during rotation
+  54.76 write PLC_PRG.fbHand.bHmiTurn := TRUE
+  55.33 write PLC_PRG.fbHand.bHmiTurn := FALSE
+  55.52 write PLC_PRG.fbHand.bHmiUnload := TRUE
+  58.70 T34 samples oUnload/position(@ unload, L load, ? between)/posUnknown: -/?/T -/?/T -/?/F U/@/F U/@/F
+  58.70 T34 roller info texts seen: ["'Rollers blocked: table position unknown (between positions) - use Turn or Home'", "''"]
+  58.70 write PLC_PRG.fbHand.bHmiUnload := FALSE
+  58.70 === T33 Load + Unload together (table at unload, empty)
+  58.72 write PLC_PRG.fbHand.bHmiLoad := TRUE
+  58.73 write PLC_PRG.fbHand.bHmiUnload := TRUE
+  59.95 T33 | FIO.oLoad=FALSE  FIO.oUnload=FALSE  PLC_PRG.fbOut.bBlkLoad=TRUE  PLC_PRG.fbOut.bBlkUnload=TRUE  atunl=TRUE
+  59.97 write PLC_PRG.fbHand.bHmiLoad := FALSE
+  59.98 write PLC_PRG.fbHand.bHmiUnload := FALSE
+  59.98 === T38b Turn held by a covered lane entry (empty table, injection)
+  60.02 force FIO.iAtRightEntry := TRUE
+  60.40 write PLC_PRG.fbHand.bHmiTurn := TRUE
+  60.85 write PLC_PRG.fbHand.bHmiTurn := FALSE
+  62.07 T38b | turn=TRUE  turnreq=FALSE  PLC_PRG.fbOut.bTurnHeld=TRUE  atunl=TRUE
+  62.14 unforce FIO.iAtRightEntry
+  64.75 ok atload == TRUE after 2.6s
+  64.97 T38b cleared | turn=FALSE  atload=TRUE
+  64.97 === T64c Home at unload, empty table
+  64.98 write PLC_PRG.fbHand.bHmiTurn := TRUE
+  65.54 write PLC_PRG.fbHand.bHmiTurn := FALSE
+  67.78 ok atunl == TRUE after 2.2s
+  68.10 write PLC_PRG.fbHand.bHmiHome := TRUE
+  68.58 write PLC_PRG.fbHand.bHmiHome := FALSE
+  69.09 T64c: 'Home: table returning to the load position'
+  70.89 ok atload == TRUE after 1.8s
+  70.89 === T32 Entry blocked with the table turned
+  70.92 write PLC_PRG.fbHand.bHmiTurn := TRUE
+  71.47 write PLC_PRG.fbHand.bHmiTurn := FALSE
+  73.56 ok atunl == TRUE after 2.1s
+  73.91 write PLC_PRG.fbHand.bHmiFeeder := TRUE
+  94.32 write PLC_PRG.fbHand.bHmiFeeder := FALSE
+  94.32 hold bHmiFeeder 20.4s timeout
+  94.35 write PLC_PRG.fbHand.bHmiEntry := TRUE
+ 105.45 T32 box at turntable entry after 11.1 s
+ 107.19 T32 Entry held | FIO.oEntryConveyor=FALSE  PLC_PRG.fbOut.bBlkEntry=TRUE  FIO.iAtTurnEntry=TRUE  turn=TRUE
+ 107.20 write PLC_PRG.fbHand.bHmiEntry := FALSE
+ 107.20 === T31 Feeder stops at At entry when the entry is blocked
+ 107.24 write PLC_PRG.fbHand.bHmiFeeder := TRUE
+ 108.99 T31 Feeder held | FIO.oFeederConveyor=FALSE  PLC_PRG.fbOut.bBlkFeeder=TRUE  FIO.iAtEntry=TRUE  FIO.oEntryConveyor=FALSE
+ 109.02 write PLC_PRG.fbHand.bHmiFeeder := FALSE
+ 109.02 === T37b Turn rejected with a box at the turntable entry (table back at load)
+ 109.05 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 109.51 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 111.76 ok atload == TRUE after 2.2s
+ 112.09 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 112.56 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 113.08 T37b | turn=FALSE  turnreq=FALSE  PLC_PRG.fbHand.bTurnRejected=TRUE  FIO.iAtTurnEntry=TRUE
+ 115.38 T37b: nothing moved for 2s (FIO.oTurn=FALSE  FIO.iAtLoad=TRUE)
+ 115.38 === T35 Load at load stops at the front
+ 115.40 write PLC_PRG.fbHand.bHmiLoad := TRUE
+ 120.22 T35 Load held, box at front | FIO.oLoad=FALSE  PLC_PRG.fbOut.bBlkLoad=TRUE  front=TRUE  FIO.iAtTurnEntry=FALSE
+ 120.23 write PLC_PRG.fbHand.bHmiLoad := FALSE
+ 120.25 write PLC_PRG.fbHand.bHmiUnload := TRUE
+ 121.70 write PLC_PRG.fbHand.bHmiUnload := FALSE
+ 122.01 hold bHmiUnload 1.0s: FIO.oUnload=FALSE  PLC_PRG.fbOut.bBlkUnload=TRUE
+ 122.01 === T38a Turn held with a box on the table
+ 122.03 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 122.54 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 124.77 ok atunl == TRUE after 2.2s
+ 125.10 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 125.54 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 126.76 T38a Turn off with box | turn=TRUE  turnreq=FALSE  PLC_PRG.fbOut.bTurnHeld=TRUE  atunl=TRUE  front=TRUE
+ 126.76 === T64b Home at unload with a box
+ 126.78 write PLC_PRG.fbHand.bHmiHome := TRUE
+ 127.21 write PLC_PRG.fbHand.bHmiHome := FALSE
+ 127.94 T64b: 'Home refused: box on the table - unload it first (Load / Unload)' rejected=TRUE
+ 127.94 === T36 roller and its own lane entry
+ 127.97 force FIO.iAtLeftEntry := TRUE
+ 128.37 write PLC_PRG.fbHand.bHmiLoad := TRUE
+ 129.81 write PLC_PRG.fbHand.bHmiLoad := FALSE
+ 130.11 hold bHmiLoad 1.0s: FIO.oLoad=FALSE  PLC_PRG.fbOut.bBlkLoad=TRUE
+ 130.15 unforce FIO.iAtLeftEntry
+ 130.55 write PLC_PRG.fbHand.bHmiLoad := TRUE
+ 132.26 T36 own box on lane entry: oLoad=TRUE
+ 132.28 write PLC_PRG.fbHand.bHmiLoad := FALSE
+ 133.01 T36 released over own box | FIO.iAtLeftEntry=TRUE  front=TRUE  turn=TRUE  PLC_PRG.fbOut.bTurnHeld=TRUE
+ 133.03 write PLC_PRG.fbHand.bHmiLoad := TRUE
+ 133.70 T36 pressed again: oLoad=TRUE
+ 134.89 write PLC_PRG.fbHand.bHmiLoad := FALSE
+ 137.71 ok atload == TRUE after 2.8s
+ 137.71 T38a table returned by itself once clear: True
+ 137.71 === T64d Home in Auto
+ 137.75 force FIO.iAuto := TRUE
+ 138.20 write PLC_PRG.fbHand.bHmiHome := TRUE
+ 138.64 write PLC_PRG.fbHand.bHmiHome := FALSE
+ 139.05 T64d: 'Home refused: only in Hand (selector Manual, Hand/Tipp off, E-stop released)'
+ 139.14 unforce FIO.iAuto
+ 139.15 write PLC_PRG.bHmiTipp := FALSE
+ 139.35 ok mode == Hand after 0.2s
+ 139.35 === T63 20 s hold limit
+ 153.37 write PLC_PRG.fbHand.bHmiRightConv := TRUE
+ 173.65 T63 right belt ran 19.9 s while held; bHoldExpired=TRUE
+ 174.67 write PLC_PRG.fbHand.bHmiRightConv := FALSE
+ 175.22 write PLC_PRG.fbHand.bHmiRightConv := TRUE
+ 176.45 write PLC_PRG.fbHand.bHmiRightConv := FALSE
+ 176.75 hold bHmiRightConv 1.0s: FIO.oRightConveyor=TRUE
+ 176.79 unforce FIO.iAuto
+ 176.84 write PLC_PRG.bHmiTipp := FALSE
+ 176.98 ok mode == Hand after 0.1s
+ 177.72 write PLC_PRG.fbHand.bHmiLoad := TRUE
+ 193.83 write PLC_PRG.fbHand.bHmiLoad := FALSE
+ 193.83 hold bHmiLoad 16.1s timeout
+ 194.22 cell cleared | mode=Hand  state=Idle  turn=FALSE  atload=TRUE  atunl=FALSE  front=FALSE  FIO.iAtTurnEntry=FALSE  home=TRUE  homemsg=''
+ 194.44 end | mode=Hand  state=Idle  alarms=WORD#0  home=TRUE
+ 194.44 END
