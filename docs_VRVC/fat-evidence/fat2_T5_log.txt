@@ -1,0 +1,142 @@
+4067.16 ##### BLOCK scen_T5.py
+4067.18 === T50/T51/T53/T54 lamps by mode
+4067.20 unforce FIO.iAuto
+4067.21 write PLC_PRG.bHmiTipp := FALSE
+4067.37 ok mode == Hand after 0.2s
+4067.90 force FIO.iAuto := TRUE
+4068.23 force FIO.iReset := TRUE
+4068.87 unforce FIO.iReset
+4069.41 force FIO.iReset := TRUE
+4070.04 unforce FIO.iReset
+4070.58 unforce FIO.iAuto
+4070.59 write PLC_PRG.bHmiTipp := FALSE
+4070.77 ok mode == Hand after 0.2s
+4072.36 write PLC_PRG.fbHand.bHmiLoad := TRUE
+4088.37 write PLC_PRG.fbHand.bHmiLoad := FALSE
+4088.37 hold bHmiLoad 16.0s timeout
+4089.06 cell cleared | mode=Hand  state=Idle  turn=FALSE  atload=TRUE  atunl=FALSE  front=FALSE  FIO.iAtTurnEntry=FALSE  home=TRUE  PLC_PRG.fbModes.bTableSuspect=FALSE  homemsg=''
+4089.07 force FIO.iAuto := TRUE
+4089.09 force FIO.iReset := TRUE
+4089.73 unforce FIO.iReset
+4090.26 unforce FIO.iAuto
+4090.27 write PLC_PRG.bHmiTipp := FALSE
+4090.47 ok mode == Hand after 0.2s
+4091.19 precondition | mode=Hand  alarms=WORD#0  home=TRUE  FIO.iAtTurnEntry=FALSE  front=FALSE  atload=TRUE
+4091.40 T65 Hand | PLC_PRG.fbHmi.sMode='Hand'  PLC_PRG.fbHmi.sCellState='Hand'  PLC_PRG.fbHmi.sTable='Table: at load'  PLC_PRG.fbSeq.sStep='Idle'  rm='RESET'
+4094.87 Hand lamps G Y R St Sp Rs = 010010
+4094.88 unforce FIO.iAuto
+4094.90 write PLC_PRG.bHmiTipp := TRUE
+4094.95 ok mode == Tipp after 0.0s
+4095.68 T65 Tipp idle | PLC_PRG.fbHmi.sMode='Tipp'  PLC_PRG.fbHmi.sCellState='Tipp - step done, press Start'  PLC_PRG.fbHmi.sTable='Table: at load'  PLC_PRG.fbSeq.sStep='Idle'  rm='TIPP'
+4099.21 Tipp idle lamps G Y R St Sp Rs = 010110
+4099.23 write PLC_PRG.bHmiStep := TRUE
+4099.67 write PLC_PRG.bHmiStep := FALSE
+4101.88 T65 Tipp moving (Flush) | PLC_PRG.fbHmi.sMode='Tipp'  PLC_PRG.fbHmi.sCellState='Tipp - step running'  PLC_PRG.fbHmi.sTable='Table: at load'  PLC_PRG.fbSeq.sStep='Flush'  rm='TIPP'
+4105.39 Tipp moving lamps G Y R St Sp Rs = 010000
+4114.46 ok tippready == TRUE after 9.1s
+4115.18 T65 Tipp paused | PLC_PRG.fbHmi.sMode='Tipp'  PLC_PRG.fbHmi.sCellState='Tipp - step done, press Start'  PLC_PRG.fbHmi.sTable='Table: at load'  PLC_PRG.fbSeq.sStep='Flush'  rm='TIPP'
+4118.76 Tipp step done/paused lamps G Y R St Sp Rs = 010110
+4118.77 unforce FIO.iAuto
+4118.79 write PLC_PRG.bHmiTipp := FALSE
+4118.85 ok mode == Hand after 0.1s
+4119.40 force FIO.iAuto := TRUE
+4119.74 write PLC_PRG.bHmiTipp := FALSE
+4119.92 ok mode == Auto after 0.2s
+4119.93 force FIO.iReset := TRUE
+4120.56 unforce FIO.iReset
+4121.81 T65 Auto ready | PLC_PRG.fbHmi.sMode='Auto'  PLC_PRG.fbHmi.sCellState='Stopped - ready, press Start'  PLC_PRG.fbHmi.sTable='Table: at load'  PLC_PRG.fbSeq.sStep='Idle'  rm='IDLE'
+4125.35 Auto stopped at home lamps G Y R St Sp Rs = B00110
+4125.37 force FIO.iStart := TRUE
+4126.01 unforce FIO.iStart
+4129.04 T65 Auto running | PLC_PRG.fbHmi.sMode='Auto'  PLC_PRG.fbHmi.sCellState='Running'  PLC_PRG.fbHmi.sTable='Table: at load'  PLC_PRG.fbSeq.sStep='Flush'  rm='RUN'
+4132.56 Auto running lamps G Y R St Sp Rs = 100000
+4157.17 force FIO.iStop := FALSE
+4157.81 unforce FIO.iStop
+4158.34 T65 stop pending | PLC_PRG.fbHmi.sMode='Auto'  PLC_PRG.fbHmi.sCellState='Stopping - finishing the box'  PLC_PRG.fbHmi.sTable='Table: turning to unload, box on table'  PLC_PRG.fbSeq.sStep='Turn'  rm='RUN'
+4161.86 Stop pending lamps G Y R St Sp Rs = 1000B0
+4169.39 Auto stopped after Stop lamps G Y R St Sp Rs = B00110
+4169.39 unforce FIO.iAuto
+4169.40 write PLC_PRG.bHmiTipp := FALSE
+4169.47 ok mode == Hand after 0.1s
+4170.01 write PLC_PRG.fbHand.bHmiFeeder := TRUE
+4185.73 write PLC_PRG.fbHand.bHmiFeeder := FALSE
+4185.73 hold bHmiFeeder 15.7s timeout
+4185.75 write PLC_PRG.fbHand.bHmiLoad := TRUE
+4200.29 write PLC_PRG.fbHand.bHmiLoad := FALSE
+4200.29 hold bHmiLoad 14.5s reached
+4200.31 force FIO.iAuto := TRUE
+4200.63 write PLC_PRG.bHmiTipp := FALSE
+4200.83 ok mode == Auto after 0.2s
+4201.56 T65 Auto not home | PLC_PRG.fbHmi.sMode='Auto'  PLC_PRG.fbHmi.sCellState='Stopped - not ready'  PLC_PRG.fbHmi.sTable='Table: at load, box on table'  PLC_PRG.fbSeq.sStep='Idle'  rm='IDLE'
+4205.04 Auto not home lamps G Y R St Sp Rs = 000010
+4205.05 unforce FIO.iAuto
+4205.07 write PLC_PRG.bHmiTipp := FALSE
+4205.11 ok mode == Hand after 0.0s
+4206.95 write PLC_PRG.fbHand.bHmiTurn := TRUE
+4207.39 write PLC_PRG.fbHand.bHmiTurn := FALSE
+4209.52 ok atunl == TRUE after 2.1s
+4210.06 write PLC_PRG.fbHand.bHmiUnload := TRUE
+4212.01 write PLC_PRG.fbHand.bHmiUnload := FALSE
+4212.01 hold bHmiUnload 1.9s reached
+4212.21 write PLC_PRG.fbHand.bHmiHome := TRUE
+4212.65 write PLC_PRG.fbHand.bHmiHome := FALSE
+4212.84 home msg: 'Home refused: box on a lane entry - run the exit belt to clear it'
+4221.05 TIMEOUT atload == TRUE (is FALSE)
+4222.21 write PLC_PRG.fbHand.bHmiUnload := TRUE
+4227.04 write PLC_PRG.fbHand.bHmiUnload := FALSE
+4227.04 hold bHmiUnload 4.8s reached
+4227.43 write PLC_PRG.fbHand.bHmiHome := TRUE
+4227.87 write PLC_PRG.fbHand.bHmiHome := FALSE
+4228.07 home msg: 'Home: table returning to the load position'
+4229.99 ok atload == TRUE after 1.9s
+4231.57 write PLC_PRG.fbHand.bHmiLoad := TRUE
+4248.13 write PLC_PRG.fbHand.bHmiLoad := FALSE
+4248.13 hold bHmiLoad 16.6s timeout
+4248.82 cell cleared | mode=Hand  state=Idle  turn=FALSE  atload=TRUE  atunl=FALSE  front=FALSE  FIO.iAtTurnEntry=FALSE  home=TRUE  PLC_PRG.fbModes.bTableSuspect=FALSE  homemsg='Home: table returning to the load position'
+4248.82 === T51 yellow in F09 (Auto running)
+4248.83 force FIO.iAuto := TRUE
+4249.18 write PLC_PRG.bHmiTipp := FALSE
+4249.37 ok mode == Auto after 0.2s
+4249.39 force FIO.iReset := TRUE
+4250.03 unforce FIO.iReset
+4250.58 force FIO.iStart := TRUE
+4251.21 unforce FIO.iStart
+4252.29 ok run == TRUE after 0.2s
+4252.51 fresh start | mode=Auto  state=Flush  rm='RUN'  run=TRUE  rec=FALSE  home=TRUE  alarms=WORD#0  tall=FALSE  tallf06=FALSE  lowseen=FALSE
+4265.90 force FIO.iAtLeftExit := TRUE
+4269.97 ok F09 set after 4.1s
+4273.84 F09 warning running lamps G Y R St Sp Rs = 11000B
+4273.84 unforce FIO.iAtLeftExit
+4274.90 force FIO.iReset := TRUE
+4275.54 unforce FIO.iReset
+4276.56 === T52/T55 red and reset lamps
+4277.52 force FIO.iLowBox := FALSE
+4277.54 force FIO.iHighBox := TRUE
+4277.93 ok F07 set after 0.4s
+4281.47 new fault with cause lamps G Y R St Sp Rs = 00B01B
+4281.48 force FIO.iReset := TRUE
+4282.14 unforce FIO.iReset
+4286.49 acknowledged, cause present lamps G Y R St Sp Rs = 001010
+4286.51 unforce FIO.iHighBox
+4286.53 unforce FIO.iLowBox
+4291.02 acknowledged, cause gone lamps G Y R St Sp Rs = 00101B
+4291.02 force FIO.iReset := TRUE
+4291.67 unforce FIO.iReset
+4296.21 after Reset, nothing to reset lamps G Y R St Sp Rs = B00110
+4296.22 force FIO.iEmergencyStop := FALSE
+4300.22 E-stop pressed lamps G Y R St Sp Rs = 00B010
+4300.25 unforce FIO.iEmergencyStop
+4304.28 E-stop released, not reset lamps G Y R St Sp Rs = 00B01B
+4304.28 === T56 phase: 50 samples over 5 s (E-stop released, not reset)
+4314.80 T56 samples G Y R St Sp Rs: 001011 001011 001011 000010 000010 001011 001011 001011 000010 000010 001011 001011 001011 000010 000010 001011 001011 001011 000010 000010 000010 001011 001011 000010 000010 001011 001011 001011 000010 000010 001011 001011 001011 000010 000010 001011 001011 001011 000010 000010 000010 001011 001011 000010 000010 001011 001011 001011 000010 000010
+4314.84 T56 Red = Green = Reset in every sample: False
+4314.84 T56 red changes at samples [3, 5, 8, 10, 13, 15, 18, 21, 23, 25, 28, 30, 33, 35, 38, 41, 43, 45, 48]
+4314.84 force FIO.iAuto := TRUE
+4314.86 force FIO.iReset := TRUE
+4315.48 unforce FIO.iReset
+4316.72 T56 after Reset | estop=FALSE  alarms=WORD#0  rec=FALSE
+4316.95 unforce FIO.iAuto
+4316.96 write PLC_PRG.bHmiTipp := FALSE
+4317.14 ok mode == Hand after 0.2s
+4317.35 end | mode=Hand  state=Idle  run=FALSE  n=UINT#90  ever=WORD#1860  alarms=WORD#0
+4317.35 ##### BLOCK scen_T5.py END

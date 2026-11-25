@@ -13,6 +13,21 @@
 | Not run | 1: T13h (block T1x stopped after T13g) |
 | Rows to repeat with the real panel buttons | 41: T01, T10, T11, T12, T13a, T13b, T13c, T13d, T13e, T13f, T13g, T14, T22, T23, T24, T25, T27, T28, T4.01, T4.02, T4.03, T4.04, T4.05, T4.06, T4.07, T4.08, T4.09, T4.10, T4.11, T4.12, T50, T51, T52, T53, T54, T55, T56, T70, T71, T73, T74 |
 
+### Rerun on stage1-fat-2 (2026-11-24/25)
+
+Tag `stage1-fat-2` (commit 73bf2a1) adds the fix for T13g. A latch, `bTableSuspect` in `FB_ModeManager`, is set when a cycle stops in a table step (Load, Turn, Unload, TurnBack) through an E-stop, a stop fault or a Tipp interruption. While it is set, `bHomePosition` is FALSE and Start and Home are refused, each with a hint. It clears after Turn and 3 s of Unload in Hand. Per the run rules, T01 was rerun from 0, followed by every block that touches the changed blocks: `FB_ModeManager`, `FB_HandControl` and `PLC_PRG`.
+
+| | Count |
+|---|---|
+| Tests rerun | T01, T02, T10-T14 (T13a-h), T74, T20-T28, T30-T38, T63, T64, T4.01-T4.13, T50-T56, T61, T66, T70-T73 |
+| Passed | all rerun tests, T13g and T13h included (T13h was not run on fat-1) |
+| Failed | 0 |
+| New deviations | 0 (D1, D3, D4 unchanged, still for the user to decide) |
+| Not rerun (no changed block involved) | T57, T60, T62, T65, T67 (results of stage1-fat-1 stand) |
+| Behaviour change seen | T4.04: after F04 in TurnBack the latch now makes the cell not home after Reset, and Start is refused until the table is cleared in Hand. This is what the row expects ('as T4.01: Start refused while not home'). On fat-1, home was TRUE there. |
+
+Details: section "Rerun on stage1-fat-2" below the test table. Evidence: `fat-evidence/fat2_*`.
+
 ## Header
 
 | | |
@@ -318,6 +333,55 @@ Actual and Pass/Fail are filled in during the run.
 | T73 | R3.1, R10.1 | Regression: 10 boxes. | Correct lanes, `wAlarmsEver` = 0 | 10 boxes after the T70 recovery: T/L T/L S/R T/L S/R S/R S/R T/L S/R S/R (tall left, short right, all correct); `wAlarmsEver` 0 | PASS | forced input |
 | T74 | R5.4 | Start, Stop pressed during Flush. | Flush ends, Idle, `bRunning` FALSE, no box let in | Stop at 5.9 s into the Flush: Idle within 1.1 s, `bRunning` FALSE, entry and feeder off, nothing at the entry; nothing moved for 3 s | PASS | forced input |
 
+## Rerun on stage1-fat-2
+
+Same method as stage1-fat-1: scripts drive the cell through the CODESYS online API, Factory I/O runs at 1x, and the 'Operated by' column is as in the main table. The PLC was restarted and the boot application of stage1-fat-2 downloaded before T01. Evidence:
+- `fat-evidence/fat2_T01_log.txt`
+- `fat-evidence/fat2_T1_log.txt`
+- `fat-evidence/fat2_T4_log.txt`
+- `fat-evidence/fat2_T409_log.txt`
+- `fat-evidence/fat2_T2_log.txt`
+- `fat-evidence/fat2_T3_log.txt`
+- `fat-evidence/fat2_T5_log.txt`
+- `fat-evidence/fat2_T7_log.txt`
+- the full log of the last run, `fat-evidence/fat2_remaining_full_log.txt`
+
+| ID | Actual on stage1-fat-2 | Pass/Fail |
+|---|---|---|
+| T01 | From 0 after the PLC restart: 100 boxes in 2500 s, `bRunning` TRUE throughout, `wAlarmsEver` 0. 44 tall boxes went to the left lane and 56 short ones to the right, with 0 wrong lanes. Stop finished the box and went to Idle at home. | PASS |
+| T02 | `nCycles` 99; min 24.550 s, avg 24.884 s, max 25.807 s; 2.4 boxes/min | PASS |
+| T10 | a) Manual, b) Stop held, c) E-stop pressed, then released but not reset, d) F07 active, e) box on the table (home FALSE): Start refused in every case. f) all conditions met: Start accepted, Flush | PASS |
+| T11 | Stop in Turn: the box finished (n +1); the Stop light blinked while the stop was pending; the feeder stayed off; Idle; the exit belts stopped 12.3 s after Idle; lamps B00110 | PASS |
+| T12 | Selector to Manual in Load: Load, Turn, UnloadRight and TurnBack finished, then Idle at load, mode Hand, box counted | PASS |
+| T13a | E-stop in Flush: outputs 0000000, mode Off, red light blinking, nothing moved after release, Start refused before Reset, Hand command refused (left belt output TRUE only while the E-stop alarm was active; same as fat-1). Reset cleared it, `bTableSuspect` FALSE, home TRUE; fresh start, 1 box sorted | PASS |
+| T13b | E-stop in Release: E-stop part as T13a, latch not set (correct: no table step). Next flush: F12 'Box arrived without a height measurement', as the spec expects. Box removed in Hand (cell cleared at the start of T13c), Reset, fresh start accepted | PASS |
+| T13c | E-stop in FeedToTurntable: as T13b (F12 in the next flush; cleared in Hand at the start of T13d; fresh start) | PASS |
+| T13d | E-stop in Load: latch set (`bTableSuspect` TRUE). After Reset home was FALSE and the hint said 'Start refused: table may hold a box - in Hand: Turn, Unload 3 s, Home'. Start refused (run FALSE). Home refused with 'Home refused: table may hold a box - tap Turn, run Unload 3 s, then Home'. Turn, Unload 3 s and Home cleared the latch; fresh start, 1 box sorted | PASS |
+| T13e | E-stop in Turn: the table swung back with the box (front TRUE). Latch set; Start and Home refused as in T13d; cleared in Hand; fresh start, 1 box sorted | PASS |
+| T13f | E-stop in UnloadLeft: as T13e; 1 box sorted after clearing | PASS |
+| T13g | E-stop in UnloadRight. The table swung back with no sensor seeing the box (`iAtFront`, `iAtTurnEntry` and `iAtRightEntry` all FALSE), the same situation as the fat-1 failure. The latch was set. After Reset home was FALSE and Start was refused (run FALSE). Home was refused with the hint. Turn, Unload 3 s and Home cleared the cell; fresh start, 1 box sorted, no F02 | PASS |
+| T13h | E-stop in TurnBack: latch set; Start and Home refused; cleared in Hand; fresh start, 1 box sorted | PASS |
+| T14 | `FIO.iEmergencyStop` TRUE and `FIO.iStop` TRUE at rest | PASS |
+| T74 | Stop during Flush: Idle at once, feeder and entry off, nothing moved for 3 s | PASS |
+| T20-T28 | Same results as fat-1. Only the lane depends on the box (T24: UnloadLeft instead of UnloadRight). F10 was injected in T23 as planned. In T25 an F09 warning, which does not stop the cell, appeared while the cycle continued after the Tipp pause, and it cleared; Start continued the cycle from Load, 1 box sorted. | PASS |
+| T30-T38, T63 | Same results as fat-1. Turn was refused while a roller was running (T37a). Samples in T34 differ by one 0.5 s sample. | PASS |
+| T64 | Home refused with a box on the table (T64b) and outside Hand (T64d); worked otherwise; same as fat-1 | PASS |
+| T4.01 | F01 24.4 s after the force (step started about 0.3 s earlier); sequence frozen; text as in the spec; Reset; Start refused while not home; cleared; 5 clean cycles | PASS |
+| T4.02 | F02 6.5 s after the force; then as T4.01 | PASS |
+| T4.03 | F03 4.8 s after the force, Turn held; then as T4.01 | PASS |
+| T4.04 | F04 3.4 s after the force (timer runs from the step start); Turn off. After Reset home FALSE (new latch), Start refused, cleared in Hand, 5 clean cycles | PASS |
+| T4.05 | F05 6.6 s after both lane entries were forced FALSE in UnloadRight; rollers off; then as T4.01 | PASS |
+| T4.06 | In UnloadLeft, iAtRightEntry pulsed: F06, sequence frozen; Reset; Start refused; cleared; 5 clean cycles | PASS |
+| T4.07 | F07 0.38 s after the forced disagreement. Reset with the cause present: acknowledged only (lamps 001010). Cause gone: Reset light blinking. Reset: cleared. 5 clean cycles | PASS |
+| T4.08 | F08 when a box came in with iAtFront forced; Reset with the cause present acknowledged only; then cleared; 5 clean cycles | PASS |
+| T4.09 | In-block run: F09 4.2 s after the force, yellow light on, cell running (1 box during the warning), no recovery latch. The script pressed Reset too early, the same script fault as fat-1, so the 5-cycle check counted the warning. Separate rerun with Reset only after both exits were clear: F09 4.2 s after the force; lamps 11000B; row 'FIRST F09 Exit lane blocked'; cell kept running; exits clear 0.8 s after the release; Reset cleared it; 5 clean cycles without restart | PASS (rerun) |
+| T4.10 | F10 injected in FeedToTurntable; then as T4.01 | PASS |
+| T4.11 | F11 (Factory I/O not running, 1 s); then as T4.01 | PASS |
+| T4.12 | F12 6.5 s after the curtain force ended; box not loaded; Reset with the box acknowledged only; cleared, Reset, 5 clean cycles | PASS |
+| T4.13, T61 | F07 and F08 together. Rows: FIRST F07, then F08. HMI Reset with both causes present acknowledged both (ack 192); after the causes were gone, HMI Reset cleared both; 5 clean cycles | PASS |
+| T50-T56 | All lamp patterns the same as fat-1: Hand 010010, Tipp idle 010110, Tipp moving 010000, Auto stopped B00110, Auto running 100000, stop pending 1000B0, not home 000010, F09 11000B, new fault 00B01B, acknowledged 001010 / 00101B, E-stop 00B010 / 00B01B. The T56 blink phase is the same, shifted by the start sample | PASS |
+| T70-T73, T66 | Flush 15 s (last sample 14.823 s), no Flush between cycles. Stop during Flush, Start in Tipp and the box mix (T73: 10 boxes, each in its correct lane, no alarms) as on fat-1. HMI strings show '2.4 boxes/min' | PASS |
+
 ## Deviations
 
 - **D1 – Hand couplings (T20; R4.2.1/R4.2.2).** In Hand, a button that pushes a box into the next section also runs the belt that receives it, while held (`FB_HandControl`):
@@ -337,6 +401,7 @@ Actual and Pass/Fail are filled in during the run.
 - **T13b, T13f (2026-11-22, block T1x): recovery after E-stop not verified.** All E-stop requirements were met in both cases. In the recovery step the fresh start was accepted, but no box was sorted within 54 s; a normal recovery takes about 38 s, as in T13a/c/d/e. The cause was not observed: the script did not log the steps in that window. `wAlarmsEver` at the end of the block contains F02 (Load: box stays at the turntable entry), F07 (T10d) and F12 (T13c). After T13f the cell held two boxes, one on the table and one at the turntable entry. Possible explanations, not verified: a second box entered the cell, or a box left over from the E-stop on the feeder/entry joint was carried in. The block was stopped here; T13g and T13h were not run. Reported to the user; nothing fixed.
 
 - **T13g (rerun 2026-11-23): box left on the table after an E-stop in an unload step is not detected (R8.7).** Full step log: `fat-evidence/T13_rerun_log.txt`. The E-stop came 1.1 s into UnloadRight, with the box between the table front and the right lane entry. The table swung back to load (R8.2). No sensor covers that position: `iAtFront`, `iAtRightEntry` and `iAtTurnEntry` were all FALSE. So `bHomePosition` was TRUE, and Reset and Start were accepted although a box was on the table. In the next Load step the new box pushed the unseen box to the front: `iAtFront` TRUE after 1.3 s, Load stopped, and the new box stayed on `iAtTurnEntry`, giving F02. The program reacted safely (F02, everything stops), but R8.7 requires 'not home, Start refused'. The run-1 failures of T13b and T13f fit this mechanism (no box sorted, F02 in `wAlarmsEver`, two boxes in the cell); for T13b this is not proven. T13h was not run. Block T1x stopped; reported to the user; nothing fixed.
+  - **Resolved in stage1-fat-2:** the latch `bTableSuspect` was added. T13d-h and T13g passed on 2026-11-24 (`fat-evidence/fat2_T1_log.txt`); see section "Rerun on stage1-fat-2".
 
 ## Run log
 
@@ -349,3 +414,6 @@ Actual and Pass/Fail are filled in during the run.
 - **Run paused** after T01 at about 20:15 on 2026-11-21, at the user's request. The other blocks are independent and continue in a later session on the same tag stage1-fat-1, after a PLC restart and a scene reset.
 - **2026-11-23:** PLC started by the user at about 20:16, Factory I/O freshly loaded (scene reset), run mode. Rerun of T13b, T13f, T13g, T13h with a full step log from 20:29 to 20:42.
 - **2026-11-23, end:** T4x, T5x, T2x, T3x, T6x, T7x run after the T13 rerun (PLC restarted by the user once in between, at the demo-runtime limit; Factory I/O reconnected). T4.09 rerun with the exits clear before Reset. T67 screenshots taken online at the end. All forces released (mode Hand, no alarm, home). Measurements: lab notebook, entry 2026-11-23.
+- **2026-11-23, after the run:** the user decided to fix T13g. The fix was committed as 73bf2a1 and tagged `stage1-fat-2`. It was built (0 errors), downloaded and made the boot application.
+- **2026-11-23/24:** T01 run from 0 on stage1-fat-2: PASS. Then T1x (T10-T14, T13a-h, T74), ending at 00:08 on 2026-11-24: PASS. The demo runtime then stopped at about 00:58. The script that was waiting on the log never woke up, so no blocks ran overnight.
+- **2026-11-25:** the PLC was started by the user from the tray at about 02:21. Factory I/O was opened, the scene loaded and the Modbus driver connected. CODESYS logged in without a download ('Program unchanged'). From 02:33 to 03:51 the remaining blocks ran as one script: T4x, a T4.09 rerun, T2x, T3x, T5x, T7x. All passed, with no script errors. At the end the cell was in Auto, Idle, no alarms.

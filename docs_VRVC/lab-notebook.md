@@ -725,3 +725,26 @@ refused'. The run-1 failures of T13b and T13f fit the same mechanism.
 
 Margins: every measured step uses about half of its timeout or less
 (13.2 of 25 s, 3.4 of 7 s, 2.4 of 5 s, 3.6 of 7 s, 2.1 of 4 s).
+
+## 2026-11-25  Session 13 – FAT rerun on stage1-fat-2 (T13g fix)
+
+Fix for T13g (R8.7): `FB_ModeManager` now has a latch, `bTableSuspect`. It is set when a cycle stops in a table step (Load, Turn, UnloadLeft, UnloadRight, TurnBack) through an E-stop, a stop fault, or a Tipp step left unfinished. While it is set, the cell is not home, and Start and Home are refused with hints (`FB_HandControl`). It clears in Hand after the table has been at unload with Turn on and a roller running for 3 s, so a hidden box is pushed off the table. Commit 73bf2a1, tag `stage1-fat-2`.
+
+Rerun as the FAT rules require: T01 from 0, then every block touching the changed code (T1x, T2x, T3x, T4x, T5x, T7x). All passed, no new deviation. T13g now gives 'not home, Start refused' and is cleared in Hand. T13h, which was not run on fat-1, passed. One visible behaviour change: after F04 in TurnBack (T4.04) the cell is not home after Reset, which matches the row. Details and evidence: `docs_VRVC/FAT-protocol.md`, section "Rerun on stage1-fat-2", and `docs_VRVC/fat-evidence/fat2_*`.
+
+### Measurements (stage1-fat-2, 1x)
+
+| Quantity | Value | Source |
+|---|---|---|
+| T01 | 100 boxes in 2500 s, 44 tall / 56 short, 0 faults, 0 wrong lanes | fat2 T01 |
+| Cycle time min / avg / max | 24.550 / 24.884 / 25.807 s, `nCycles` 99; 2.4 boxes/min | fat2 T01/T02 |
+| Step max FeedToTurntable / Load / Turn / TurnBack / Unload | 13.001 / 3.390 / 2.385 / 2.391 / 3.684 s | fat2 T01 |
+| Exit sensor longest TRUE (F09 timer) | 1.994 s | fat2 T01 |
+| iHighBox pulse min | 0.769 s | fat2 T01 |
+| F01 / F02 / F03 / F04 / F05 after the force | 24.4 / 6.5 / 4.8 / 3.4 / 6.6 s | fat2 T4x |
+| F07 / F09 / F12 | 0.38 s / 4.2 s / 6.5 s after the cause | fat2 T4x |
+| Flush, last sample in Flush | 14.823 s (T_FLUSH 15 s) | fat2 T71 |
+| Exit belt run-on after Stop | 12.3 s after Idle (T_EXIT_RUNON 13 s from the stop) | fat2 T11 |
+
+Still open for the user: D1, D3, D4, and repeating the forced-input rows with the real panel buttons.
+
