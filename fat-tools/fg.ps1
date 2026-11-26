@@ -8,8 +8,11 @@ public class FG { [DllImport("user32.dll")] public static extern bool SetForegro
 "@
 $p = if ($w -eq 'c') { 'CODESYS' } else { 'Factory IO' }
 $h = (Get-Process -Name $p | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1).MainWindowHandle
-[FG]::keybd_event(0x12,0,0,[UIntPtr]::Zero); [FG]::keybd_event(0x12,0,2,[UIntPtr]::Zero)
-[FG]::ShowWindow($h,3) | Out-Null
-[FG]::SetForegroundWindow($h)
-Start-Sleep -m 300
-[FG]::GetForegroundWindow()
+for ($i = 0; $i -lt 6; $i++) {
+    [FG]::keybd_event(0x12,0,0,[UIntPtr]::Zero); [FG]::keybd_event(0x12,0,2,[UIntPtr]::Zero)
+    [FG]::ShowWindow($h,6) | Out-Null; [FG]::ShowWindow($h,3) | Out-Null   # minimise + maximise beats the foreground lock
+    [FG]::SetForegroundWindow($h) | Out-Null
+    Start-Sleep -m 400
+    if ([FG]::GetForegroundWindow() -eq $h) { break }
+}
+"$([FG]::GetForegroundWindow() -eq $h) $h"
