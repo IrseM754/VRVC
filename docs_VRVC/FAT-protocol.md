@@ -28,6 +28,19 @@ Tag `stage1-fat-2` (commit 73bf2a1) adds the fix for T13g. A latch, `bTableSuspe
 
 Details: section "Rerun on stage1-fat-2" below the test table. Evidence: `fat-evidence/fat2_*`.
 
+### stage1-fat-3 (2026-11-26, in progress)
+
+Decisions of 2026-11-26: D1 accepted with a spec amendment; D3 and D4 implemented. Tag `stage1-fat-3` (commit 1e5d35c).
+
+| | Status |
+|---|---|
+| New rows | T57b (count at the exit, box balance), T68 (F13), T60b (alarm time): PASS |
+| T01 / T02 from 0 | PASS (100 boxes, 0 alarms, 0 wrong lanes, counted at the exits) |
+| T4x | T4.01 not completed: an unprovoked F05 in its 5-cycle check, cause not observed. T4.02-T4.06 not executed (the script could not clear the cell). Open point, see section "Rerun on stage1-fat-3" |
+| Still to run (run B) | T4x in full, T5x, T7x, T1x, T2x, T3x |
+| Deviations | D1 accepted (spec amended); D3 and D4 resolved. No new deviation so far |
+| Real-button rows | replaced by the short checklist `FAT-real-button-checklist.md` (decision 2026-11-26) |
+
 ## Header
 
 | | |
@@ -164,6 +177,7 @@ Requirement IDs are section numbers of the spec plus a running number.
 | R7.16 | F01–F06: Reset clears straight away | T4.01–T4.06 |
 | R7.17 | Times valid at 1x only | – (setup condition, header) |
 | R7.18 | Known limit: pausing Factory I/O shows as F01/F09, not F11 | – (known limit, not tested) |
+| R7.F13 (new, fat-3) | Box count does not match at rest for 3 s; C, yellow, nothing stops; Reset re-syncs the in-count | T68 |
 
 ### Section 8 – Safety
 
@@ -186,9 +200,10 @@ Requirement IDs are section numbers of the spec plus a running number.
 | R9.3 | Yellow steady: Manual or Tipp, or an exit blocked | T51 |
 | R9.4 | Red blinking: new error or E-stop, not reset | T52 |
 | R9.5 | Red steady: error seen, cause still there | T52 |
-| R9.6 | Counter = total sorted, +1 when a box reaches the left or right exit | T57 |
+| R9.6 | Counter = total sorted, +1 when a box reaches the left or right exit | T57, T57b (fat-3) |
+| R9.6a (new, fat-3) | Boxes in (At entry), boxes in cell = in - out on the Overview | T57b, T68 |
 | R9.7 | HMI shows tall and short separately | T57, T66 |
-| R9.8 | Error: ID and text, when it happened, what to do | T60 |
+| R9.8 | Error: ID and text, when it happened, what to do | T60, T60b (fat-3) |
 | R9.9 | Four pages, ISA-101 high-performance style | T67 |
 | R9.10 | Overview: drawing with live sensors, step, mode, running, counters | T66, T67 |
 | R9.11 | Alarms: active errors with text, acknowledged or not, first marked, own Reset button | T61, T62 |
@@ -382,6 +397,36 @@ Same method as stage1-fat-1: scripts drive the cell through the CODESYS online A
 | T50-T56 | All lamp patterns the same as fat-1: Hand 010010, Tipp idle 010110, Tipp moving 010000, Auto stopped B00110, Auto running 100000, stop pending 1000B0, not home 000010, F09 11000B, new fault 00B01B, acknowledged 001010 / 00101B, E-stop 00B010 / 00B01B. The T56 blink phase is the same, shifted by the start sample | PASS |
 | T70-T73, T66 | Flush 15 s (last sample 14.823 s), no Flush between cycles. Stop during Flush, Start in Tipp and the box mix (T73: 10 boxes, each in its correct lane, no alarms) as on fat-1. HMI strings show '2.4 boxes/min' | PASS |
 
+## Rerun on stage1-fat-3
+
+Tag `stage1-fat-3` (commit 1e5d35c) implements the user's decisions of 2026-11-26 on D3 and D4 (D1 accepted without a code change). Changed blocks: `FB_Sequence` (counting), `FB_Faults` (alarm time, F13), `FB_HmiData` (rows, warning text, box balance), `PLC_PRG` (wiring), the four HMI pages, plus the library SysTimeRtc. Built with 0 errors, downloaded and made the boot application on 2026-11-26 about 01:30. Per the run rules: T01 from 0, then every block touching the changed code. Since `FB_Faults` and `FB_Sequence` are used everywhere, that is all blocks (T1x-T7x).
+
+New rows for the decisions:
+
+| ID | Spec ref | Procedure | Expected | Actual | Pass/Fail | Operated by |
+|---|---|---|---|---|---|---|
+| T57b | R9.6, R9.6a | Counters cleared, 5 boxes in Auto. Log the exit-count rise against the unload-step end, the box balance while running, then Stop and read at rest. | Count rises at the exit sensor; counter = total; tall + short = total; at rest boxes in cell = box waiting at At entry; no F13 | Count rose 6.4-6.5 s after each unload-step end (the box reaching the exit sensor), 5 times. While running, boxes in cell between 1 and 2, no F13. HMI string 'In cell 1   (in 6 / out 5)'. After Stop the box in progress was finished: at rest out 6, in 6, in cell 0 with no box at At entry, `bAtRest` TRUE, no F13 after 5 s; `oCounter` 6 = `nTotal` 6 = `nTall` 2 + `nShort` 4 | PASS | script (HMI write) |
+| T68 | R7.F13 (new) | At rest, inject a lost box: write `nIn` + 1. Read alarm, rows, lamps, Start permit; then Reset. | F13 after 3 s; class C (yellow, Start still allowed); row text as spec; Reset clears and re-syncs; no re-latch | F13 3.1 s after the injection. Row 'FIRST  F13   01:42:09   Box count: a box entered but did not reach an exit. Check the lanes and the table, press Reset.' Lamps G blinking, Y on, R off, Start on, Stop on, Reset blinking (B1011B). Banner 'Warning: box count', balance 'In cell 1   (in 7 / out 6)', `bStartAllowed` TRUE. Reset: alarm cleared, `nIn` re-synced to 6, in cell 0; no re-latch within 6 s | PASS | injection |
+| T60b | R9.8 | Raise F07 (forced sensor disagreement) and an E-stop; compare the time in the row with the PC clock. | Row shows ID, hh:mm:ss, text; time = PC clock within a few s | F07: row 'FIRST  F07   01:42:22   Height sensors disagree. ...', PC 01:42:22. E-stop: row '       E-stop   01:42:25   Emergency stop pressed. ...', PC about 01:42:26 (read 1 s after the press). Afterwards Reset, 3 clean cycles | PASS | injection; forced input |
+
+Evidence: `fat-evidence/fat3_D34_log.txt`.
+
+Reruns of the existing rows on stage1-fat-3 (same method as fat-2; run A on 2026-11-26 from 01:38, PLC started at 01:25, Factory I/O at 1x):
+
+| ID | Actual on stage1-fat-3 | Pass/Fail |
+|---|---|---|
+| T01 | From 0 (counters and `wAlarmsEver` cleared, cell cleared in Hand first): 100 boxes in 2517 s, `bRunning` TRUE throughout, `wAlarmsEver` 0. 51 tall to the left lane, 49 short to the right, 0 wrong lanes. `oCounter` 100 = `nTotal` 100 = 51 + 49, each counted at the exit. 100 unload completions seen by the script. Box balance while running 0 to 2 in cell, never F13. Stop finished the box in progress (counted 101 at the exit), Idle at home; at rest in cell 0, no F13 | PASS |
+| T02 | `nCycles` 99; min 24.537 s, avg 24.959 s, max 27.095 s; 2.4 boxes/min | PASS |
+| T4.01 | F01 24.1 s after the force; row 'FIRST  F01   02:28:42   Box did not reach the turntable. ...' (time shown, D3); frozen; Reset; Start refused while not home; cleared in Hand; recovered, 1 box sorted. In the 5-cycle check that followed, after 1 clean box, a spontaneous **F05** (box not past a lane entry within 7 s; `wAlarms` 16#0010) stopped the cell, with nothing forced. The program reacted as the spec requires (class B, frozen, Home refused 'box on a lane entry'). The script's `clear_cell` could not clear a box on the **left** lane entry: it only runs the right roller/belt. So the cell stayed not home | NOT COMPLETED (5-cycle check failed on an unprovoked F05; cause not observed) |
+| T4.02-T4.06 | Not executed. The cell was not home after T4.01 (box on a lane entry), so every fresh Start was refused (correct), and no step under test was reached. The demo runtime stopped at 03:31 during T4.06 | NOT RUN (invalid) |
+| T4.07-T4.13, T5x, T7x | Not reached in run A | NOT RUN |
+
+**Open point from run A: spontaneous F05.** In all earlier runs (T01 with 100 boxes on fat-1 and fat-2, every block test there) and in T01 and T57b on fat-3, F05 never came up without a force. The fat-3 code change touches no output or step logic (`git diff a076e7b 1e5d35c`: only the counting, F13, the time stamp, HMI strings), so a program cause is unlikely. A box jammed at the table/lane transfer in the simulation is the most likely cause, but it was not observed: the script did not log the lane sensors. For run B, the test tool now logs the alarm rows and all lane and exit sensors when a 5-cycle check fails. `clear_cell` also clears a box on either lane entry by running that lane's belt, or at unload the roller feeding it. If F05 comes up again without a force, it is reported as a failure.
+
+Evidence: `fat-evidence/fat3_T01_log.txt`, `fat-evidence/fat3_T4_incomplete_log.txt`, full log `fat-evidence/fat3_runA_full_log.txt`.
+
+Still to run on stage1-fat-3 (run B, `fat-tools/scen_fat3b.py`, needs one or two PLC starts): T4.01-T4.13 again in full, T4.09 separate, T5x, T7x, T1x, T2x, T3x.
+
 ## Deviations
 
 - **D1 – Hand couplings (T20; R4.2.1/R4.2.2).** In Hand, a button that pushes a box into the next section also runs the belt that receives it, while held (`FB_HandControl`):
@@ -391,10 +436,13 @@ Same method as stage1-fat-1: scripts drive the cell through the CODESYS online A
   - Unload at the unload position -> right exit belt too.
   - A Feeder press feeds one box only; press again for the next.
 
-  The spec has one button per actuator. Reason: a one-button mouse HMI cannot hold two buttons for a hand-over. All interlocks in `FB_Outputs` still apply to the coupled outputs (T3x). For the user to decide.
+  The spec has one button per actuator. Reason: a one-button mouse HMI cannot hold two buttons for a hand-over. All interlocks in `FB_Outputs` still apply to the coupled outputs (T3x).
+  - **Decision 2026-11-26 (user): accepted, the spec is amended.** No code change. Proposed spec wording: `spec-change-notes.md`, section 1.
 
-- **D3 – Alarm rows without the time of occurrence (T60; R9.8).** The spec asks the HMI to show, for an error, 'the error ID and text from section 7, when it happened and what to do'. The rows (`fbHmi.aRow`) show FIRST, the ID, the text including what to do, and '[acknowledged]', but no time. For the user to decide.
-- **D4 – Counter counts at unload-step completion (T57; R9.6).** The spec: the counter 'adds one each time a box reaches the left or right exit'. `FB_Sequence` adds one when the unload step completes (the box has left the table onto the lane entry), not at the exit sensor. Counts were equal in T01 (100 = 100) and T73; they differ only while a box is on a lane, or if a box is lost on the lane. For the user to decide.
+- **D3 – Alarm rows without the time of occurrence (T60; R9.8).** The spec asks the HMI to show, for an error, 'the error ID and text from section 7, when it happened and what to do'. The rows (`fbHmi.aRow`) show FIRST, the ID, the text including what to do, and '[acknowledged]', but no time.
+  - **Decision 2026-11-26 (user): add the time. Implemented in `stage1-fat-3`.** Each row now shows the local time the alarm came in (`hh:mm:ss`, PLC clock via SysTimeRtc) after the ID. Verified in T60b.
+- **D4 – Counter counts at unload-step completion (T57; R9.6).** The spec: the counter 'adds one each time a box reaches the left or right exit'. `FB_Sequence` adds one when the unload step completes (the box has left the table onto the lane entry), not at the exit sensor. Counts were equal in T01 (100 = 100) and T73; they differ only while a box is on a lane, or if a box is lost on the lane.
+  - **Decision 2026-11-26 (user): count at the exit and add an in/out check. Implemented in `stage1-fat-3`.** `nTotal`/`nTall`/`nShort` and the counter output now add one on the rising edge of At left exit / At right exit. A second count, `nIn`, adds one on the rising edge of At entry. The Overview shows the box balance (boxes in cell = in - out). New warning F13 (class C, nothing stops) when the cell is at rest and the balance does not match. Verified in T57b and T68. Spec wording: `spec-change-notes.md`, section 3.
 
 ## Failures
 
@@ -417,3 +465,5 @@ Same method as stage1-fat-1: scripts drive the cell through the CODESYS online A
 - **2026-11-23, after the run:** the user decided to fix T13g. The fix was committed as 73bf2a1 and tagged `stage1-fat-2`. It was built (0 errors), downloaded and made the boot application.
 - **2026-11-23/24:** T01 run from 0 on stage1-fat-2: PASS. Then T1x (T10-T14, T13a-h, T74), ending at 00:08 on 2026-11-24: PASS. The demo runtime then stopped at about 00:58. The script that was waiting on the log never woke up, so no blocks ran overnight.
 - **2026-11-25:** the PLC was started by the user from the tray at about 02:21. Factory I/O was opened, the scene loaded and the Modbus driver connected. CODESYS logged in without a download ('Program unchanged'). From 02:33 to 03:51 the remaining blocks ran as one script: T4x, a T4.09 rerun, T2x, T3x, T5x, T7x. All passed, with no script errors. At the end the cell was in Auto, Idle, no alarms.
+- **2026-11-26:** the user decided D1 (accept), D3 (add time) and D4 (exit count + in/out check). Implemented as commit 1e5d35c, tag `stage1-fat-3`: built with 0 errors, downloaded, boot application. The PLC was found running since 01:25 (start not by this session).
+- **2026-11-26, run A** (`scen_fat3a.py`) from 01:38. The D3/D4 rows T57b, T68 and T60b passed. T01 from 0 passed (01:44-02:27). T4x: T4.01 not completed (unprovoked F05 in the 5-cycle check). T4.02-T4.06 not executed because the cell could not be cleared by the script. The demo runtime stopped at 03:31 and the script ended with 'Not logged in'. The Factory I/O scene was reset afterwards. Test tool improved (`clear_cell` for both lane entries, diagnostics on a failed 5-cycle check). The remaining blocks go to run B.

@@ -748,3 +748,33 @@ Rerun as the FAT rules require: T01 from 0, then every block touching the change
 
 Still open for the user: D1, D3, D4, and repeating the forced-input rows with the real panel buttons.
 
+
+## 2026-11-26  Session 14 – D3/D4 implemented, FAT stage1-fat-3 (run A)
+
+User decisions on the FAT deviations: D1 Hand couplings accepted, spec to be amended (`spec-change-notes.md`). D3: show the time in the alarm rows. D4: count at the exits, plus an in-count at At entry and a check.
+
+Implementation (commit 1e5d35c, tag `stage1-fat-3`):
+- `FB_Faults`: new method `Clock()` (SysTimeRtc, local time `hh:mm:ss`), `aTime[0..13]` stamped on the rising edge of each alarm and on the E-stop latch.
+- New warning F13 (bit 12, class C): `bCountMismatch` for 3 s; Reset clears it and re-syncs the in-count.
+- `FB_Sequence`: `nTotal`/`nTall`/`nShort` count on the rising edge of the exit sensors, `nIn` on At entry, `nInCell` = in - out. `bAtRest` = Auto, stopped in Idle at load, all outputs off, no box on any sensor except At entry. `bCountMismatch` = at rest and in cell <> box at At entry.
+- `FB_HmiData` and the pages: rows show the time; the warning banner names the warning; the Overview shows 'In cell N   (in X / out Y)'.
+- Library SysTimeRtc 3.5.22.0 added. Compile pitfalls: `s` is a reserved identifier; the calls must be qualified (`SysTimeRtc.`); the parameters are VAR_IN_OUT (pass variables, not ADR).
+
+Run A (01:38-03:31): T57b, T68 and T60b passed. T01 from 0 passed. T4x was cut short by an unprovoked F05 and a gap in the test script (`clear_cell` could not clear the left lane entry), then by the 2 h demo limit. Script fixed; run B prepared (`fat-tools/scen_fat3b.py`).
+
+### Measurements (stage1-fat-3, 1x)
+
+| Quantity | Value | Source |
+|---|---|---|
+| T01 | 100 boxes in 2517 s, 51 tall / 49 short, 0 alarms, 0 wrong lanes | fat3 T01 |
+| Cycle time min / avg / max | 24.537 / 24.959 / 27.095 s, `nCycles` 99; 2.4 boxes/min | fat3 T01/T02 |
+| Step max F01 / F02 / F03 / F04 / F05 timers | 14.348 / 3.524 / 2.403 / 2.754 / 4.393 s | fat3 T01 `tMaxF0x` |
+| Exit sensor longest TRUE (F09 timer) | 2.063 s | fat3 T01 |
+| iHighBox pulse min | 0.770 s | fat3 T01 |
+| Exit count after the unload-step end | 6.4-6.5 s (5 boxes) | T57b |
+| Boxes in cell while running | 0-2 | T01, T57b |
+| F13 after the injected mismatch | 3.1 s (T_F13 3 s) | T68 |
+| Alarm time vs PC clock | F07: same second; E-stop: within 1 s | T60b |
+| F01 after the force | 24.1 s | fat3 T4.01 |
+
+Note on F05: in T01 the F05 timer reached at most 4.393 s of 7 s, against 3.684 s on fat-2. One unload on fat-3 was slower than any earlier one, so the table/lane transfer has occasional slow passes in the simulation. Together with the unprovoked F05 in T4.01, this is worth watching in run B. The new diagnostics on a failed 5-cycle check will show which lane entry is involved.

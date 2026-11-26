@@ -1,0 +1,155 @@
+ 355.74 ##### BLOCK scen_T01c.py
+ 355.79 === stage1-fat-3 T01 precondition: empty cell
+ 355.95 after PLC restart | mode=Auto  state=Idle  home=TRUE  PLC_PRG.fbModes.bTableSuspect=FALSE  alarms=WORD#0  estop=FALSE  ever=WORD#0  n=UINT#9  FIO.iFioRunning=TRUE  FIO.iAtEntry=FALSE  FIO.iAtTurnEntry=FALSE  front=FALSE  atload=TRUE
+ 356.18 rows []
+ 356.19 force FIO.iAuto := TRUE
+ 356.51 force FIO.iReset := TRUE
+ 357.14 unforce FIO.iReset
+ 357.67 force FIO.iReset := TRUE
+ 358.31 unforce FIO.iReset
+ 358.85 unforce FIO.iAuto
+ 358.86 write PLC_PRG.bHmiTipp := FALSE
+ 359.03 ok mode == Hand after 0.2s
+ 360.59 write PLC_PRG.fbHand.bHmiLoad := TRUE
+ 376.67 write PLC_PRG.fbHand.bHmiLoad := FALSE
+ 376.67 hold bHmiLoad 16.1s timeout
+ 377.36 cell cleared | mode=Hand  state=Idle  turn=FALSE  atload=TRUE  atunl=FALSE  front=FALSE  FIO.iAtTurnEntry=FALSE  home=TRUE  PLC_PRG.fbModes.bTableSuspect=FALSE  homemsg=''
+ 377.39 force FIO.iAuto := TRUE
+ 377.41 force FIO.iReset := TRUE
+ 378.04 unforce FIO.iReset
+ 378.76 precondition | mode=Auto  alarms=WORD#0  home=TRUE  PLC_PRG.fbModes.bTableSuspect=FALSE  FIO.iAtEntry=FALSE  FIO.iAtTurnEntry=FALSE  front=FALSE  atload=TRUE
+ 379.20 === T01 / T02 endurance
+ 379.42 pre | mode=Auto  state=Idle  alarms=WORD#0  FIO.iAuto=TRUE  FIO.iEmergencyStop=TRUE  FIO.iStop=TRUE  FIO.iFioRunning=TRUE  home=TRUE
+ 379.42 force FIO.iAuto := TRUE
+ 379.76 write PLC_PRG.bHmiTipp := FALSE
+ 379.96 ok mode == Auto after 0.2s
+ 379.97 force FIO.iReset := TRUE
+ 380.60 unforce FIO.iReset
+ 381.12 force FIO.iReset := TRUE
+ 381.75 unforce FIO.iReset
+ 382.28 write PLC_PRG.bHmiResetCounters := TRUE
+ 382.70 write PLC_PRG.bHmiResetCounters := FALSE
+ 382.72 write PLC_PRG.fbFaults.bClearEver := TRUE
+ 383.44 ready | mode=Auto  state=Idle  rm='IDLE'  run=FALSE  rec=FALSE  alarms=WORD#0  ever=WORD#0  home=TRUE  n=UINT#0
+ 383.45 force FIO.iStart := TRUE
+ 384.08 unforce FIO.iStart
+ 421.07 box 1: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+ 445.53 box 2: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+ 470.26 box 3: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+ 494.73 box 4: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+ 520.25 box 5: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+ 544.65 box 6: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+ 569.11 box 7: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+ 593.48 box 8: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+ 617.98 box 9: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+ 644.85 box 10: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+ 669.52 box 11: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+ 695.06 box 12: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+ 720.35 box 13: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+ 745.88 box 14: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+ 771.39 box 15: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+ 795.76 box 16: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+ 820.24 box 17: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+ 845.77 box 18: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+ 871.29 box 19: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+ 895.63 box 20: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+ 921.70 box 21: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+ 945.71 box 22: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+ 970.40 box 23: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+ 995.02 box 24: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+1020.58 box 25: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+1045.34 box 26: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+1071.35 box 27: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+1095.19 box 28: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+1120.58 box 29: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+1145.51 box 30: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+1170.31 box 31: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+1195.36 box 32: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+1220.17 box 33: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+1246.04 box 34: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+1269.85 box 35: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+1294.99 box 36: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+1320.19 box 37: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+1344.79 box 38: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+1369.18 box 39: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+1394.05 box 40: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+1418.65 box 41: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+1443.76 box 42: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+1468.18 box 43: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+1494.19 box 44: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+1519.89 box 45: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+1545.43 box 46: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+1570.02 box 47: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+1594.64 box 48: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+1619.24 box 49: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+1643.80 box 50: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+1668.33 box 51: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+1693.23 box 52: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+1718.76 box 53: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+1744.57 box 54: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+1769.81 box 55: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+1794.34 box 56: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+1819.38 box 57: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+1844.58 box 58: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+1869.19 box 59: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+1894.69 box 60: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+1919.90 box 61: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+1944.44 box 62: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+1969.38 box 63: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+1994.24 box 64: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+2019.64 box 65: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+2044.84 box 66: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+2069.58 box 67: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+2095.53 box 68: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+2120.03 box 69: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+2144.99 box 70: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+2170.17 box 71: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+2195.05 box 72: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+2219.32 box 73: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+2244.27 box 74: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+2268.89 box 75: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+2294.21 box 76: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+2318.77 box 77: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+2344.43 box 78: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+2369.06 box 79: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+2394.51 box 80: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+2419.31 box 81: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+2444.89 box 82: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+2468.98 box 83: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+2494.02 box 84: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+2518.99 box 85: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+2543.56 box 86: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+2567.90 box 87: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+2592.37 box 88: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+2617.63 box 89: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+2642.46 box 90: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+2667.64 box 91: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+2692.17 box 92: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+2717.01 box 93: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+2742.60 box 94: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+2767.39 box 95: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+2792.41 box 96: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+2817.28 box 97: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+2843.03 box 98: UnloadRight  bTall=FALSE bTallF06=FALSE  ok
+2867.74 box 99: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+2892.42 box 100: UnloadLeft  bTall=TRUE bTallF06=TRUE  ok
+2901.79 T01 end after 2517 s | mode=Auto  rm='RUN'  run=TRUE  rec=FALSE  n=UINT#100  nt=UINT#51  ns=UINT#49  ever=WORD#0  alarms=WORD#0  FIO.oCounter=WORD#100
+2901.97 T02 | PLC_PRG.fbHmi.sCycle1='Last 24.8 s   Min 24.5 s'  PLC_PRG.fbHmi.sCycle2='Avg 25.0 s   Max 27.1 s'  PLC_PRG.fbHmi.sCycle3='2.4 boxes/min   n = 99'  PLC_PRG.fbSeq.tCycleMin=TIME#24s537ms  PLC_PRG.fbSeq.tCycleAvg=TIME#24s959ms  PLC_PRG.fbSeq.tCycleMax=TIME#27s95ms  PLC_PRG.fbSeq.tCycleLast=TIME#24s845ms  PLC_PRG.fbSeq.nCycles=UDINT#99
+2902.19 tmax | PLC_PRG.fbFaults.tMaxF01=TIME#14s348ms  PLC_PRG.fbFaults.tMaxF02=TIME#3s524ms  PLC_PRG.fbFaults.tMaxF03=TIME#2s403ms  PLC_PRG.fbFaults.tMaxF04=TIME#2s754ms  PLC_PRG.fbFaults.tMaxF05=TIME#4s393ms  PLC_PRG.fbFaults.tMaxF07=TIME#41ms  PLC_PRG.fbFaults.tMaxF09=TIME#2s63ms  PLC_PRG.fbFaults.tMinHighPulse=TIME#770ms  PLC_PRG.fbFaults.tHighPulse=TIME#1s687ms
+2902.45 T01 RESULT: okrun=True boxes=100 left=51 right=49 mismatches=0
+2905.99 lamps while running G Y R St Sp Rs = 100000
+2906.00 force FIO.iStop := FALSE
+2906.64 unforce FIO.iStop
+2907.04 stop: state FeedToTurntable  (alarms=WORD#0)
+2911.05 stop: state Load  (alarms=WORD#0)
+2914.17 stop: state Turn  (alarms=WORD#0)
+2916.90 stop: state UnloadLeft  (alarms=WORD#0)
+2919.99 stop: state TurnBack  (alarms=WORD#0)
+2922.30 stop: state Idle  (alarms=WORD#0)
+2922.93 stopped | mode=Auto  state=Idle  rm='IDLE'  run=FALSE  n=UINT#100  ever=WORD#0  alarms=WORD#0  home=TRUE
+2922.93 T01 box balance while running: nInCell min 0 max 2
+2923.12 T01 counts | n=UINT#100  nt=UINT#51  ns=UINT#49  FIO.oCounter=WORD#100  PLC_PRG.fbSeq.nIn=UINT#101  PLC_PRG.fbSeq.nInCell=INT#1  FIO.iAtEntry=FALSE  PLC_PRG.fbHmi.sBoxBalance='In cell 1   (in 101 / out 100)'
+2923.32 T01 unload completions seen by the script: 100, exit count n: UINT#100
+2940.43 T01 at rest +5 s | PLC_PRG.fbSeq.bAtRest=TRUE  PLC_PRG.fbSeq.nInCell=INT#0  FIO.iAtEntry=FALSE  PLC_PRG.fbSeq.bCountMismatch=FALSE  alarms=WORD#0  ever=WORD#0  n=UINT#101  FIO.oCounter=WORD#101
+2940.64 T01 F13 at rest: False
+2940.64 ##### BLOCK scen_T01c.py DONE
