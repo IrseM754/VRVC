@@ -49,6 +49,7 @@ Decisions of 2026-11-26: D1 accepted with a spec amendment; D3 and D4 implemente
 | Date | 2026-11-21 |
 | Tested tag | `stage1-fat-1` (commit 182bc16) |
 | Spec | `docs_VRVC/Functional Specification – Sorting by Height (Advanced).pdf`, 13 pages, PDF export of 2026-11-21 16:09 UTC (the content's last change is not recorded in the file; it already contains the 19 Nov 2026 throughput note and the start flush). SHA-256 2f1928193d8f…a66cbd. Committed as 578f3b1. |
+| Spec Rev B | `docs_VRVC/Functional Specification – Sorting by Height (Advanced) rev B.pdf`, 9 pages, built 2026-11-26 from `docs_VRVC/functional-spec.md` by `docs_VRVC/build-spec-pdf.py` (reproducible). Contains D1 (4.2 hand-over coupling), D3 (9, alarm time hh:mm:ss from the PLC clock), D4 (R9.6a box balance, F13 row and alarm text, option b) and R8.7a. Applies from `stage1-fat-4`. SHA-256 d748e62e965ad13610b01993ec3c110d97afa48e80de9960d17cdc790ce70462. Not yet reviewed by the project owner. |
 | Tester | Claude Code (AI assistant), on behalf of the project owner. Tests are run by scripts through the CODESYS online API (read, write, force, release), logged with time stamps. |
 | PLC | CODESYS V3.5 SP22 Patch 3, CODESYS Control Win V3 x64 (demo runtime, stops after about 2 h; restarted immediately before T01) |
 | Simulation | Factory I/O v2.5.10 Ultimate Edition, scene Sorting by Height (Advanced), Modbus TCP client -> 192.168.56.1:502 |
