@@ -97,7 +97,7 @@ force("FIO.iAtUnload", "FALSE"); wait_bit(3, 9)
 unforce("FIO.iAuto"); wait(0.4); snap("T27 Manual after F03", "mode state rm run rec alarms")
 unforce("FIO.iAtUnload"); wait(0.5)
 force("FIO.iAuto", "TRUE"); wait(0.3); reset(); start(); snap("T27 Start while not home", "mode run home")
-clear_cell(); fresh_start(); n0 = num("n"); okb = waitfor("n", str(n0 + 1), 45)
+clear_cell(); fresh_start(); n0 = num("n"); okb = waitfor("n", str(n0 + 1), 70)   # fat-3: first box reaches the exit ~43 s after Start
 log("T27 fresh cycle sorted a box: %s" % okb)
 stop_cell()
 snap("end", "mode state run n ever alarms")
