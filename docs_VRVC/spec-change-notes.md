@@ -52,7 +52,9 @@ right exit. This is implemented since `stage1-fat-3`.
 
 **New fault F13 in section 7 (class C, warning):**
 
-> | F13 | Box count does not match | Cell at rest (Auto, stopped in Idle, table at load, all conveyors off, no box on any sensor except a box waiting at At entry) and *boxes in cell* differs from the box waiting at At entry for 3 s | C (warning, nothing stops) | Reset (sets the in-count to match) |
+> | F13 | Box count does not match | Cell at rest (Auto, stopped in Idle, table at load, all conveyors off, no box on any sensor except a box waiting at At entry) and *boxes in cell* is **greater** than the box waiting at At entry (a box is missing) for 3 s | C (warning, nothing stops) | Reset (sets the in-count to match) |
+>
+> If *boxes in cell* is smaller than expected at rest (a box written off by an F13 Reset has reached an exit after all), the in-count is corrected without a warning. (Decision 2026-11-26, option b; tag `stage1-fat-4`.)
 
 **Alarm text for section 9:**
 

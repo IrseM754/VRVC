@@ -26,7 +26,7 @@ VAR_OUTPUT
     nShort      : UINT;      // ... at the right exit (short lane)
     nIn         : UINT;      // boxes in: +1 when a box reaches At entry (feeder -> entry conveyor)
     nInCell     : INT;       // nIn - nTotal: boxes between At entry and the exits
-    bCountMismatch : BOOL;   // cell at rest but nInCell <> boxes visible at At entry (-> F13 in FB_Faults)
+    bCountMismatch : BOOL;   // cell at rest and nInCell > boxes visible at At entry: a box is missing (-> F13 in FB_Faults)
     bCycleCleared : BOOL;    // TRUE in the scan ClearCycle ran (FB_Faults clears its own cycle records)
     // Cycle time, box to box: from one unload completion to the next, in an
     // uninterrupted Auto run (a stop, a flush or Tipp starts a new measurement)
@@ -325,6 +325,9 @@ END_IF
 // otherwise bCountMismatch -> F13 warning in FB_Faults (a box entered but did not
 // reach an exit: lost, removed by hand, or still lying between two sensors).
 // Reset of F13 (bCountResync) sets the in-count to match.
+// stage1-fat-4 (user decision 2026-11-26, option b): only MISSING boxes raise F13
+// (nInCell > expected). A negative balance means a box that was written off by an
+// F13 Reset has reached an exit after all; it is re-synced silently at rest.
 rtAtEntry(CLK := FIO.iAtEntry);
 rtLeftExit(CLK := FIO.iAtLeftExit);
 rtRightExit(CLK := FIO.iAtRightExit);
@@ -349,7 +352,11 @@ bAtRest := eMode = E_Mode.Auto AND NOT bRunning AND eState = E_State.Idle AND FI
                     OR FIO.oLoad OR FIO.oUnload OR FIO.oTurn)
            AND NOT (FIO.iLowBox OR FIO.iHighBox OR FIO.iAtTurnEntry OR FIO.iAtFront
                     OR FIO.iAtLeftEntry OR FIO.iAtRightEntry OR FIO.iAtLeftExit OR FIO.iAtRightExit);
-bCountMismatch := bAtRest AND nInCell <> nExpect;
+IF bAtRest AND nInCell < nExpect THEN
+    nIn     := INT_TO_UINT(UINT_TO_INT(nTotal) + nExpect);   // silent re-sync (fat-4)
+    nInCell := nExpect;
+END_IF
+bCountMismatch := bAtRest AND nInCell > nExpect;
 
 IF bResetCounters THEN
     nTotal     := 0;

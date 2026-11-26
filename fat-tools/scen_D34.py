@@ -49,6 +49,14 @@ while time.time() - t < 6:
     if num("alarms") & 0x1000: rel = True
     time.sleep(0.2)
 log("RESULT T68: F13 latched %s, re-latched within 6 s after Reset %s, alarms now %s" % (okf, rel, rd("alarms")))
+# ---- T68b: negative balance re-synced silently (stage1-fat-4, option b) -----------
+log("=== T68b negative balance (a written-off box reaches the exit later): no F13, silent re-sync")
+nin = num(SQ + "nIn"); write(SQ + "nIn", str(nin - 1)); t = time.time(); rel = False
+while time.time() - t < 6:
+    if num("alarms") & 0x1000: rel = True
+    time.sleep(0.2)
+snap("T68b after 6 s", "alarms " + SQ + "nIn " + SQ + "nInCell n FIO.iAtEntry " + SQ + "bAtRest PLC_PRG.fbHmi.sBoxBalance")
+log("RESULT T68b: F13 raised %s (expected False), in cell == staged box %s" % (rel, num(SQ + "nInCell") == (1 if b("FIO.iAtEntry") else 0)))
 # ---- T60b: alarm time in the rows (D3) -------------------------------------------
 log("=== T60b alarm rows with time (D3)")
 force("FIO.iLowBox", "FALSE"); force("FIO.iHighBox", "TRUE"); okf = wait_bit(7, 3); pc = time.strftime("%H:%M:%S")

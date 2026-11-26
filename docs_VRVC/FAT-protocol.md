@@ -466,6 +466,9 @@ Evidence: `fat3_T4_log.txt`, `fat3_T409_log.txt`, `fat3_T5_log.txt`, `fat3_T7_lo
    - c) after Hand, run the exit belts for the run-on time before the rest check.
 
    My recommendation: b), with c) as a refinement. Not changed yet; it would need a new tag and a rerun.
+   - **Decision 2026-11-26 (user): b), then run C.** Implemented in `FB_Sequence` (F13 only for missing boxes; a negative balance is re-synced silently at rest). New row T68b. Tag `stage1-fat-4` once built and downloaded.
+   - Run C (`fat-tools/scen_fat4.py`): D3/D4 rows incl. T68b, the yellow check, T01 from 0, T1x, T4x.
+   - Scope: the change only feeds F13 and drives no output, so the fat-3 results of T2x, T3x, T5x and T7x stand (as T57/T60 stood on fat-2).
 3. **Yellow lamp at 'E-stop released, not reset'** (T52/T56): probably an F13 warning at that moment; to be confirmed with a targeted check.
 4. **Reruns still needed:** T13b-T13h; the recovery part of T4.02, T4.04 (F05) and T4.12.
 
