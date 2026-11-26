@@ -1,0 +1,35 @@
+ 370.75 ##### BLOCK scen_yellow.py
+ 370.76 === T52b yellow lamp at 'E-stop released, not reset' (open point from run B)
+ 370.78 unforce FIO.iAuto
+ 370.79 write PLC_PRG.bHmiTipp := FALSE
+ 370.95 ok mode == Hand after 0.2s
+ 372.53 write PLC_PRG.fbHand.bHmiLoad := TRUE
+ 388.62 write PLC_PRG.fbHand.bHmiLoad := FALSE
+ 388.62 hold bHmiLoad 16.1s timeout
+ 389.54 write PLC_PRG.fbHand.bHmiLeftConv := TRUE
+ 389.56 write PLC_PRG.fbHand.bHmiRightConv := TRUE
+ 399.59 write PLC_PRG.fbHand.bHmiLeftConv := FALSE
+ 399.61 write PLC_PRG.fbHand.bHmiRightConv := FALSE
+ 399.61 lanes cleared (both exit belts 10 s)
+ 399.77 cell cleared | mode=Hand  state=Idle  turn=FALSE  atload=TRUE  atunl=FALSE  front=FALSE  FIO.iAtTurnEntry=FALSE  FIO.iAtLeftEntry=FALSE  FIO.iAtRightEntry=FALSE  home=TRUE  PLC_PRG.fbModes.bTableSuspect=FALSE  homemsg=''
+ 399.78 force FIO.iAuto := TRUE
+ 399.79 force FIO.iReset := TRUE
+ 400.42 unforce FIO.iReset
+ 406.14 at rest before | mode=Auto  alarms=WORD#0  PLC_PRG.fbSeq.bAtRest=TRUE  PLC_PRG.fbSeq.nInCell=INT#0  FIO.iAtEntry=FALSE
+ 409.61 lamps at rest = B00110
+ 409.61 force FIO.iEmergencyStop := FALSE
+ 413.60 E-stop pressed lamps = 00B010
+ 413.61 unforce FIO.iEmergencyStop
+ 414.52 +0.0 s after release: alarms WORD#0 mode E_Mode.Auto bAtRest TRUE nInCell INT#0 lamps 000010
+ 416.09 +1.4 s after release: alarms WORD#0 mode E_Mode.Auto bAtRest TRUE nInCell INT#0 lamps 001011
+ 417.65 +3.0 s after release: alarms WORD#0 mode E_Mode.Auto bAtRest TRUE nInCell INT#0 lamps 000010
+ 419.21 +4.5 s after release: alarms WORD#0 mode E_Mode.Auto bAtRest TRUE nInCell INT#0 lamps 001011
+ 420.77 +6.1 s after release: alarms WORD#0 mode E_Mode.Auto bAtRest TRUE nInCell INT#0 lamps 000010
+ 422.34 +7.7 s after release: alarms WORD#0 mode E_Mode.Auto bAtRest TRUE nInCell INT#0 lamps 001011
+ 423.87 +9.2 s after release: alarms WORD#0 mode E_Mode.Auto bAtRest TRUE nInCell INT#0 lamps 000010
+ 425.41 +10.8 s after release: alarms WORD#0 mode E_Mode.Auto bAtRest TRUE nInCell INT#0 lamps 001011
+ 426.35 rows ["'       E-stop   20:26:11   Emergency stop pressed. Release it, check the cell, press Reset.'"]
+ 426.36 force FIO.iReset := TRUE
+ 426.98 unforce FIO.iReset
+ 428.22 after Reset | mode=Auto  alarms=WORD#0  estop=FALSE
+ 428.22 ##### BLOCK scen_yellow.py DONE

@@ -789,3 +789,13 @@ Note on F05: in T01 the F05 timer reached at most 4.393 s of 7 s, against 3.684 
   - A second unprovoked F05 (UnloadRight, box between the table front and the lane entry).
   - F13 comes up after every Hand clearing that leaves a box mid-lane. After a Reset re-sync, it can come back once that box reaches the exit, so a fix is proposed.
   - Yellow lamp on at 'E-stop released, not reset', probably F13.
+
+### Run C on stage1-fat-4 (2026-11-26, about 19:06-21:11)
+
+- F13 option b: only missing boxes (in cell > expected) raise F13; a negative balance at rest is re-synced silently. T68b confirms it (no F13, balance back to the staged box).
+- T57b on fat-4: exit count 5.4-6.7 s after the unload-step end; boxes in cell 0-2.
+- T52b: after an E-stop at rest with a balanced count, the yellow lamp stays off. Run B's yellow was a real F13, so that open point is closed.
+- T1x passed up to T13e; T11 again 12.6 s.
+- T13f: a box stuck on the right lane entry; the right exit belt and Unload could not move it. Same place as both unprovoked F05, so this looks like a simulation jam at the table/right-lane transfer. To check in Factory I/O at the next start.
+- Tooling: `clear_cell` now also clears both lane entries and runs both exit belts 10 s; `fg.ps1` retries focus; `download_boot.py` and `build_compile.py` split build and download.
+

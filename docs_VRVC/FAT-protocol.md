@@ -457,6 +457,27 @@ The built-in scene was then reloaded fresh (driver mapping unchanged). As a setu
 
 Evidence: `fat3_T4_log.txt`, `fat3_T409_log.txt`, `fat3_T5_log.txt`, `fat3_T7_log.txt`, `fat3_T2_log.txt`, `fat3_T3_log.txt`, `fat3_T1_partial_log.txt`, full log `fat3_runB_full_log.txt`.
 
+## Rerun on stage1-fat-4
+
+Change: F13 option b (commit 5f9bd81, tag `stage1-fat-4` on dbc0e25). Built with 0 errors, downloaded, boot application. Run C (`fat-tools/scen_fat4.py`) from 2026-11-26 about 19:06 until the demo runtime stopped it at 21:11.
+
+| Test | Result on stage1-fat-4 | Verdict |
+|---|---|---|
+| T57b | Exit count 5.4-6.7 s after the unload-step end; boxes in cell 0-2 while running; no F13 while running; counter = total = tall + short | PASS |
+| T68 | F13 latched after the injected mismatch; not re-latched within 6 s after Reset | PASS |
+| T68b (new) | Negative balance at rest (in-count written one below): no F13 within 6 s, balance re-synced silently to the staged box | PASS |
+| D3/D4 block | 3 clean cycles afterwards | PASS |
+| T52b (open point 3) | E-stop at rest with a balanced count, released, not reset: alarms 0, yellow lamp stays off for 4.5 s (red and Reset lamps blink). Run B's yellow was a genuine F13 from the Hand clearing | PASS, resolved |
+| T14, T10a-f, T74, T11, T12, T13a | As fat-3. T11: exit belts off 12.6 s after Idle | PASS |
+| T13b, T13d, T13e | E-stop rows, outputs 0000000, latch and refusals as fat-2; recovery sorted a box | PASS |
+| T13c | E-stop row and refusals PASS. Recovery flush gave F12, as on fat-2 (box on the feeder/entry joint) | PASS (as fat-2) |
+| T13f | E-stop, outputs, latch, Start and Home refusals PASS. Recovery not verified: a box stayed on the right lane entry and neither the right exit belt nor Unload moved it ('Home refused: box on a lane entry') | NOT VERIFIED |
+| T13g, T13h, T01, T4x | Not run (demo runtime stopped at 21:11) | NOT RUN |
+
+Evidence: `fat4_D34_log.txt`, `fat4_yellow_log.txt`, `fat4_T1_partial_log.txt`, full log `fat4_runC_full_log.txt`.
+
+**Note on T13f and F05.** The box stuck on the right lane entry with the exit belt running points to a jam in the simulation at the table/right-lane transfer. This is the same place as both unprovoked F05 (open point 1), so open point 1 now leans further toward a simulation cause, though still not proven. It needs a look at the scene in Factory I/O and a fresh scene reload before the next run.
+
 ### Open points on stage1-fat-3 (for the user)
 
 1. **Unprovoked F05, twice** (run A in T4.01, run B in T4.04 UnloadRight). None on fat-1/fat-2. The fat-3 code adds no output or step logic and no per-scan load (`Clock()` runs only when an alarm latches), so a program cause is unlikely. The likely cause is a box catching at the table/lane transfer in the simulation, but this is **not proven**. Suggested next step: a 100-box T01 with a fast trace of the unload steps (time to lane entry per box). If it repeats, raise T_F05 or report it as a failure.
@@ -470,7 +491,9 @@ Evidence: `fat3_T4_log.txt`, `fat3_T409_log.txt`, `fat3_T5_log.txt`, `fat3_T7_lo
    - Run C (`fat-tools/scen_fat4.py`): D3/D4 rows incl. T68b, the yellow check, T01 from 0, T1x, T4x.
    - Scope: the change only feeds F13 and drives no output, so the fat-3 results of T2x, T3x, T5x and T7x stand (as T57/T60 stood on fat-2).
 3. **Yellow lamp at 'E-stop released, not reset'** (T52/T56): probably an F13 warning at that moment; to be confirmed with a targeted check.
+   - **Resolved on stage1-fat-4 (T52b):** with a balanced count the yellow lamp stays off; run B's yellow was a genuine F13.
 4. **Reruns still needed:** T13b-T13h; the recovery part of T4.02, T4.04 (F05) and T4.12.
+   - After run C (stage1-fat-4): still open are T13f recovery, T13g, T13h, T01 from 0 and T4x.
 
 ## Deviations
 
@@ -513,3 +536,5 @@ Evidence: `fat3_T4_log.txt`, `fat3_T409_log.txt`, `fat3_T5_log.txt`, `fat3_T7_lo
 - **2026-11-26:** the user decided D1 (accept), D3 (add time) and D4 (exit count + in/out check). Implemented as commit 1e5d35c, tag `stage1-fat-3`: built with 0 errors, downloaded, boot application. The PLC was found running since 01:25 (start not by this session).
 - **2026-11-26, run A** (`scen_fat3a.py`) from 01:38. The D3/D4 rows T57b, T68 and T60b passed. T01 from 0 passed (01:44-02:27). T4x: T4.01 not completed (unprovoked F05 in the 5-cycle check). T4.02-T4.06 not executed because the cell could not be cleared by the script. The demo runtime stopped at 03:31 and the script ended with 'Not logged in'. The Factory I/O scene was reset afterwards. Test tool improved (`clear_cell` for both lane entries, diagnostics on a failed 5-cycle check). The remaining blocks go to run B.
 - **2026-11-26, run B.** The user started the PLC at 16:28. Two false starts followed: the F01 provocation let a box straddle the table, and the scene reset left the jam in place. The built-in scene was reloaded and T4.01's provocation changed. The valid run went from 17:04 to 18:33, when the demo limit stopped it. T4x, T4.09, T5x, T7x, T2x and T3x ran in full; T1x ran up to T13a. Results and open points: section "Rerun on stage1-fat-3".
+- **2026-11-26, F13 option b** chosen by the user, coded (5f9bd81), built with 0 errors (a1b122d), downloaded, boot application, tag `stage1-fat-4` (dbc0e25).
+- **2026-11-26, run C** on stage1-fat-4 (`scen_fat4.py`), about 19:06-21:11, all forces released at the start. D3/D4 rows incl. new T68b, T52b and T1x up to T13f passed; T13f recovery blocked by a box jammed on the right lane entry. The demo runtime stopped at 21:11. T13g/h, T01 and T4x go to the next PLC start, after a Factory I/O scene reload. Results: section "Rerun on stage1-fat-4".
