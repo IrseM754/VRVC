@@ -1,0 +1,17 @@
+   0.16 unforce FIO.iAuto
+   0.17 write PLC_PRG.bHmiTipp := FALSE
+   0.20 ok mode == Hand after 0.0s
+   0.73 force FIO.iAtTurnEntry := FALSE
+   1.06 write PLC_PRG.fbHand.bHmiHome := TRUE
+   1.49 write PLC_PRG.fbHand.bHmiHome := FALSE
+   3.55 ok atload == TRUE after 2.1s
+   4.08 unforce FIO.iAtTurnEntry
+   4.63 unforce FIO.iAuto
+   4.64 write PLC_PRG.bHmiTipp := FALSE
+   4.79 ok mode == Hand after 0.1s
+   6.38 write PLC_PRG.fbHand.bHmiLoad := TRUE
+  22.47 write PLC_PRG.fbHand.bHmiLoad := FALSE
+  22.47 hold bHmiLoad 16.1s timeout
+  23.58 cell cleared | mode=Hand  state=Idle  turn=FALSE  atload=TRUE  atunl=FALSE  front=FALSE  FIO.iAtTurnEntry=TRUE  FIO.iAtLeftEntry=FALSE  FIO.iAtRightEntry=FALSE  home=FALSE  PLC_PRG.fbModes.bTableSuspect=FALSE  homemsg='Home: table returning to the load position'
+  23.80 after | mode=Hand  home=FALSE  atload=TRUE  atunl=FALSE  front=FALSE  FIO.iAtTurnEntry=TRUE  FIO.iAtEntry=FALSE  FIO.iAtLeftEntry=FALSE  FIO.iAtRightEntry=FALSE  homemsg='Home: table returning to the load position'
+  23.80 END

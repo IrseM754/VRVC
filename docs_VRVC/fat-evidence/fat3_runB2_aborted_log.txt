@@ -1,0 +1,165 @@
+   1.95 all forces released at start
+   1.95 === login check (no download)
+   1.95 logged in before: True
+   1.95 logged in: True, state run
+   1.95 state run
+   3.96 === stage1-fat-3 run B
+   4.19 start | mode=Hand  state=Idle  run=FALSE  alarms=WORD#0  home=FALSE  atload=TRUE  FIO.iFioRunning=TRUE  FIO.iEmergencyStop=TRUE  FIO.iStop=TRUE  n=UINT#0
+   4.19 ##### BLOCK scen_T4.py
+   4.22 force FIO.iAuto := TRUE
+   4.55 force FIO.iReset := TRUE
+   5.18 unforce FIO.iReset
+   5.70 force FIO.iReset := TRUE
+   6.34 unforce FIO.iReset
+   6.90 unforce FIO.iAuto
+   6.92 write PLC_PRG.bHmiTipp := FALSE
+   7.06 ok mode == Hand after 0.1s
+   8.83 write PLC_PRG.fbHand.bHmiTurn := TRUE
+   9.25 write PLC_PRG.fbHand.bHmiTurn := FALSE
+  17.39 TIMEOUT atunl == TRUE (is FALSE)
+  17.92 write PLC_PRG.fbHand.bHmiUnload := TRUE
+  31.63 write PLC_PRG.fbHand.bHmiUnload := FALSE
+  31.63 hold bHmiUnload 13.7s timeout
+  33.73 write PLC_PRG.fbHand.bHmiTurn := TRUE
+  34.16 write PLC_PRG.fbHand.bHmiTurn := FALSE
+  42.29 TIMEOUT atunl == TRUE (is FALSE)
+  42.81 write PLC_PRG.fbHand.bHmiUnload := TRUE
+  56.39 write PLC_PRG.fbHand.bHmiUnload := FALSE
+  56.39 hold bHmiUnload 13.6s timeout
+  58.50 write PLC_PRG.fbHand.bHmiTurn := TRUE
+  58.92 write PLC_PRG.fbHand.bHmiTurn := FALSE
+  67.04 TIMEOUT atunl == TRUE (is FALSE)
+  67.56 write PLC_PRG.fbHand.bHmiUnload := TRUE
+  81.19 write PLC_PRG.fbHand.bHmiUnload := FALSE
+  81.19 hold bHmiUnload 13.6s timeout
+  83.28 write PLC_PRG.fbHand.bHmiTurn := TRUE
+  83.71 write PLC_PRG.fbHand.bHmiTurn := FALSE
+  91.80 TIMEOUT atunl == TRUE (is FALSE)
+  92.34 write PLC_PRG.fbHand.bHmiUnload := TRUE
+ 105.96 write PLC_PRG.fbHand.bHmiUnload := FALSE
+ 105.96 hold bHmiUnload 13.6s timeout
+ 107.02 cell cleared | mode=Hand  state=Idle  turn=FALSE  atload=TRUE  atunl=FALSE  front=TRUE  FIO.iAtTurnEntry=TRUE  FIO.iAtLeftEntry=FALSE  FIO.iAtRightEntry=FALSE  home=FALSE  PLC_PRG.fbModes.bTableSuspect=FALSE  homemsg=''
+ 107.03 force FIO.iAuto := TRUE
+ 107.05 force FIO.iReset := TRUE
+ 107.69 unforce FIO.iReset
+ 108.22 unforce FIO.iAuto
+ 108.23 write PLC_PRG.bHmiTipp := FALSE
+ 108.40 ok mode == Hand after 0.2s
+ 108.62 precondition | mode=Hand  alarms=WORD#0  home=FALSE  FIO.iAtEntry=FALSE  FIO.iAtTurnEntry=TRUE  front=TRUE  atload=TRUE
+ 109.25 ##### BLOCK scen_T4.py ERROR
+Traceback (most recent call last):
+  File "<string>", line 16, in <module>
+  File "<string>", line 30, in <module>
+Exception: PRECONDITION: cell not clear
+
+ 109.26 all forces released
+ 109.26 ##### BLOCK scen_T409.py
+ 109.29 === T4.09 rerun
+ 109.30 force FIO.iAuto := TRUE
+ 109.64 force FIO.iReset := TRUE
+ 110.27 unforce FIO.iReset
+ 110.80 force FIO.iReset := TRUE
+ 111.42 unforce FIO.iReset
+ 111.94 unforce FIO.iAuto
+ 111.95 write PLC_PRG.bHmiTipp := FALSE
+ 112.14 ok mode == Hand after 0.2s
+ 113.91 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 114.33 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 122.49 TIMEOUT atunl == TRUE (is FALSE)
+ 123.02 write PLC_PRG.fbHand.bHmiUnload := TRUE
+ 136.59 write PLC_PRG.fbHand.bHmiUnload := FALSE
+ 136.60 hold bHmiUnload 13.6s timeout
+ 138.66 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 139.08 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 147.26 TIMEOUT atunl == TRUE (is FALSE)
+ 147.78 write PLC_PRG.fbHand.bHmiUnload := TRUE
+ 161.50 write PLC_PRG.fbHand.bHmiUnload := FALSE
+ 161.50 hold bHmiUnload 13.7s timeout
+ 163.55 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 163.97 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 172.10 TIMEOUT atunl == TRUE (is FALSE)
+ 172.63 write PLC_PRG.fbHand.bHmiUnload := TRUE
+ 186.25 write PLC_PRG.fbHand.bHmiUnload := FALSE
+ 186.25 hold bHmiUnload 13.6s timeout
+ 188.34 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 188.76 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 196.98 TIMEOUT atunl == TRUE (is FALSE)
+ 197.53 write PLC_PRG.fbHand.bHmiUnload := TRUE
+ 211.12 write PLC_PRG.fbHand.bHmiUnload := FALSE
+ 211.12 hold bHmiUnload 13.6s timeout
+ 212.17 cell cleared | mode=Hand  state=Idle  turn=FALSE  atload=TRUE  atunl=FALSE  front=TRUE  FIO.iAtTurnEntry=TRUE  FIO.iAtLeftEntry=FALSE  FIO.iAtRightEntry=FALSE  home=FALSE  PLC_PRG.fbModes.bTableSuspect=FALSE  homemsg=''
+ 212.19 force FIO.iAuto := TRUE
+ 212.20 force FIO.iReset := TRUE
+ 212.83 unforce FIO.iReset
+ 213.56 precondition | mode=Auto  alarms=WORD#0  home=FALSE  FIO.iAtEntry=FALSE  FIO.iAtTurnEntry=TRUE  front=TRUE  atload=TRUE
+ 213.58 force FIO.iAuto := TRUE
+ 213.91 write PLC_PRG.bHmiTipp := FALSE
+ 214.11 ok mode == Auto after 0.2s
+ 214.12 force FIO.iReset := TRUE
+ 214.76 unforce FIO.iReset
+ 215.28 force FIO.iStart := TRUE
+ 215.91 unforce FIO.iStart
+ 221.76 TIMEOUT run == TRUE (is FALSE)
+ 221.98 fresh start | mode=Auto  state=Idle  rm='IDLE'  run=FALSE  rec=FALSE  home=FALSE  alarms=WORD#0  tall=FALSE  tallf06=FALSE  lowseen=FALSE
+ 262.43 TIMEOUT trace to Release (state Idle)
+ 262.45 write PLC_PRG.fbFaults.bClearEver := TRUE
+ 262.78 force FIO.iAtLeftExit := TRUE
+ 266.97 ok F09 set after 4.2s
+ 266.97 T4.09 F09 4.2 s after the force
+ 270.70 T4.09 lamps G Y R St Sp Rs=01001B rows ["'FIRST  F09   16:48:58   Exit lane blocked. Clear the lane, press Reset.'"]
+ 270.89 T4.09 warning | mode=Auto  rm='IDLE'  run=FALSE  rec=FALSE  alarms=WORD#256  ack=WORD#0
+ 421.26 T4.09 states while blocked: 
+ 421.26 T4.09 tall box with the left lane blocked, 6 s: None
+ 421.37 T4.09 blocked | mode=Auto  rm='IDLE'  run=FALSE  rec=FALSE  alarms=WORD#256  n=UINT#1  FIO.oUnload=FALSE  atunl=FALSE  front=TRUE  tall=FALSE
+ 421.39 unforce FIO.iAtLeftExit
+ 421.97 TIMEOUT trace T4.09 after release (state Idle)
+ 422.20 T4.09 exits clear 0.8 s after the release
+ 422.20 force FIO.iReset := TRUE
+ 422.83 unforce FIO.iReset
+ 423.54 T4.09 Reset with exits clear | alarms=WORD#0  ack=WORD#0  rec=FALSE  run=FALSE
+ 423.77 write PLC_PRG.fbFaults.bClearEver := TRUE
+ 644.21 TIMEOUT n == 6 (is UINT#1)
+ 644.41 after 5 cycles | mode=Auto  rm='IDLE'  run=FALSE  rec=FALSE  n=UINT#1  nt=UINT#1  ns=UINT#0  ever=WORD#0  alarms=WORD#0
+ 644.62 cycles: not clean, rows []
+ 644.82 cycles: not clean | state=Idle  first=INT#0  FIO.iAtTurnEntry=TRUE  front=TRUE  atload=TRUE  atunl=FALSE  FIO.iAtLeftEntry=FALSE  FIO.iAtRightEntry=FALSE  FIO.iAtLeftExit=FALSE  FIO.iAtRightExit=FALSE  FIO.oLoad=FALSE  FIO.oUnload=FALSE  FIO.oLeftConveyor=FALSE  FIO.oRightConveyor=FALSE  PLC_PRG.fbSeq.nInCell=INT#0
+ 644.82 RESULT T4.09 rerun: 5 clean cycles without restart False
+ 645.24 end | mode=Auto  state=Idle  run=FALSE  n=UINT#1  ever=WORD#0  alarms=WORD#0
+ 645.24 ##### BLOCK scen_T409.py DONE
+ 645.24 ##### BLOCK scen_T5.py
+ 645.30 === T50/T51/T53/T54 lamps by mode
+ 645.30 unforce FIO.iAuto
+ 645.31 write PLC_PRG.bHmiTipp := FALSE
+ 645.45 ok mode == Hand after 0.1s
+ 645.99 force FIO.iAuto := TRUE
+ 646.31 force FIO.iReset := TRUE
+ 646.94 unforce FIO.iReset
+ 647.45 force FIO.iReset := TRUE
+ 648.09 unforce FIO.iReset
+ 648.63 unforce FIO.iAuto
+ 648.64 write PLC_PRG.bHmiTipp := FALSE
+ 648.83 ok mode == Hand after 0.2s
+ 650.61 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 651.03 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 659.19 TIMEOUT atunl == TRUE (is FALSE)
+ 659.72 write PLC_PRG.fbHand.bHmiUnload := TRUE
+ 673.30 write PLC_PRG.fbHand.bHmiUnload := FALSE
+ 673.30 hold bHmiUnload 13.6s timeout
+ 675.36 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 675.78 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 683.98 TIMEOUT atunl == TRUE (is FALSE)
+ 684.52 write PLC_PRG.fbHand.bHmiUnload := TRUE
+ 698.09 write PLC_PRG.fbHand.bHmiUnload := FALSE
+ 698.09 hold bHmiUnload 13.6s timeout
+ 700.41 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 700.83 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 708.94 TIMEOUT atunl == TRUE (is FALSE)
+ 709.47 write PLC_PRG.fbHand.bHmiUnload := TRUE
+ 723.06 write PLC_PRG.fbHand.bHmiUnload := FALSE
+ 723.06 hold bHmiUnload 13.6s timeout
+ 725.16 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 725.58 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 733.67 TIMEOUT atunl == TRUE (is FALSE)
+ 734.20 write PLC_PRG.fbHand.bHmiUnload := TRUE
+ 747.77 write PLC_PRG.fbHand.bHmiUnload := FALSE
+ 747.77 hold bHmiUnload 13.6s timeout
+ 748.81 cell cleared | mode=Hand  state=Idle  turn=FALSE  atload=TRUE  atunl=FA

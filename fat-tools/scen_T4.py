@@ -31,9 +31,11 @@ if not b("home") or b("FIO.iAtTurnEntry"):
 write("PLC_PRG.fbFaults.bClearEver", "TRUE")
 # ---- F01 ----
 ensure_run(); run_to("FeedToTurntable", 120); wait(0.3)
-force("FIO.iAtTurnEntry", "FALSE"); t = time.time(); wait_bit(1, 40)
-log("T4.01 F01 after %.1f s of forcing (step started ~0.3 s earlier)" % (time.time() - t))
-at_fault("T4.01", 1); unforce("FIO.iAtTurnEntry"); wait(0.5)
+# fat-3: the box is held on the entry conveyor (output forced off), so it really does not arrive.
+# Masking iAtTurnEntry alone let a box run onto the table and straddle both table sensors (run B, 16:30).
+force("FIO.oEntryConveyor", "FALSE"); t = time.time(); wait_bit(1, 40)
+log("T4.01 F01 after %.1f s of holding the entry conveyor (step started ~0.3 s earlier)" % (time.time() - t))
+at_fault("T4.01", 1); unforce("FIO.oEntryConveyor"); wait(0.5)
 reset(); after_reset("T4.01"); finish("T4.01")
 # ---- F02 ----
 ensure_run(); run_to("Load", 120)

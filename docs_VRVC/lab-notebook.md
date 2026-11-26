@@ -778,3 +778,14 @@ Run A (01:38-03:31): T57b, T68 and T60b passed. T01 from 0 passed. T4x was cut s
 | F01 after the force | 24.1 s | fat3 T4.01 |
 
 Note on F05: in T01 the F05 timer reached at most 4.393 s of 7 s, against 3.684 s on fat-2. One unload on fat-3 was slower than any earlier one, so the table/lane transfer has occasional slow passes in the simulation. Together with the unprovoked F05 in T4.01, this is worth watching in run B. The new diagnostics on a failed 5-cycle check will show which lane entry is involved.
+
+### Run B (2026-11-26, 17:04-18:33)
+
+- T4.01 is now provoked by holding the entry conveyor off. Masking `iAtTurnEntry` let the box run onto the table and straddle both table sensors, which cannot be cleared in Hand (by design).
+- A Factory I/O scene reset does not remove items jammed on the table. Reloading the built-in scene (Home > Scenes) does, and the Modbus driver mapping stays.
+- All T4x fault rows behaved as specified. Measured: F01 24.4 s, F02 6.9 s, F03 4.6 s, F04 4.6 s, F05 6.9 s, F09 4.2 s, F12 6.9 s after the cause.
+- Flush 14.905 s; T73 10 of 10 in the correct lane; hold limit 19.9 s; exit belts off 12.6 s after Idle (T11).
+- Findings:
+  - A second unprovoked F05 (UnloadRight, box between the table front and the lane entry).
+  - F13 comes up after every Hand clearing that leaves a box mid-lane. After a Reset re-sync, it can come back once that box reaches the exit, so a fix is proposed.
+  - Yellow lamp on at 'E-stop released, not reset', probably F13.

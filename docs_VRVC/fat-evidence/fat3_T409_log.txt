@@ -1,0 +1,50 @@
+3327.66 ##### BLOCK scen_T409.py
+3327.76 === T4.09 rerun
+3327.77 force FIO.iAuto := TRUE
+3328.09 force FIO.iReset := TRUE
+3328.72 unforce FIO.iReset
+3329.26 force FIO.iReset := TRUE
+3329.89 unforce FIO.iReset
+3330.42 unforce FIO.iAuto
+3330.44 write PLC_PRG.bHmiTipp := FALSE
+3330.62 ok mode == Hand after 0.2s
+3332.19 write PLC_PRG.fbHand.bHmiLoad := TRUE
+3348.53 write PLC_PRG.fbHand.bHmiLoad := FALSE
+3348.53 hold bHmiLoad 16.3s timeout
+3349.64 cell cleared | mode=Hand  state=Idle  turn=FALSE  atload=TRUE  atunl=FALSE  front=FALSE  FIO.iAtTurnEntry=FALSE  FIO.iAtLeftEntry=FALSE  FIO.iAtRightEntry=FALSE  home=TRUE  PLC_PRG.fbModes.bTableSuspect=FALSE  homemsg=''
+3349.65 force FIO.iAuto := TRUE
+3349.67 force FIO.iReset := TRUE
+3350.30 unforce FIO.iReset
+3351.03 precondition | mode=Auto  alarms=WORD#0  home=TRUE  FIO.iAtEntry=FALSE  FIO.iAtTurnEntry=FALSE  front=FALSE  atload=TRUE
+3351.05 force FIO.iAuto := TRUE
+3351.37 write PLC_PRG.bHmiTipp := FALSE
+3351.58 ok mode == Auto after 0.2s
+3351.60 force FIO.iReset := TRUE
+3352.24 unforce FIO.iReset
+3352.77 force FIO.iStart := TRUE
+3353.45 unforce FIO.iStart
+3354.47 ok run == TRUE after 0.2s
+3354.69 fresh start | mode=Auto  state=Flush  rm='RUN'  run=TRUE  rec=FALSE  home=TRUE  alarms=WORD#4096  tall=FALSE  tallf06=FALSE  lowseen=FALSE
+3368.56 write PLC_PRG.fbFaults.bClearEver := TRUE
+3368.89 force FIO.iAtLeftExit := TRUE
+3373.07 ok F09 set after 4.2s
+3373.07 T4.09 F09 4.2 s after the force
+3377.06 T4.09 lamps G Y R St Sp Rs=11000B rows ["'       F09   18:00:19   Exit lane blocked. Clear the lane, press Reset.'", "'FIRST  F13   17:59:59   Box count: a box entered but did not reach an exit. Check the lanes and the table, press Reset.'"]
+3377.27 T4.09 warning | mode=Auto  rm='RUN'  run=TRUE  rec=FALSE  alarms=WORD#4352  ack=WORD#0
+3394.95 T4.09 states while blocked: Load(5) Turn(8) UnloadLeft(11)
+3394.95 T4.09 tall box with the left lane blocked, 6 s: UnloadLeft/oU=F UnloadLeft/oU=F UnloadLeft/oU=F TurnBack/oU=F TurnBack/oU=F TurnBack/oU=F Release/oU=F
+3395.18 T4.09 blocked | mode=Auto  rm='RUN'  run=TRUE  rec=FALSE  alarms=WORD#4352  n=UINT#94  FIO.oUnload=FALSE  atunl=FALSE  front=FALSE  tall=FALSE
+3395.19 unforce FIO.iAtLeftExit
+3395.82 TIMEOUT trace T4.09 after release (state FeedToTurntable)
+3396.03 T4.09 exits clear 0.8 s after the release
+3396.05 force FIO.iReset := TRUE
+3396.67 unforce FIO.iReset
+3397.40 T4.09 Reset with exits clear | alarms=WORD#0  ack=WORD#0  rec=FALSE  run=TRUE
+3397.64 write PLC_PRG.fbFaults.bClearEver := TRUE
+3496.55 ok n == 99 after 98.6s
+3496.76 after 5 cycles | mode=Auto  rm='RUN'  run=TRUE  rec=FALSE  n=UINT#99  nt=UINT#50  ns=UINT#49  ever=WORD#0  alarms=WORD#0
+3497.18 RESULT T4.09 rerun: 5 clean cycles without restart True
+3497.40 force FIO.iStop := FALSE
+3498.03 unforce FIO.iStop
+3518.99 end | mode=Auto  state=Idle  run=FALSE  n=UINT#99  ever=WORD#0  alarms=WORD#0
+3518.99 ##### BLOCK scen_T409.py DONE

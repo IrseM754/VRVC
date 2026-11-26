@@ -36,8 +36,9 @@ Decisions of 2026-11-26: D1 accepted with a spec amendment; D3 and D4 implemente
 |---|---|
 | New rows | T57b (count at the exit, box balance), T68 (F13), T60b (alarm time): PASS |
 | T01 / T02 from 0 | PASS (100 boxes, 0 alarms, 0 wrong lanes, counted at the exits) |
-| T4x | T4.01 not completed: an unprovoked F05 in its 5-cycle check, cause not observed. T4.02-T4.06 not executed (the script could not clear the cell). Open point, see section "Rerun on stage1-fat-3" |
-| Still to run (run B) | T4x in full, T5x, T7x, T1x, T2x, T3x |
+| T4x (run B) | All 13 fault rows: detection, text with time and reaction PASS; recovery PASS for 10 of them. Recovery check to rerun for T4.02 (F09 artefact) and T4.12 (F13 artefact). T4.04 recovery hit an unprovoked F05 (open) |
+| T5x, T7x, T2x, T3x | PASS (one lamp difference in T52, open) |
+| T1x | T10-T12, T14, T74, T13a PASS; T13b-T13h not run (demo limit) |
 | Deviations | D1 accepted (spec amended); D3 and D4 resolved. No new deviation so far |
 | Real-button rows | replaced by the short checklist `FAT-real-button-checklist.md` (decision 2026-11-26) |
 
@@ -425,7 +426,48 @@ Reruns of the existing rows on stage1-fat-3 (same method as fat-2; run A on 2026
 
 Evidence: `fat-evidence/fat3_T01_log.txt`, `fat-evidence/fat3_T4_incomplete_log.txt`, full log `fat-evidence/fat3_runA_full_log.txt`.
 
-Still to run on stage1-fat-3 (run B, `fat-tools/scen_fat3b.py`, needs one or two PLC starts): T4.01-T4.13 again in full, T4.09 separate, T5x, T7x, T1x, T2x, T3x.
+**Run B, 2026-11-26.** The PLC was started by the user at 16:28. Two false starts came first, both test-setup problems:
+- 16:29: the old T4.01 provocation (`iAtTurnEntry` masked) let the box run onto the table; it straddled both table sensors and gave F08 instead of F01. That position cannot be cleared in Hand by design (Turn and Load are both interlocked).
+- 16:44: the scene reset did not remove the jammed items.
+
+The built-in scene was then reloaded fresh (driver mapping unchanged). As a setup step, not a test, the pallet was moved off with one sensor masked. T4.01 now provokes F01 by holding the entry conveyor off (the box really stops). Evidence of the false starts: `fat3_runB1_T401_aborted_log.txt`, `fat3_runB2_aborted_log.txt`, `fat3_setup_clear_log.txt`. The valid run started at 17:04 and ended when the demo runtime stopped at 18:33.
+
+| ID | Actual on stage1-fat-3 (run B) | Pass/Fail |
+|---|---|---|
+| T4.01 | F01 24.4 s after the entry conveyor was held (row with time 17:05:19); frozen; Reset; Start refused while not home; the held box arrived without a height check, so F12 followed (acknowledge-only Reset with the box present, as specified); cleared in Hand; recovered; 5 clean cycles | PASS |
+| T4.02 | F02 6.9 s after the force; row with time; frozen, Reset, Start refused, cleared in Hand. Recovery then failed on an **F09 warning**: during the Hand clearing a box stopped on the left exit sensor with the belt off (F09 = exit sensor on > 4 s, in every mode; it never clears by itself). Test-sequence artefact; the F02 behaviour under test passed | F02 PASS; recovery check to rerun |
+| T4.03 | F03 4.6 s after the force, Turn held; then as T4.01; 5 clean cycles | PASS |
+| T4.04 | F04 4.6 s after the force; latch, Start refused, cleared in Hand; recovered. 5-cycle check: **unprovoked F05** in UnloadRight (box between table front and right lane entry, roller on, neither sensor on) | F04 PASS; **F05 open (see below)** |
+| T4.05 | F05 6.9 s after the forced lane entries; then as T4.01; 5 clean cycles | PASS |
+| T4.06 | F06; frozen; Reset; cleared; 5 clean cycles | PASS |
+| T4.07 | F07; acknowledge-only Reset with the cause, cleared after; 5 clean cycles | PASS |
+| T4.08 | F08; as T4.07; 5 clean cycles | PASS |
+| T4.09 | In-block and separate run: F09 4.2 s after the force, lamps 11000B, the cell kept running (Load, Turn, UnloadLeft while blocked), exits clear 0.8 s after the release, Reset, 5 clean cycles without restart. An F13 from the rest before the block was also listed and was cleared by the same Reset | PASS |
+| T4.10 | F10; then as T4.01; 5 clean cycles | PASS |
+| T4.11 | F11; then as T4.01; 5 clean cycles | PASS |
+| T4.12 | F12 6.9 s after the curtain force; box not loaded; acknowledge-only Reset with the box; cleared in Hand; Reset. Recovery then failed on **F13**: the Hand clearing left the F12 box mid-lane, and the count was one box in the cell at the 3 s rest before Start. This is the specified F13 behaviour; test-sequence artefact | F12 PASS; recovery check to rerun |
+| T4.13, T61 | F07 + F08 together, rows FIRST F07 then F08, acknowledged, cleared; 5 clean cycles | PASS |
+| T50-T55 | Lamp patterns as on fat-2: Hand 010010, Tipp idle 010110, Tipp moving 010000, Auto stopped B00110, running 100000, stop pending 1000B0, not home 000010, F09 11000B, new fault 00B01B, acknowledged 001010 / 00101B, E-stop pressed 00B010. **One difference:** E-stop released, not reset: 0BB01B (yellow on; fat-2: 00B01B). The selector was on Auto throughout, so it is not Hand. `wAlarmsEver` at the end of the block contains F13 (warning, yellow), so the likely cause is an F13 raised during the 4 s after the release; not proven by this log | PASS except the yellow lamp in 'E-stop released': **open, to check** |
+| T56 | Red and Reset blink in phase in all 50 samples, about 1.05 s period (as fat-2) | PASS |
+| T70-T73, T66 | Flush 14.905 s, no flush between cycles; Tipp step; F12 for a box left on the entry; T73 10 boxes each in the correct lane, 0 alarms; HMI strings 'Avg 24.9 s', '2.4 boxes/min', counters 119 = 58 + 61, cleared by Reset counters | PASS |
+| T20-T28 | As fat-2: Hand buttons, E-stop clears hand commands, Turn withdrawn after class A, Tipp full cycle, Tipp -> Hand, Hand entry with the table at unload, Tipp -> Auto continue, fault -> Manual, fresh cycle sorted a box. No time-outs | PASS |
+| T30-T38, T63, T64 | As fat-2: every refusal and hint unchanged; hold limit 19.9 s | PASS |
+| T14, T10, T74, T11, T12, T13a | As fat-2. T11: box finished and counted at the exit, exit belts off 12.6 s after Idle. T12: box counted at the exit after the switch to Hand. T13a: E-stop row with time, outputs 0000000, Start refused before Reset, Reset clears. T74 showed an active F13 at Idle (from the clearing in T10e), which does not affect the row | PASS |
+| T13b-T13h | T13b started; the demo runtime stopped at 18:33. Not run | NOT RUN |
+
+Evidence: `fat3_T4_log.txt`, `fat3_T409_log.txt`, `fat3_T5_log.txt`, `fat3_T7_log.txt`, `fat3_T2_log.txt`, `fat3_T3_log.txt`, `fat3_T1_partial_log.txt`, full log `fat3_runB_full_log.txt`.
+
+### Open points on stage1-fat-3 (for the user)
+
+1. **Unprovoked F05, twice** (run A in T4.01, run B in T4.04 UnloadRight). None on fat-1/fat-2. The fat-3 code adds no output or step logic and no per-scan load (`Clock()` runs only when an alarm latches), so a program cause is unlikely. The likely cause is a box catching at the table/lane transfer in the simulation, but this is **not proven**. Suggested next step: a 100-box T01 with a fast trace of the unload steps (time to lane entry per box). If it repeats, raise T_F05 or report it as a failure.
+2. **F13 after Hand clearing (design weakness).** A box pushed onto a lane in Hand stays mid-lane (exit belts off at rest), so F13 comes up at the next rest in Auto. That is as specified, but Reset re-syncs the in-count. When the box later reaches the exit, the balance goes to -1 and F13 can come back at the next rest. Options for the user:
+   - a) leave as is;
+   - b) raise F13 only when boxes are missing (in cell > expected) and re-sync silently when the balance is negative;
+   - c) after Hand, run the exit belts for the run-on time before the rest check.
+
+   My recommendation: b), with c) as a refinement. Not changed yet; it would need a new tag and a rerun.
+3. **Yellow lamp at 'E-stop released, not reset'** (T52/T56): probably an F13 warning at that moment; to be confirmed with a targeted check.
+4. **Reruns still needed:** T13b-T13h; the recovery part of T4.02, T4.04 (F05) and T4.12.
 
 ## Deviations
 
@@ -467,3 +509,4 @@ Still to run on stage1-fat-3 (run B, `fat-tools/scen_fat3b.py`, needs one or two
 - **2026-11-25:** the PLC was started by the user from the tray at about 02:21. Factory I/O was opened, the scene loaded and the Modbus driver connected. CODESYS logged in without a download ('Program unchanged'). From 02:33 to 03:51 the remaining blocks ran as one script: T4x, a T4.09 rerun, T2x, T3x, T5x, T7x. All passed, with no script errors. At the end the cell was in Auto, Idle, no alarms.
 - **2026-11-26:** the user decided D1 (accept), D3 (add time) and D4 (exit count + in/out check). Implemented as commit 1e5d35c, tag `stage1-fat-3`: built with 0 errors, downloaded, boot application. The PLC was found running since 01:25 (start not by this session).
 - **2026-11-26, run A** (`scen_fat3a.py`) from 01:38. The D3/D4 rows T57b, T68 and T60b passed. T01 from 0 passed (01:44-02:27). T4x: T4.01 not completed (unprovoked F05 in the 5-cycle check). T4.02-T4.06 not executed because the cell could not be cleared by the script. The demo runtime stopped at 03:31 and the script ended with 'Not logged in'. The Factory I/O scene was reset afterwards. Test tool improved (`clear_cell` for both lane entries, diagnostics on a failed 5-cycle check). The remaining blocks go to run B.
+- **2026-11-26, run B.** The user started the PLC at 16:28. Two false starts followed: the F01 provocation let a box straddle the table, and the scene reset left the jam in place. The built-in scene was reloaded and T4.01's provocation changed. The valid run went from 17:04 to 18:33, when the demo limit stopped it. T4x, T4.09, T5x, T7x, T2x and T3x ran in full; T1x ran up to T13a. Results and open points: section "Rerun on stage1-fat-3".

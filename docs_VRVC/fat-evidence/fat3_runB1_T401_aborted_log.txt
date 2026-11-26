@@ -1,0 +1,151 @@
+   0.35 === login check (no download)
+   0.35 logged in before: True
+   0.35 logged in: True, state run
+   0.35 state run
+   2.36 === stage1-fat-3 run B
+   2.60 start | mode=Hand  state=Idle  run=FALSE  alarms=WORD#0  home=FALSE  atload=TRUE  FIO.iFioRunning=TRUE  FIO.iEmergencyStop=TRUE  FIO.iStop=TRUE  n=UINT#0
+   2.60 ##### BLOCK scen_T4.py
+   2.68 force FIO.iAuto := TRUE
+   3.01 force FIO.iReset := TRUE
+   3.66 unforce FIO.iReset
+   4.18 force FIO.iReset := TRUE
+   4.81 unforce FIO.iReset
+   5.37 unforce FIO.iAuto
+   5.39 write PLC_PRG.bHmiTipp := FALSE
+   5.53 ok mode == Hand after 0.1s
+   7.11 write PLC_PRG.fbHand.bHmiLoad := TRUE
+  23.13 write PLC_PRG.fbHand.bHmiLoad := FALSE
+  23.13 hold bHmiLoad 16.0s timeout
+  24.21 cell cleared | mode=Hand  state=Idle  turn=FALSE  atload=TRUE  atunl=FALSE  front=FALSE  FIO.iAtTurnEntry=FALSE  FIO.iAtLeftEntry=FALSE  FIO.iAtRightEntry=FALSE  home=TRUE  PLC_PRG.fbModes.bTableSuspect=FALSE  homemsg=''
+  24.23 force FIO.iAuto := TRUE
+  24.25 force FIO.iReset := TRUE
+  24.87 unforce FIO.iReset
+  25.39 unforce FIO.iAuto
+  25.40 write PLC_PRG.bHmiTipp := FALSE
+  25.59 ok mode == Hand after 0.2s
+  25.81 precondition | mode=Hand  alarms=WORD#0  home=TRUE  FIO.iAtEntry=TRUE  FIO.iAtTurnEntry=FALSE  front=FALSE  atload=TRUE
+  26.23 write PLC_PRG.fbFaults.bClearEver := TRUE
+  26.45 unforce FIO.iAuto
+  26.46 write PLC_PRG.bHmiTipp := FALSE
+  26.65 ok mode == Hand after 0.2s
+  27.42 force FIO.iAuto := TRUE
+  27.75 write PLC_PRG.bHmiTipp := FALSE
+  27.93 ok mode == Auto after 0.2s
+  27.95 force FIO.iReset := TRUE
+  28.59 unforce FIO.iReset
+  29.10 force FIO.iStart := TRUE
+  29.73 unforce FIO.iStart
+  30.75 ok run == TRUE after 0.2s
+  30.96 fresh start | mode=Auto  state=Flush  rm='RUN'  run=TRUE  rec=FALSE  home=TRUE  alarms=WORD#0  tall=FALSE  tallf06=FALSE  lowseen=FALSE
+  46.06 force FIO.iAtTurnEntry := FALSE
+  86.25 TIMEOUT F01 set
+  86.25 T4.01 F01 after 40.2 s of forcing (step started ~0.3 s earlier)
+  86.35 T4.01 tripped | mode=Auto  state=FeedToTurntable  rm='FREEZE'  run=FALSE  rec=TRUE  alarms=WORD#128  ack=WORD#0  first=INT#8  turn=FALSE  atload=TRUE  atunl=FALSE  front=TRUE
+  90.08 T4.01 outputs F E L U T Lc Rc=0000000 lamps G Y R St Sp Rs=00B01B
+  90.35 T4.01 alarm rows: ["'FIRST  F08   16:30:20   Table not empty while a box comes in. Clear the table in Hand, press Reset.'"]
+  90.37 unforce FIO.iAtTurnEntry
+  90.90 force FIO.iReset := TRUE
+  91.53 unforce FIO.iReset
+  92.25 T4.01 after Reset | mode=Auto  state=FeedToTurntable  rm='FREEZE'  run=FALSE  rec=TRUE  alarms=WORD#128  ack=WORD#128  home=FALSE
+  95.85 T4.01 after Reset: nothing moved for 3s (turn=FALSE  atload=TRUE  atunl=FALSE  FIO.oLoad=FALSE  FIO.oUnload=FALSE  FIO.oEntryConveyor=FALSE  FIO.oFeederConveyor=FALSE  state=E_State.FeedToTurntable)
+  96.03 force FIO.iStart := TRUE
+  96.67 unforce FIO.iStart
+  97.69 T4.01 Start while not home: run=FALSE
+  97.91 unforce FIO.iAuto
+  97.92 write PLC_PRG.bHmiTipp := FALSE
+  98.11 ok mode == Hand after 0.2s
+  99.90 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 100.32 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 108.56 TIMEOUT atunl == TRUE (is FALSE)
+ 109.07 write PLC_PRG.fbHand.bHmiUnload := TRUE
+ 122.68 write PLC_PRG.fbHand.bHmiUnload := FALSE
+ 122.68 hold bHmiUnload 13.6s timeout
+ 124.79 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 125.21 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 133.38 TIMEOUT atunl == TRUE (is FALSE)
+ 133.92 write PLC_PRG.fbHand.bHmiUnload := TRUE
+ 147.57 write PLC_PRG.fbHand.bHmiUnload := FALSE
+ 147.57 hold bHmiUnload 13.7s timeout
+ 149.64 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 150.06 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 158.23 TIMEOUT atunl == TRUE (is FALSE)
+ 158.76 write PLC_PRG.fbHand.bHmiUnload := TRUE
+ 172.42 write PLC_PRG.fbHand.bHmiUnload := FALSE
+ 172.42 hold bHmiUnload 13.7s timeout
+ 174.51 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 174.94 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 183.05 TIMEOUT atunl == TRUE (is FALSE)
+ 183.57 write PLC_PRG.fbHand.bHmiUnload := TRUE
+ 197.20 write PLC_PRG.fbHand.bHmiUnload := FALSE
+ 197.20 hold bHmiUnload 13.6s timeout
+ 198.23 cell cleared | mode=Hand  state=Idle  turn=FALSE  atload=TRUE  atunl=FALSE  front=TRUE  FIO.iAtTurnEntry=TRUE  FIO.iAtLeftEntry=FALSE  FIO.iAtRightEntry=FALSE  home=FALSE  PLC_PRG.fbModes.bTableSuspect=FALSE  homemsg=''
+ 198.25 force FIO.iAuto := TRUE
+ 198.57 write PLC_PRG.bHmiTipp := FALSE
+ 198.77 ok mode == Auto after 0.2s
+ 198.79 force FIO.iReset := TRUE
+ 199.42 unforce FIO.iReset
+ 199.95 force FIO.iStart := TRUE
+ 200.59 unforce FIO.iStart
+ 206.65 TIMEOUT run == TRUE (is FALSE)
+ 206.87 fresh start | mode=Auto  state=Idle  rm='IDLE'  run=FALSE  rec=TRUE  home=FALSE  alarms=WORD#0  tall=FALSE  tallf06=FALSE  lowseen=FALSE
+ 232.31 TIMEOUT trace T4.01 flush (state Idle)
+ 303.15 TIMEOUT n == 1 (is UINT#0)
+ 303.15 T4.01 recovered: fresh cycle, 1 box sorted: False
+ 303.39 write PLC_PRG.fbFaults.bClearEver := TRUE
+ 523.89 TIMEOUT n == 5 (is UINT#0)
+ 524.10 after 5 cycles | mode=Auto  rm='IDLE'  run=FALSE  rec=TRUE  n=UINT#0  nt=UINT#0  ns=UINT#0  ever=WORD#0  alarms=WORD#0
+ 524.32 cycles: not clean, rows []
+ 524.51 cycles: not clean | state=Idle  first=INT#0  FIO.iAtTurnEntry=TRUE  front=TRUE  atload=TRUE  atunl=FALSE  FIO.iAtLeftEntry=FALSE  FIO.iAtRightEntry=FALSE  FIO.iAtLeftExit=FALSE  FIO.iAtRightExit=FALSE  FIO.oLoad=FALSE  FIO.oUnload=FALSE  FIO.oLeftConveyor=FALSE  FIO.oRightConveyor=FALSE  PLC_PRG.fbSeq.nInCell=INT#1
+ 524.51 RESULT T4.01: recovered False, 5 clean cycles False
+ 524.73 unforce FIO.iAuto
+ 524.74 write PLC_PRG.bHmiTipp := FALSE
+ 524.93 ok mode == Hand after 0.2s
+ 525.67 unforce FIO.iAuto
+ 525.68 write PLC_PRG.bHmiTipp := FALSE
+ 525.86 ok mode == Hand after 0.2s
+ 527.67 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 528.11 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 536.19 TIMEOUT atunl == TRUE (is FALSE)
+ 536.72 write PLC_PRG.fbHand.bHmiUnload := TRUE
+ 550.34 write PLC_PRG.fbHand.bHmiUnload := FALSE
+ 550.34 hold bHmiUnload 13.6s timeout
+ 552.43 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 552.87 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 561.00 TIMEOUT atunl == TRUE (is FALSE)
+ 561.53 write PLC_PRG.fbHand.bHmiUnload := TRUE
+ 575.20 write PLC_PRG.fbHand.bHmiUnload := FALSE
+ 575.20 hold bHmiUnload 13.7s timeout
+ 577.32 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 577.74 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 585.93 TIMEOUT atunl == TRUE (is FALSE)
+ 586.46 write PLC_PRG.fbHand.bHmiUnload := TRUE
+ 600.06 write PLC_PRG.fbHand.bHmiUnload := FALSE
+ 600.06 hold bHmiUnload 13.6s timeout
+ 602.15 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 602.58 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 610.78 TIMEOUT atunl == TRUE (is FALSE)
+ 611.31 write PLC_PRG.fbHand.bHmiUnload := TRUE
+ 624.90 write PLC_PRG.fbHand.bHmiUnload := FALSE
+ 624.91 hold bHmiUnload 13.6s timeout
+ 625.97 cell cleared | mode=Hand  state=Idle  turn=FALSE  atload=TRUE  atunl=FALSE  front=TRUE  FIO.iAtTurnEntry=TRUE  FIO.iAtLeftEntry=FALSE  FIO.iAtRightEntry=FALSE  home=FALSE  PLC_PRG.fbModes.bTableSuspect=FALSE  homemsg=''
+ 625.99 force FIO.iAuto := TRUE
+ 626.33 write PLC_PRG.bHmiTipp := FALSE
+ 626.51 ok mode == Auto after 0.2s
+ 626.51 force FIO.iReset := TRUE
+ 627.13 unforce FIO.iReset
+ 627.67 force FIO.iStart := TRUE
+ 628.29 unforce FIO.iStart
+ 634.28 TIMEOUT run == TRUE (is FALSE)
+ 634.51 fresh start | mode=Auto  state=Idle  rm='IDLE'  run=FALSE  rec=FALSE  home=FALSE  alarms=WORD#0  tall=FALSE  tallf06=FALSE  lowseen=FALSE
+ 659.64 TIMEOUT trace flush (state Idle)
+ 779.94 TIMEOUT trace to Load (state Idle)
+ 779.95 force FIO.iAtTurnEntry := TRUE
+ 795.11 TIMEOUT F02 set
+ 795.11 T4.02 F02 after 15.2 s
+ 795.21 T4.02 tripped | mode=Auto  state=Idle  rm='IDLE'  run=FALSE  rec=FALSE  alarms=WORD#0  ack=WORD#0  first=INT#0  turn=FALSE  atload=TRUE  atunl=FALSE  front=TRUE
+ 798.90 T4.02 outputs F E L U T Lc Rc=0000000 lamps G Y R St Sp Rs=000010
+ 798.99 T4.02 alarm rows: []
+ 799.00 unforce FIO.iAtTurnEntry
+ 799.53 force FIO.iReset := TRUE
+ 800.15 unforce FIO.iReset
+ 800.86 T4.02 after Reset | mode=Auto  state=Idle  rm='IDLE'  run=FALSE  rec=FALSE  alarms
