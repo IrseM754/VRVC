@@ -1,6 +1,6 @@
 log("=== stage1-fat-3 run B")
 snap("start", "mode state run alarms home atload FIO.iFioRunning FIO.iEmergencyStop FIO.iStop n")
-for _blk in ["scen_T4.py", "scen_T409.py", "scen_T5.py", "scen_T7.py", "scen_T1b.py", "scen_T2.py", "scen_T3.py"]:
+for _blk in ["scen_T4.py", "scen_T409.py", "scen_T5.py", "scen_T7.py", "scen_T2.py", "scen_T3.py", "scen_T1b.py"]:
     log("##### BLOCK %s" % _blk)
     try:
         exec(io.open(D + "\\" + _blk, encoding="utf-8").read())
