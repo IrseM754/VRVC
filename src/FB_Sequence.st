@@ -10,6 +10,7 @@ VAR_INPUT
     bResetCounters : BOOL;   // HMI: clear nTotal / nTall / nShort
     bRecoveryNeeded : BOOL;  // FB_ModeManager: a stopping fault ended the cycle -> HOLD, no Tipp actions
     bFreshStart   : BOOL;    // FB_ModeManager: one-scan pulse, reset to Idle (ClearCycle) and start fresh
+    bCountResync  : BOOL;    // FB_Faults: Reset of F13 -> the in-count is set to match what left (one scan)
 END_VAR
 VAR_OUTPUT
     eState      : E_State;
@@ -20,9 +21,12 @@ VAR_OUTPUT
     bTippReady  : BOOL;      // Tipp: step finished, paused, waiting for Start/Step
     sStep       : STRING(20);  // step name for the HMI
     sRunMode    : STRING(10);  // RUN / TIPP / HOLD / IDLE / RESET / FREEZE
-    nTotal      : UINT;      // boxes sorted (counted when an unload step completes)
-    nTall       : UINT;      // ... to the left lane
-    nShort      : UINT;      // ... to the right lane
+    nTotal      : UINT;      // boxes sorted: +1 when a box reaches the left or right exit (spec R9.6)
+    nTall       : UINT;      // ... at the left exit (tall lane)
+    nShort      : UINT;      // ... at the right exit (short lane)
+    nIn         : UINT;      // boxes in: +1 when a box reaches At entry (feeder -> entry conveyor)
+    nInCell     : INT;       // nIn - nTotal: boxes between At entry and the exits
+    bCountMismatch : BOOL;   // cell at rest but nInCell <> boxes visible at At entry (-> F13 in FB_Faults)
     bCycleCleared : BOOL;    // TRUE in the scan ClearCycle ran (FB_Faults clears its own cycle records)
     // Cycle time, box to box: from one unload completion to the next, in an
     // uninterrupted Auto run (a stop, a flush or Tipp starts a new measurement)
@@ -52,6 +56,11 @@ VAR
     tLastUnload : TIME;      // time stamp of the last unload completion
     bRefValid   : BOOL;      // tLastUnload belongs to the current uninterrupted Auto run
     tSum        : TIME;      // sum of the measured cycle times (for the average; 49 days max)
+    rtAtEntry   : R_TRIG;    // box counting edges (all modes)
+    rtLeftExit  : R_TRIG;
+    rtRightExit : R_TRIG;
+    nExpect     : INT;       // boxes the cell should hold at rest: the box staged at At entry
+    bAtRest     : BOOL;      // Auto, stopped in Idle at load, all conveyors off, no box on any sensor but At entry
 END_VAR
 VAR CONSTANT
     T_ENGAGE  : TIME := T#1S;   // tuned in the scene: long enough to grip, short enough that the next box stays on the feeder
@@ -257,14 +266,7 @@ ELSE
                   OR (bModeTipp AND bTransReady AND bReadyPrev AND bTippStep));
 
     IF bJump THEN
-        // Count a box when an unload step completes (-> TurnBack)
-        IF eState = E_State.UnloadLeft THEN
-            nTall  := nTall + 1;
-            nTotal := nTotal + 1;
-        ELSIF eState = E_State.UnloadRight THEN
-            nShort := nShort + 1;
-            nTotal := nTotal + 1;
-        END_IF
+        // (Boxes are counted at the exits, see "Box counting" below.)
         // Box-to-box time: from one unload completion to the next (Auto run only)
         IF (eState = E_State.UnloadLeft OR eState = E_State.UnloadRight) AND bModeRun THEN
             IF bRefValid THEN
@@ -315,10 +317,45 @@ ELSE
     END_IF
 END_IF
 
+// ---- Box counting (all modes; decision on FAT deviation D4, 2026-11-26) -------
+// Sorted count: +1 when a box reaches an exit sensor (spec R9.6). In-count: +1
+// when a box reaches At entry. nInCell = boxes between At entry and the exits.
+// At rest (Auto, stopped in Idle, table at load, all conveyors off, no box on any
+// sensor except a box staged at At entry) nInCell must equal that staged box;
+// otherwise bCountMismatch -> F13 warning in FB_Faults (a box entered but did not
+// reach an exit: lost, removed by hand, or still lying between two sensors).
+// Reset of F13 (bCountResync) sets the in-count to match.
+rtAtEntry(CLK := FIO.iAtEntry);
+rtLeftExit(CLK := FIO.iAtLeftExit);
+rtRightExit(CLK := FIO.iAtRightExit);
+IF rtAtEntry.Q THEN
+    nIn := nIn + 1;
+END_IF
+IF rtLeftExit.Q THEN
+    nTall  := nTall + 1;
+    nTotal := nTotal + 1;
+END_IF
+IF rtRightExit.Q THEN
+    nShort := nShort + 1;
+    nTotal := nTotal + 1;
+END_IF
+nExpect := BOOL_TO_INT(FIO.iAtEntry);
+IF bCountResync THEN
+    nIn := INT_TO_UINT(UINT_TO_INT(nTotal) + nExpect);
+END_IF
+nInCell := UINT_TO_INT(nIn) - UINT_TO_INT(nTotal);
+bAtRest := eMode = E_Mode.Auto AND NOT bRunning AND eState = E_State.Idle AND FIO.iAtLoad
+           AND NOT (FIO.oFeederConveyor OR FIO.oEntryConveyor OR FIO.oLeftConveyor OR FIO.oRightConveyor
+                    OR FIO.oLoad OR FIO.oUnload OR FIO.oTurn)
+           AND NOT (FIO.iLowBox OR FIO.iHighBox OR FIO.iAtTurnEntry OR FIO.iAtFront
+                    OR FIO.iAtLeftEntry OR FIO.iAtRightEntry OR FIO.iAtLeftExit OR FIO.iAtRightExit);
+bCountMismatch := bAtRest AND nInCell <> nExpect;
+
 IF bResetCounters THEN
     nTotal     := 0;
     nTall      := 0;
     nShort     := 0;
+    nIn        := BOOL_TO_UINT(FIO.iAtEntry);   // a staged box is already in
     tCycleLast := T#0S;
     tCycleMin  := T#0S;
     tCycleMax  := T#0S;

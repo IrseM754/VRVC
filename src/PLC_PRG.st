@@ -66,6 +66,7 @@ fbFaults(
     eMode          := eMode,
     bStepActive    := fbSeq.bStepActive,    // previous scan (fbSeq runs later)
     bCycleCleared  := fbSeq.bCycleCleared,  // previous scan
+    bCountMismatch := fbSeq.bCountMismatch, // previous scan
     wAlarms        => wAlarms,
     bFaultActive   => bFault,
     bImmediateStop => bImmediateStop,
@@ -82,6 +83,7 @@ fbSeq(
     bResetCounters := bHmiResetCounters,
     bRecoveryNeeded := bRecoveryNeeded,
     bFreshStart   := bFreshStart,
+    bCountResync  := fbFaults.bCountResync, // this scan (fbFaults ran before)
     eState        => eState,
     cmd           => cmdSeq);
 
@@ -159,4 +161,8 @@ fbHmi(
     tCycleMin     := fbSeq.tCycleMin,
     tCycleAvg     := fbSeq.tCycleAvg,
     tCycleMax     := fbSeq.tCycleMax,
-    nCycles       := fbSeq.nCycles);
+    nCycles       := fbSeq.nCycles,
+    aTime         := fbFaults.aTime,
+    nIn           := fbSeq.nIn,
+    nOut          := fbSeq.nTotal,
+    nInCell       := fbSeq.nInCell);

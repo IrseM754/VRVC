@@ -9,6 +9,7 @@ VAR_INPUT
     bStepActive    : BOOL;      // FB_Sequence.bStepActive (previous scan): F01..F05 time only while TRUE
     bClearEver     : BOOL;      // HMI/watch: TRUE clears wAlarmsEver and the max values (self-resets)
     bCycleCleared  : BOOL;      // FB_Sequence.bCycleCleared (previous scan): cycle data cleared (ClearCycle)
+    bCountMismatch : BOOL;      // FB_Sequence.bCountMismatch (previous scan): cell at rest, box count does not match
 END_VAR
 VAR_OUTPUT
     wAlarms        : WORD;      // latched, bit n-1 = Fn
@@ -26,6 +27,8 @@ VAR_OUTPUT
     wAlarmsEver    : WORD;      // latched "ever tripped" copy of wAlarms (E-stop not included)
     aWdET          : ARRAY[1..5] OF TIME;   // F01..F05 elapsed time
     aWdPT          : ARRAY[1..5] OF TIME;   // F01..F05 limit
+    bCountResync   : BOOL;      // one scan: Reset cleared F13, FB_Sequence sets the in-count to match
+    aTime          : ARRAY[0..13] OF STRING(8);   // time each alarm last came in, 'hh:mm:ss' (0 = E-stop, n = Fn)
 END_VAR
 VAR
     // Diagnostics (watch window)
@@ -58,6 +61,10 @@ VAR
 
     // Present conditions (for "Reset only if condition FALSE now")
     bCondF07, bCondF08, bCondF09, bCondF10, bCondF11, bCondF12 : BOOL;
+
+    tonF13         : TON;       // F13 box count mismatch at rest, debounce
+    wRise          : WORD;      // alarms newly latched in this scan (for the time stamp)
+    sNow           : STRING(8); // clock, read only when a stamp is needed
 END_VAR
 VAR CONSTANT
     // ---- All timeouts in one place --------------------------------------
@@ -69,12 +76,13 @@ VAR CONSTANT
     T_F05          : TIME := T#7S;     // box doesn't unload, whole step roller on (max 3.62 s, 17.11.2026)
     T_F07          : TIME := T#200MS;  // height sensors implausible (skew 0 ms, High pulse >= 0.775 s)
     T_F09          : TIME := T#4S;     // exit blocked                      (max 1.96 s)
+    T_F13          : TIME := T#3S;     // box count mismatch, cell at rest (debounce)
     T_MEAS         : TIME := T#1H;     // PT for pure measuring timers
 
     // ---- Class masks (bit n-1 = Fn) -------------------------------------
     MASK_A         : WORD := 16#0600;  // F10, F11: immediate stop
     MASK_B         : WORD := 16#08FF;  // F01..F08, F12: sequence frozen
-    MASK_C         : WORD := 16#0100;  // F09: warning
+    MASK_C         : WORD := 16#1100;  // F09, F13: warning
     MASK_RETRY     : WORD := 16#003F;  // F01..F06: Reset always clears (the cycle does not continue)
     MASK_ACK       : WORD := 16#0FC0;  // F07..F12: acknowledge / clear when the cause is gone
 END_VAR
@@ -82,7 +90,10 @@ END_VAR
 // ===== IMPLEMENTATION =====
 // Classes:  A immediate (F10, F11) -> bImmediateStop -> FB_Outputs gates all actuators
 //           B sequence stop (F01..F08, F12) -> fbSeq.bFreeze (state kept, commands off)
-//           C warning (F09) -> nothing stops
+//           C warning (F09, F13) -> nothing stops
+// F13 (decision D4, 2026-11-26): box count mismatch with the cell at rest
+// (FB_Sequence.bCountMismatch for T_F13). Reset clears it and re-syncs the count.
+// Time stamps (decision D3, 2026-11-26): aTime[n] = clock time Fn last came in.
 // Every fault latches. Each scan: reset first, set second.
 // Reset press (rising edge, E-stop released) only clears or acknowledges alarms;
 // it never moves anything (Session 11: no retry, the sequence stays in HOLD and
@@ -113,9 +124,17 @@ wCause.9  := bCondF10;
 wCause.10 := bCondF11;
 wCause.11 := bCondF12;
 
+wCause.12 := bCountMismatch;
+
 // ---- 1) Reset ---------------------------------------------------------------
 rtReset(CLK := bReset);
 bResetOk := rtReset.Q AND bEStop;
+bCountResync := FALSE;
+IF bResetOk AND wAlarms.12 THEN
+    wAlarms.12   := FALSE;                                    // F13: operator checked the cell
+    wAck.12      := FALSE;
+    bCountResync := TRUE;                                     // FB_Sequence re-syncs the count
+END_IF
 IF bResetOk THEN
     wAlarms := wAlarms AND NOT MASK_RETRY;                    // F01..F06: retry
     wAck    := wAck    AND NOT MASK_RETRY;
@@ -134,6 +153,9 @@ IF bResetOk THEN
 END_IF
 // E-stop alarm: set while pressed
 IF NOT bEStop THEN
+    IF NOT bEStopAlarm THEN
+        aTime[0] := Clock();
+    END_IF
     bEStopAlarm := TRUE;
 END_IF
 
@@ -235,7 +257,22 @@ IF eState = E_State.Flush AND FIO.iAtTurnEntry THEN
     wNew.11 := TRUE;
 END_IF
 
+// F13 box count mismatch with the cell at rest (warning). Not in the scan of
+// its own Reset: the count is re-synced in this scan (FB_Sequence runs later).
+tonF13(IN := bCountMismatch AND NOT bCountResync, PT := T_F13);
+IF tonF13.Q THEN wNew.12 := TRUE; END_IF
+
 // ---- 3) Set -----------------------------------------------------------------
+// Time stamp for every alarm that latches in this scan
+wRise := wNew AND NOT wAlarms;
+IF wRise <> 0 THEN
+    sNow := Clock();
+    FOR i := 0 TO 12 DO
+        IF ((SHR(wRise, i)) AND 1) <> 0 THEN
+            aTime[i + 1] := sNow;
+        END_IF
+    END_FOR
+END_IF
 IF wAlarms = 0 THEN
     nFirstFault := 0;
 END_IF
@@ -275,3 +312,19 @@ IF bClearEver THEN
     bClearEver    := FALSE;
 END_IF
 wAlarmsEver := wAlarmsEver OR wAlarms;
+
+// ===== METHOD Clock =====
+METHOD Clock : STRING(8)
+VAR
+    udiUtc   : UDINT;
+    dwLocal  : DWORD;
+    udiRes   : UDINT;
+    sDt      : STRING(30);
+END_VAR
+// ===== METHOD IMPLEMENTATION =====
+// Local wall-clock time 'hh:mm:ss' for the alarm rows (spec R9.8, decision D3).
+// Read only when an alarm comes in, never every scan. Library SysTimeRtc (System).
+udiUtc := SysTimeRtc.SysTimeRtcGet(udiRes);
+udiRes := SysTimeRtc.SysTimeRtcConvertUtcToLocal(udiUtc, dwLocal);
+sDt := DT_TO_STRING(DWORD_TO_DT(dwLocal));   // 'DT#2026-11-26-01:30:00'
+Clock := RIGHT(sDt, 8);
