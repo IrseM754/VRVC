@@ -111,6 +111,10 @@ def clear_cell():
             hmi(H + "bHmiHome"); log("home msg: " + rd("homemsg")); waitfor("atload", "TRUE", 8); wait(0.5)
         if not got:
             break
+    # fat-3 run C: clear the lanes too (as an operator would), so no box is left mid-lane
+    # (that gives F09 when it stops on an exit sensor, or F13 at the next rest)
+    write(H + "bHmiLeftConv", "TRUE"); write(H + "bHmiRightConv", "TRUE"); wait(10.0)
+    write(H + "bHmiLeftConv", "FALSE"); write(H + "bHmiRightConv", "FALSE"); log("lanes cleared (both exit belts 10 s)")
     snap("cell cleared", "mode state turn atload atunl front FIO.iAtTurnEntry FIO.iAtLeftEntry FIO.iAtRightEntry home PLC_PRG.fbModes.bTableSuspect homemsg")
 def cycles(k, tmo_each=32.0):
     n0 = num("n"); write("PLC_PRG.fbFaults.bClearEver", "TRUE"); wait(0.3)
