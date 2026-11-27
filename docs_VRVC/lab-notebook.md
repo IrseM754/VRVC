@@ -799,3 +799,10 @@ Note on F05: in T01 the F05 timer reached at most 4.393 s of 7 s, against 3.684 
 - T13f: a box stuck on the right lane entry; the right exit belt and Unload could not move it. Same place as both unprovoked F05, so this looks like a simulation jam at the table/right-lane transfer. To check in Factory I/O at the next start.
 - Tooling: `clear_cell` now also clears both lane entries and runs both exit belts 10 s; `fg.ps1` retries focus; `download_boot.py` and `build_compile.py` split build and download.
 
+### Run C2 on stage1-fat-4 (2026-11-27, 10:21-13:07)
+
+- All deferred tests passed: T13a-h (T13f recovery included), T01 100/100 (61 left, 39 right), T4.01-T4.13.
+- T01: 24.8 s/box, F05 timer max 3.69 s (fat-3 had 4.39 s); no unprovoked F05 after the scene reload, so open point 1 is closed as a simulation jam.
+- F13 once in T13c: a box counted in, then held on the feeder/entry joint by the E-stop. Correct per spec.
+- Tooling: the PLC can be restarted without the user via UI Automation on the tray icon (overflow button, icon, Apps key, Start PLC, OK on the notice). After a restart the device now asks for a user login once.
+

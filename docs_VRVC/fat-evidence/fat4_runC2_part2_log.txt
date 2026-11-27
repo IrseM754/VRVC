@@ -1,0 +1,278 @@
+   0.28 === login check (no download)
+   0.29 logged in before: False
+   5.66 logged in: True, state stop
+   6.72 state run
+   6.72 waiting up to 180 s for Factory I/O to connect
+  30.56 plc | mode=Hand  state=Idle  run=FALSE  alarms=WORD#0  home=FALSE  atload=TRUE  FIO.iFioRunning=TRUE  FIO.iEmergencyStop=TRUE  FIO.iStop=TRUE  n=UINT#0
+  30.56 all forces released at start
+  30.56 === stage1-fat-4 run C2 part 2 (T4.11-T4.13)
+  30.77 unforce FIO.iAuto
+  30.79 write PLC_PRG.bHmiTipp := FALSE
+  30.95 ok mode == Hand after 0.1s
+  31.74 unforce FIO.iAuto
+  31.75 write PLC_PRG.bHmiTipp := FALSE
+  31.88 ok mode == Hand after 0.1s
+  33.48 write PLC_PRG.fbHand.bHmiLoad := TRUE
+  37.07 write PLC_PRG.fbHand.bHmiLoad := FALSE
+  37.07 hold bHmiLoad 3.6s reached
+  37.25 write PLC_PRG.fbHand.bHmiTurn := TRUE
+  37.67 write PLC_PRG.fbHand.bHmiTurn := FALSE
+  39.73 ok atunl == TRUE after 2.1s
+  40.26 write PLC_PRG.fbHand.bHmiUnload := TRUE
+  42.37 write PLC_PRG.fbHand.bHmiUnload := FALSE
+  42.38 hold bHmiUnload 2.1s reached
+  42.78 box on the right lane entry: run the right belt
+  42.80 write PLC_PRG.fbHand.bHmiRightConv := TRUE
+  45.89 write PLC_PRG.fbHand.bHmiRightConv := FALSE
+  45.89 hold bHmiRightConv 3.1s reached
+  46.09 write PLC_PRG.fbHand.bHmiHome := TRUE
+  46.52 write PLC_PRG.fbHand.bHmiHome := FALSE
+  46.71 home msg: 'Home: table returning to the load position'
+  48.63 ok atload == TRUE after 1.9s
+  50.25 write PLC_PRG.fbHand.bHmiLoad := TRUE
+  66.36 write PLC_PRG.fbHand.bHmiLoad := FALSE
+  66.36 hold bHmiLoad 16.1s timeout
+  67.28 write PLC_PRG.fbHand.bHmiLeftConv := TRUE
+  67.29 write PLC_PRG.fbHand.bHmiRightConv := TRUE
+  77.32 write PLC_PRG.fbHand.bHmiLeftConv := FALSE
+  77.34 write PLC_PRG.fbHand.bHmiRightConv := FALSE
+  77.34 lanes cleared (both exit belts 10 s)
+  77.52 cell cleared | mode=Hand  state=Idle  turn=FALSE  atload=TRUE  atunl=FALSE  front=FALSE  FIO.iAtTurnEntry=FALSE  FIO.iAtLeftEntry=FALSE  FIO.iAtRightEntry=FALSE  home=FALSE  PLC_PRG.fbModes.bTableSuspect=FALSE  homemsg='Home: table returning to the load position'
+  77.55 force FIO.iAuto := TRUE
+  77.87 write PLC_PRG.bHmiTipp := FALSE
+  78.07 ok mode == Auto after 0.2s
+  78.09 force FIO.iReset := TRUE
+  78.72 unforce FIO.iReset
+  79.27 force FIO.iStart := TRUE
+  79.90 unforce FIO.iStart
+  80.92 ok run == TRUE after 0.2s
+  81.13 fresh start | mode=Auto  state=Flush  rm='RUN'  run=TRUE  rec=FALSE  home=TRUE  alarms=WORD#0  tall=FALSE  tallf06=FALSE  lowseen=FALSE
+  97.11 force FIO.iFioRunning := FALSE
+  98.14 unforce FIO.iFioRunning
+  98.33 ok F11 set after 0.2s
+  98.53 T4.11 tripped | mode=Auto  state=FeedToTurntable  rm='FREEZE'  run=FALSE  rec=TRUE  alarms=WORD#1024  ack=WORD#0  first=INT#11  turn=FALSE  atload=TRUE  atunl=FALSE  front=FALSE
+ 102.29 T4.11 outputs F E L U T Lc Rc=0000000 lamps G Y R St Sp Rs=00B01B
+ 102.59 T4.11 alarm rows: ["'FIRST  F11   12:52:30   Connection to the simulation lost. Start or reconnect Factory I/O, press Reset.'"]
+ 102.61 force FIO.iReset := TRUE
+ 103.24 unforce FIO.iReset
+ 103.95 T4.11 after Reset | mode=Auto  state=FeedToTurntable  rm='HOLD'  run=FALSE  rec=TRUE  alarms=WORD#0  ack=WORD#0  home=TRUE
+ 107.59 T4.11 after Reset: nothing moved for 3s (turn=FALSE  atload=TRUE  atunl=FALSE  FIO.oLoad=FALSE  FIO.oUnload=FALSE  FIO.oEntryConveyor=FALSE  FIO.oFeederConveyor=FALSE  state=E_State.FeedToTurntable)
+ 107.98 force FIO.iAuto := TRUE
+ 108.31 write PLC_PRG.bHmiTipp := FALSE
+ 108.50 ok mode == Auto after 0.2s
+ 108.51 force FIO.iReset := TRUE
+ 109.14 unforce FIO.iReset
+ 109.67 force FIO.iStart := TRUE
+ 110.30 unforce FIO.iStart
+ 111.33 ok run == TRUE after 0.2s
+ 111.54 fresh start | mode=Auto  state=Flush  rm='RUN'  run=TRUE  rec=FALSE  home=TRUE  alarms=WORD#0  tall=FALSE  tallf06=FALSE  lowseen=FALSE
+ 122.12 T4.11 F12 in flush | state=Flush  rm='FREEZE'  alarms=WORD#2048  first=INT#12  FIO.iAtTurnEntry=TRUE  FIO.oEntryConveyor=FALSE  FIO.oLoad=FALSE  front=FALSE
+ 122.55 T4.11 F12 rows: ["'FIRST  F12   12:52:54   Box arrived without a height measurement. Remove it in Hand, press Reset.'"]
+ 122.56 force FIO.iReset := TRUE
+ 123.18 unforce FIO.iReset
+ 123.90 T4.11 Reset with box | alarms=WORD#2048  ack=WORD#2048  rec=TRUE
+ 123.92 unforce FIO.iAuto
+ 123.94 write PLC_PRG.bHmiTipp := FALSE
+ 124.11 ok mode == Hand after 0.2s
+ 125.70 write PLC_PRG.fbHand.bHmiLoad := TRUE
+ 129.48 write PLC_PRG.fbHand.bHmiLoad := FALSE
+ 129.48 hold bHmiLoad 3.8s reached
+ 129.69 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 130.11 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 132.39 ok atunl == TRUE after 2.3s
+ 132.92 write PLC_PRG.fbHand.bHmiUnload := TRUE
+ 135.08 write PLC_PRG.fbHand.bHmiUnload := FALSE
+ 135.08 hold bHmiUnload 2.2s reached
+ 135.48 box on the right lane entry: run the right belt
+ 135.50 write PLC_PRG.fbHand.bHmiRightConv := TRUE
+ 138.17 write PLC_PRG.fbHand.bHmiRightConv := FALSE
+ 138.17 hold bHmiRightConv 2.7s reached
+ 138.38 write PLC_PRG.fbHand.bHmiHome := TRUE
+ 138.81 write PLC_PRG.fbHand.bHmiHome := FALSE
+ 139.00 home msg: 'Home: table returning to the load position'
+ 140.90 ok atload == TRUE after 1.9s
+ 142.49 write PLC_PRG.fbHand.bHmiLoad := TRUE
+ 158.50 write PLC_PRG.fbHand.bHmiLoad := FALSE
+ 158.50 hold bHmiLoad 16.0s timeout
+ 159.40 write PLC_PRG.fbHand.bHmiLeftConv := TRUE
+ 159.42 write PLC_PRG.fbHand.bHmiRightConv := TRUE
+ 169.45 write PLC_PRG.fbHand.bHmiLeftConv := FALSE
+ 169.47 write PLC_PRG.fbHand.bHmiRightConv := FALSE
+ 169.47 lanes cleared (both exit belts 10 s)
+ 169.66 cell cleared | mode=Hand  state=Idle  turn=FALSE  atload=TRUE  atunl=FALSE  front=FALSE  FIO.iAtTurnEntry=FALSE  FIO.iAtLeftEntry=FALSE  FIO.iAtRightEntry=FALSE  home=FALSE  PLC_PRG.fbModes.bTableSuspect=FALSE  homemsg='Home: table returning to the load position'
+ 169.89 unforce FIO.iAuto
+ 169.91 write PLC_PRG.bHmiTipp := FALSE
+ 170.09 ok mode == Hand after 0.2s
+ 171.67 write PLC_PRG.fbHand.bHmiLoad := TRUE
+ 187.83 write PLC_PRG.fbHand.bHmiLoad := FALSE
+ 187.83 hold bHmiLoad 16.2s timeout
+ 188.72 write PLC_PRG.fbHand.bHmiLeftConv := TRUE
+ 188.74 write PLC_PRG.fbHand.bHmiRightConv := TRUE
+ 198.77 write PLC_PRG.fbHand.bHmiLeftConv := FALSE
+ 198.78 write PLC_PRG.fbHand.bHmiRightConv := FALSE
+ 198.78 lanes cleared (both exit belts 10 s)
+ 198.96 cell cleared | mode=Hand  state=Idle  turn=FALSE  atload=TRUE  atunl=FALSE  front=FALSE  FIO.iAtTurnEntry=FALSE  FIO.iAtLeftEntry=FALSE  FIO.iAtRightEntry=FALSE  home=FALSE  PLC_PRG.fbModes.bTableSuspect=FALSE  homemsg='Home: table returning to the load position'
+ 198.99 force FIO.iAuto := TRUE
+ 199.31 write PLC_PRG.bHmiTipp := FALSE
+ 199.50 ok mode == Auto after 0.2s
+ 199.51 force FIO.iReset := TRUE
+ 200.14 unforce FIO.iReset
+ 200.67 force FIO.iStart := TRUE
+ 201.32 unforce FIO.iStart
+ 202.34 ok run == TRUE after 0.2s
+ 202.55 fresh start | mode=Auto  state=Flush  rm='RUN'  run=TRUE  rec=FALSE  home=TRUE  alarms=WORD#0  tall=FALSE  tallf06=FALSE  lowseen=FALSE
+ 246.17 ok n == 3 after 29.4s
+ 246.18 T4.11 recovered: fresh cycle, 1 box sorted: True
+ 246.20 write PLC_PRG.fbFaults.bClearEver := TRUE
+ 369.97 ok n == 8 after 123.5s
+ 370.18 after 5 cycles | mode=Auto  rm='RUN'  run=TRUE  rec=FALSE  n=UINT#8  nt=UINT#2  ns=UINT#6  ever=WORD#0  alarms=WORD#0
+ 391.33 force FIO.iLowBox := FALSE
+ 391.35 force FIO.iHighBox := FALSE
+ 396.98 unforce FIO.iHighBox
+ 396.99 unforce FIO.iLowBox
+ 403.69 ok F12 set after 6.7s
+ 403.69 T4.12 F12 6.7 s after the curtain force ended
+ 403.90 T4.12 tripped | mode=Auto  state=FeedToTurntable  rm='FREEZE'  run=FALSE  rec=TRUE  alarms=WORD#2048  ack=WORD#0  first=INT#12  turn=FALSE  atload=TRUE  atunl=FALSE  front=FALSE
+ 407.61 T4.12 outputs F E L U T Lc Rc=0000011 lamps G Y R St Sp Rs=00B01B
+ 407.90 T4.12 alarm rows: ["'FIRST  F12   12:57:36   Box arrived without a height measurement. Remove it in Hand, press Reset.'"]
+ 409.13 T4.12 box not loaded | FIO.oLoad=FALSE  front=FALSE  FIO.iAtTurnEntry=TRUE  FIO.oEntryConveyor=FALSE
+ 409.13 force FIO.iReset := TRUE
+ 409.77 unforce FIO.iReset
+ 410.51 T4.12 Reset with box | alarms=WORD#2048  ack=WORD#2048  rec=TRUE
+ 410.52 unforce FIO.iAuto
+ 410.54 write PLC_PRG.bHmiTipp := FALSE
+ 410.70 ok mode == Hand after 0.2s
+ 412.29 write PLC_PRG.fbHand.bHmiLoad := TRUE
+ 416.02 write PLC_PRG.fbHand.bHmiLoad := FALSE
+ 416.02 hold bHmiLoad 3.7s reached
+ 416.22 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 416.66 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 418.72 ok atunl == TRUE after 2.1s
+ 419.26 write PLC_PRG.fbHand.bHmiUnload := TRUE
+ 421.40 write PLC_PRG.fbHand.bHmiUnload := FALSE
+ 421.40 hold bHmiUnload 2.1s reached
+ 421.81 box on the right lane entry: run the right belt
+ 421.83 write PLC_PRG.fbHand.bHmiRightConv := TRUE
+ 424.49 write PLC_PRG.fbHand.bHmiRightConv := FALSE
+ 424.49 hold bHmiRightConv 2.7s reached
+ 424.69 write PLC_PRG.fbHand.bHmiHome := TRUE
+ 425.12 write PLC_PRG.fbHand.bHmiHome := FALSE
+ 425.31 home msg: 'Home: table returning to the load position'
+ 427.46 ok atload == TRUE after 2.1s
+ 429.05 write PLC_PRG.fbHand.bHmiLoad := TRUE
+ 445.22 write PLC_PRG.fbHand.bHmiLoad := FALSE
+ 445.22 hold bHmiLoad 16.2s timeout
+ 446.13 write PLC_PRG.fbHand.bHmiLeftConv := TRUE
+ 446.15 write PLC_PRG.fbHand.bHmiRightConv := TRUE
+ 456.19 write PLC_PRG.fbHand.bHmiLeftConv := FALSE
+ 456.21 write PLC_PRG.fbHand.bHmiRightConv := FALSE
+ 456.21 lanes cleared (both exit belts 10 s)
+ 456.37 cell cleared | mode=Hand  state=Idle  turn=FALSE  atload=TRUE  atunl=FALSE  front=FALSE  FIO.iAtTurnEntry=FALSE  FIO.iAtLeftEntry=FALSE  FIO.iAtRightEntry=FALSE  home=FALSE  PLC_PRG.fbModes.bTableSuspect=FALSE  homemsg='Home: table returning to the load position'
+ 456.40 force FIO.iAuto := TRUE
+ 456.40 force FIO.iReset := TRUE
+ 457.02 unforce FIO.iReset
+ 457.74 T4.12 Reset after removal | alarms=WORD#0  ack=WORD#0
+ 458.18 force FIO.iAuto := TRUE
+ 458.51 write PLC_PRG.bHmiTipp := FALSE
+ 458.70 ok mode == Auto after 0.2s
+ 458.71 force FIO.iReset := TRUE
+ 459.34 unforce FIO.iReset
+ 459.87 force FIO.iStart := TRUE
+ 460.50 unforce FIO.iStart
+ 461.52 ok run == TRUE after 0.2s
+ 461.72 fresh start | mode=Auto  state=Flush  rm='RUN'  run=TRUE  rec=FALSE  home=TRUE  alarms=WORD#0  tall=FALSE  tallf06=FALSE  lowseen=FALSE
+ 505.03 ok n == 11 after 29.1s
+ 505.03 T4.12 recovered: fresh cycle, 1 box sorted: True
+ 505.24 write PLC_PRG.fbFaults.bClearEver := TRUE
+ 629.34 ok n == 16 after 123.8s
+ 629.55 after 5 cycles | mode=Auto  rm='RUN'  run=TRUE  rec=FALSE  n=UINT#16  nt=UINT#7  ns=UINT#9  ever=WORD#0  alarms=WORD#0
+ 631.62 force FIO.iLowBox := FALSE
+ 631.64 force FIO.iHighBox := TRUE
+ 632.02 ok F07 set after 0.4s
+ 633.04 force FIO.iAtFront := TRUE
+ 633.24 ok F08 set after 0.2s
+ 633.46 T4.13 | alarms=WORD#192  first=INT#7  ack=WORD#0
+ 634.08 T4.13 rows: ["'FIRST  F07   13:01:25   Height sensors disagree. Remove the box, check the sensors, press Reset.'", "'       F08   13:01:26   Table not empty while a box comes in. Clear the table in Hand, press Reset.'"]
+ 634.09 write PLC_PRG.bHmiReset := TRUE
+ 634.51 write PLC_PRG.bHmiReset := FALSE
+ 635.23 T4.13/T61 HMI Reset with causes | alarms=WORD#192  ack=WORD#192
+ 635.25 unforce FIO.iAtFront
+ 635.26 unforce FIO.iHighBox
+ 635.28 unforce FIO.iLowBox
+ 635.81 write PLC_PRG.bHmiReset := TRUE
+ 636.24 write PLC_PRG.bHmiReset := FALSE
+ 636.96 T61 HMI Reset after causes | alarms=WORD#0  ack=WORD#0  rec=TRUE
+ 637.40 force FIO.iAuto := TRUE
+ 637.73 write PLC_PRG.bHmiTipp := FALSE
+ 637.93 ok mode == Auto after 0.2s
+ 637.95 force FIO.iReset := TRUE
+ 638.59 unforce FIO.iReset
+ 639.12 force FIO.iStart := TRUE
+ 639.75 unforce FIO.iStart
+ 640.78 ok run == TRUE after 0.2s
+ 641.01 fresh start | mode=Auto  state=Flush  rm='RUN'  run=TRUE  rec=FALSE  home=TRUE  alarms=WORD#0  tall=FALSE  tallf06=FALSE  lowseen=FALSE
+ 646.43 T4.13 F12 in flush | state=Flush  rm='FREEZE'  alarms=WORD#2048  first=INT#12  FIO.iAtTurnEntry=TRUE  FIO.oEntryConveyor=FALSE  FIO.oLoad=FALSE  front=FALSE
+ 646.85 T4.13 F12 rows: ["'FIRST  F12   13:01:39   Box arrived without a height measurement. Remove it in Hand, press Reset.'"]
+ 646.86 force FIO.iReset := TRUE
+ 647.48 unforce FIO.iReset
+ 648.20 T4.13 Reset with box | alarms=WORD#2048  ack=WORD#2048  rec=TRUE
+ 648.21 unforce FIO.iAuto
+ 648.23 write PLC_PRG.bHmiTipp := FALSE
+ 648.40 ok mode == Hand after 0.2s
+ 649.99 write PLC_PRG.fbHand.bHmiLoad := TRUE
+ 653.73 write PLC_PRG.fbHand.bHmiLoad := FALSE
+ 653.73 hold bHmiLoad 3.7s reached
+ 653.95 write PLC_PRG.fbHand.bHmiTurn := TRUE
+ 654.37 write PLC_PRG.fbHand.bHmiTurn := FALSE
+ 656.52 ok atunl == TRUE after 2.1s
+ 657.04 write PLC_PRG.fbHand.bHmiUnload := TRUE
+ 659.20 write PLC_PRG.fbHand.bHmiUnload := FALSE
+ 659.20 hold bHmiUnload 2.2s reached
+ 659.61 box on the right lane entry: run the right belt
+ 659.62 write PLC_PRG.fbHand.bHmiRightConv := TRUE
+ 662.34 write PLC_PRG.fbHand.bHmiRightConv := FALSE
+ 662.34 hold bHmiRightConv 2.7s reached
+ 662.53 write PLC_PRG.fbHand.bHmiHome := TRUE
+ 662.97 write PLC_PRG.fbHand.bHmiHome := FALSE
+ 663.15 home msg: 'Home: table returning to the load position'
+ 665.07 ok atload == TRUE after 1.9s
+ 666.66 write PLC_PRG.fbHand.bHmiLoad := TRUE
+ 682.76 write PLC_PRG.fbHand.bHmiLoad := FALSE
+ 682.76 hold bHmiLoad 16.1s timeout
+ 683.64 write PLC_PRG.fbHand.bHmiLeftConv := TRUE
+ 683.66 write PLC_PRG.fbHand.bHmiRightConv := TRUE
+ 693.68 write PLC_PRG.fbHand.bHmiLeftConv := FALSE
+ 693.70 write PLC_PRG.fbHand.bHmiRightConv := FALSE
+ 693.70 lanes cleared (both exit belts 10 s)
+ 693.89 cell cleared | mode=Hand  state=Idle  turn=FALSE  atload=TRUE  atunl=FALSE  front=FALSE  FIO.iAtTurnEntry=FALSE  FIO.iAtLeftEntry=FALSE  FIO.iAtRightEntry=FALSE  home=FALSE  PLC_PRG.fbModes.bTableSuspect=FALSE  homemsg='Home: table returning to the load position'
+ 694.11 unforce FIO.iAuto
+ 694.12 write PLC_PRG.bHmiTipp := FALSE
+ 694.29 ok mode == Hand after 0.2s
+ 695.87 write PLC_PRG.fbHand.bHmiLoad := TRUE
+ 712.02 write PLC_PRG.fbHand.bHmiLoad := FALSE
+ 712.02 hold bHmiLoad 16.1s timeout
+ 712.95 write PLC_PRG.fbHand.bHmiLeftConv := TRUE
+ 712.97 write PLC_PRG.fbHand.bHmiRightConv := TRUE
+ 723.00 write PLC_PRG.fbHand.bHmiLeftConv := FALSE
+ 723.01 write PLC_PRG.fbHand.bHmiRightConv := FALSE
+ 723.01 lanes cleared (both exit belts 10 s)
+ 723.20 cell cleared | mode=Hand  state=Idle  turn=FALSE  atload=TRUE  atunl=FALSE  front=FALSE  FIO.iAtTurnEntry=FALSE  FIO.iAtLeftEntry=FALSE  FIO.iAtRightEntry=FALSE  home=FALSE  PLC_PRG.fbModes.bTableSuspect=FALSE  homemsg='Home: table returning to the load position'
+ 723.22 force FIO.iAuto := TRUE
+ 723.55 write PLC_PRG.bHmiTipp := FALSE
+ 723.74 ok mode == Auto after 0.2s
+ 723.76 force FIO.iReset := TRUE
+ 724.39 unforce FIO.iReset
+ 724.92 force FIO.iStart := TRUE
+ 725.54 unforce FIO.iStart
+ 726.56 ok run == TRUE after 0.2s
+ 726.78 fresh start | mode=Auto  state=Flush  rm='RUN'  run=TRUE  rec=FALSE  home=TRUE  alarms=WORD#0  tall=FALSE  tallf06=FALSE  lowseen=FALSE
+ 769.96 ok n == 18 after 28.9s
+ 769.96 T4.13 recovered: fresh cycle, 1 box sorted: True
+ 770.17 write PLC_PRG.fbFaults.bClearEver := TRUE
+ 895.18 ok n == 23 after 124.7s
+ 895.40 after 5 cycles | mode=Auto  rm='RUN'  run=TRUE  rec=FALSE  n=UINT#23  nt=UINT#10  ns=UINT#13  ever=WORD#0  alarms=WORD#0
+ 895.84 T4x results: []
+ 896.05 force FIO.iStop := FALSE
+ 896.67 unforce FIO.iStop
+ 916.03 end | mode=Auto  state=Idle  run=FALSE  n=UINT#23  ever=WORD#0  alarms=WORD#0
+ 916.03 END

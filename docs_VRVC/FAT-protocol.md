@@ -479,6 +479,22 @@ Evidence: `fat4_D34_log.txt`, `fat4_yellow_log.txt`, `fat4_T1_partial_log.txt`, 
 
 **Note on T13f and F05.** The box stuck on the right lane entry with the exit belt running points to a jam in the simulation at the table/right-lane transfer. This is the same place as both unprovoked F05 (open point 1), so open point 1 now leans further toward a simulation cause, though still not proven. It needs a look at the scene in Factory I/O and a fresh scene reload before the next run.
 
+### Run C2 on stage1-fat-4 (2026-11-27, 10:21-13:07)
+
+Script `fat-tools/scen_fat4b.py` (T1b, T01c, T4), after a fresh scene reload. The demo runtime stopped at 12:24 during T4.11; the PLC was restarted and T4.11-T4.13 were run again from their start (`scen_c2b.py`).
+
+| Test | Result on stage1-fat-4 | Verdict |
+|---|---|---|
+| T14, T10a-f, T74, T11, T12 | As run C | PASS |
+| T13a-T13h | E-stop rows (outputs 0000000, row with time), latch, Start/Home refusals and recovery as on fat-2. T13f recovery now sorted a box (run C was blocked by the simulation jam). T13c: F12 in the recovery flush, as on fat-2. F13 came up once during T13c (box counted in at At entry, then held on the feeder/entry joint by the E-stop, so missing at rest); this is the specified behaviour and Reset cleared it | PASS |
+| T01 / T02 from 0 | 100 boxes, 61 left / 39 right, 0 wrong lanes, no fault; 24.8 s per box; boxes in cell 0-2; F05 timer max 3.69 s of 7 s | PASS |
+| T4.01-T4.10 | Detection, text with time, reaction, recovery and 5 clean cycles. Includes the recovery checks open from fat-3: T4.02 (F09) and T4.04 (F05), now without any unprovoked F05 | PASS |
+| T4.11-T4.13, T61 | Rerun after the PLC restart. F11 row and outputs; F12 6.7 s after the cause, box not loaded, Reset refused with the box and accepted after removal; T4.13 F07 + F08 with FIRST on F07, HMI Reset with causes refused, accepted after. Each recovered with 5 clean cycles (`wAlarmsEver` 0). The resume script lost its RESULT lines (copy cut the helper short); verdicts taken from the logged recovery and cycle lines | PASS |
+
+Evidence: `fat4_runC2_part1_log.txt` (T1x, T01, T4.01-T4.10), `fat4_runC2_part2_log.txt` (T4.11-T4.13).
+
+**Stage 1 result on stage1-fat-4:** every test of the test table has now passed on the final tag or, where the change could not affect it, on stage1-fat-3. No open failures. Open point 1 (unprovoked F05) did not recur in 100 + 70 boxes on fat-4 after the scene reload; it is treated as a simulation jam at the table/right-lane transfer and closed with that note.
+
 ### Open points on stage1-fat-3 (for the user)
 
 1. **Unprovoked F05, twice** (run A in T4.01, run B in T4.04 UnloadRight). None on fat-1/fat-2. The fat-3 code adds no output or step logic and no per-scan load (`Clock()` runs only when an alarm latches), so a program cause is unlikely. The likely cause is a box catching at the table/lane transfer in the simulation, but this is **not proven**. Suggested next step: a 100-box T01 with a fast trace of the unload steps (time to lane entry per box). If it repeats, raise T_F05 or report it as a failure.
@@ -495,6 +511,7 @@ Evidence: `fat4_D34_log.txt`, `fat4_yellow_log.txt`, `fat4_T1_partial_log.txt`, 
    - **Resolved on stage1-fat-4 (T52b):** with a balanced count the yellow lamp stays off; run B's yellow was a genuine F13.
 4. **Reruns still needed:** T13b-T13h; the recovery part of T4.02, T4.04 (F05) and T4.12.
    - After run C (stage1-fat-4): still open are T13f recovery, T13g, T13h, T01 from 0 and T4x.
+   - **Done in run C2 (2026-11-27): all PASS.** Open point 1 closed (no F05 recurrence; simulation jam).
 
 ## Deviations
 
@@ -540,4 +557,5 @@ Evidence: `fat4_D34_log.txt`, `fat4_yellow_log.txt`, `fat4_T1_partial_log.txt`, 
 - **2026-11-26, F13 option b** chosen by the user, coded (5f9bd81), built with 0 errors (a1b122d), downloaded, boot application, tag `stage1-fat-4` (dbc0e25).
 - **2026-11-26, run C** on stage1-fat-4 (`scen_fat4.py`), about 19:06-21:11, all forces released at the start. D3/D4 rows incl. new T68b, T52b and T1x up to T13f passed; T13f recovery blocked by a box jammed on the right lane entry. The demo runtime stopped at 21:11. T13g/h, T01 and T4x go to the next PLC start, after a Factory I/O scene reload. Results: section "Rerun on stage1-fat-4".
 - **2026-11-26, about 21:40: FAT stage 1 closed by the user's decision** ("I want to move on with the next stages"). Run C2 (T1b, T01, T4x on stage1-fat-4) was not started. Final state: stage1-fat-4 is the release candidate for stage 1. Deferred, not verified on fat-4: T13f recovery, T13g, T13h, T01 from 0, T4x. All of these passed on stage1-fat-3 or earlier, and the fat-4 change only feeds F13. Also deferred: open point 1 (unprovoked F05, likely a simulation jam at the table/right-lane transfer). The real-button checklist is still to be done by the user.
+- **2026-11-27, run C2** at the user's request after all (10:21-13:07). The user logged in to the device once (device user management now asks for a login after a PLC restart). T1x, T01 from 0 and T4.01-T4.10 passed. Demo stop at 12:24; PLC restarted from the tray at 12:25; T4.11-T4.13 rerun from 12:51 and passed. The deferred list of 2026-11-26 is now empty. Results: "Run C2 on stage1-fat-4".
 
