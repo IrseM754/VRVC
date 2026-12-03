@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
+import os
 import io, traceback
-D = r"C:\Users\VJ\Documents\VRVC\fat-tools"
+D = os.path.join(os.path.expanduser("~"), "Documents", "VRVC", r"fat-tools")
 msg = []
 try:
     proj = projects.primary
     v = proj.find("VIS_Hand", True)
     msg.append("VIS_Hand count %d parent %s" % (len(v), v[0].parent.get_name()))
-    proj.export_native([v[0]], r"C:\Users\VJ\Documents\VRVC\src\VIS_Hand.export", recursive=True)
+    proj.export_native([v[0]], os.path.join(os.path.expanduser("~"), "Documents", "VRVC", r"src\VIS_Hand.export"), recursive=True)
     msg.append("exported")
     for o in proj.get_children():
         msg.append("root: " + o.get_name())

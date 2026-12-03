@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 # Test runner: executes scen.py (scenario) with helper functions, logs to scen_log.txt
+import os
 import io, time, traceback
-D = r"C:\Users\VJ\Documents\VRVC\fat-tools"
+D = os.path.join(os.path.expanduser("~"), "Documents", "VRVC", r"fat-tools")
 out = io.open(D + r"\scen_log.txt", "w", encoding="utf-8")
 T0 = time.time()
 def log(s):

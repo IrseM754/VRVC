@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 # Samples online values and logs every change with a timestamp.
+import os
 import io, time, traceback
-D = r"C:\Users\VJ\Documents\VRVC\fat-tools"
+D = os.path.join(os.path.expanduser("~"), "Documents", "VRVC", r"fat-tools")
 DUR = 330.0
 VARS = ["PLC_PRG.eState", "FIO.iAtEntry", "FIO.oFeederConveyor", "FIO.oEntryConveyor",
         "PLC_PRG.bRunning", "PLC_PRG.fbSeq.nTotal", "PLC_PRG.bStopRequest"]

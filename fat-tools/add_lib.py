@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
+import os
 import io, traceback
-D = r"C:\Users\VJ\Documents\VRVC\fat-tools"
+D = os.path.join(os.path.expanduser("~"), "Documents", "VRVC", r"fat-tools")
 L = io.open(D + r"\add_lib_log.txt", "w", encoding="utf-8")
 def log(m): L.write(unicode(m) + u"\n"); L.flush()
 try:

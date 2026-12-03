@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 # full download of the saved project + start + boot application (needs the PLC running)
+import os
 import io, traceback, time
-D = r"C:\Users\VJ\Documents\VRVC\fat-tools"
+D = os.path.join(os.path.expanduser("~"), "Documents", "VRVC", r"fat-tools")
 L = io.open(D + r"\download_log.txt", "w", encoding="utf-8")
 def log(m): L.write(unicode(m) + u"\n"); L.flush()
 try:

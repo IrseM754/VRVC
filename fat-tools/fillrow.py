@@ -1,5 +1,6 @@
+import os
 import io, sys, json
-P = r"C:\Users\VJ\Documents\VRVC\docs_VRVC\FAT-protocol.md"
+P = os.path.join(os.path.expanduser("~"), "Documents", "VRVC", r"docs_VRVC\FAT-protocol.md")
 def fill(rows):
     s = io.open(P, encoding="utf-8").read().split("\n")
     for rid, (actual, pf) in rows.items():

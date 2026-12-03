@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
+import os
 import io, traceback
-D = r"C:\Users\VJ\Documents\VRVC\fat-tools"
+D = os.path.join(os.path.expanduser("~"), "Documents", "VRVC", r"fat-tools")
 out = io.open(D + r"\probe_log.txt", "w", encoding="utf-8")
 try:
     app = projects.primary.active_application

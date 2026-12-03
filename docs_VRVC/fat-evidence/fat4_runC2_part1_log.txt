@@ -2126,9 +2126,9 @@ Traceback (most recent call last):
   File "<string>", line 21, in <module>
   File "<string>", line 117, in <module>
   File "<string>", line 23, in finish
-  File "C:\Users\VJ\Documents\VRVC\fat-tools\run_scen.py", line 121, in cycles
+  File "C:\Users\<user>\Documents\VRVC\fat-tools\run_scen.py", line 121, in cycles
     okk = waitfor("n", str(n0 + k), tmo_each * k + 60)   # fat-3: n counts at the exit (a few s later)
-  File "C:\Users\VJ\Documents\VRVC\fat-tools\run_scen.py", line 44, in waitfor
+  File "C:\Users\<user>\Documents\VRVC\fat-tools\run_scen.py", line 44, in waitfor
     x = unicode(oa.read_value(X(v)))
 Exception: Not logged in
 

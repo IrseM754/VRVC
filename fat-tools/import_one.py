@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
+import os
 import io, sys, traceback
-D = r"C:\Users\VJ\Documents\VRVC\fat-tools"
+D = os.path.join(os.path.expanduser("~"), "Documents", "VRVC", r"fat-tools")
 NAMES = [l.strip() for l in io.open(D + r"\import_names.txt", encoding="utf-8") if l.strip()]
 msg = []
 try:

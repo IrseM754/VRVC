@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Import src, build, full download, start, boot application. Log to build_fat2_log.txt
 import io, os, traceback, time
-D = r"C:\Users\VJ\Documents\VRVC\fat-tools"
+D = os.path.join(os.path.expanduser("~"), "Documents", "VRVC", r"fat-tools")
 L = io.open(D + r"\build_fat2_log.txt", "w", encoding="utf-8")
 def log(m): L.write(unicode(m) + u"\n"); L.flush()
 try:

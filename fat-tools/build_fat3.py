@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Import src + HMI pages, build; only if 0 errors: full download, start, boot application, save.
 import io, os, traceback, time
-D = r"C:\Users\VJ\Documents\VRVC\fat-tools"
+D = os.path.join(os.path.expanduser("~"), "Documents", "VRVC", r"fat-tools")
 L = io.open(D + r"\build_fat3_log.txt", "w", encoding="utf-8")
 def log(m): L.write(unicode(m) + u"\n"); L.flush()
 try:

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import io, os, traceback
-D = r"C:\Users\VJ\Documents\VRVC\fat-tools"
-SRC = r"C:\Users\VJ\Documents\VRVC\src"
+D = os.path.join(os.path.expanduser("~"), "Documents", "VRVC", r"fat-tools")
+SRC = os.path.join(os.path.expanduser("~"), "Documents", "VRVC", r"src")
 DECL = "// ===== DECLARATION ====="
 IMPL = "// ===== IMPLEMENTATION ====="
 POUS = ["FB_Faults", "FB_ModeManager", "FB_Sequence", "FB_Outputs", "FB_HandControl", "FB_HmiData", "PLC_PRG", "FIO"]

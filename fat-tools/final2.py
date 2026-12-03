@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
+import os
 import io, traceback
-D = r"C:\Users\VJ\Documents\VRVC\fat-tools"
-SRC = r"C:\Users\VJ\Documents\VRVC\src"
+D = os.path.join(os.path.expanduser("~"), "Documents", "VRVC", r"fat-tools")
+SRC = os.path.join(os.path.expanduser("~"), "Documents", "VRVC", r"src")
 msg = []
 try:
     proj = projects.primary
